@@ -41,8 +41,8 @@ class ModelConversionTests(unittest.TestCase):
         item = 'assets/mcd/items/swords/aatrox.json'
         files = {name: encode({'elements': []}), item: encode({'model': {'type':'minecraft:empty'}})}
         out, actions = convert(files, '26.3')
-        self.assertEqual(out, files)
-        self.assertEqual(actions, [])
+        self.assertEqual(out[name], files[name])
+        self.assertEqual(json.loads(out[item]), {'model': {'type': 'minecraft:empty'}, 'oversized_in_gui': True})
 
     def test_old_overrides_are_promoted_and_preserve_base(self):
         name = 'assets/minecraft/models/item/example.json'
@@ -92,6 +92,13 @@ class ModelConversionTests(unittest.TestCase):
 
 
 class BrokenPackRepairTests(unittest.TestCase):
+    def test_uvs_are_clamped_to_the_texture(self):
+        name = 'assets/mcd/models/item/a.json'
+        raw = encode({'textures': {'x': 'minecraft:block/stone'},
+                      'elements': [{'faces': {'up': {'texture': '#x', 'uv': [-1, 0, 16, 16.3]}}}]})
+        out, _ = convert({name: raw}, '1.20.1')
+        self.assertEqual(json.loads(out[name])['elements'][0]['faces']['up']['uv'], [0, 0, 16, 16])
+
     def test_missing_parent_with_local_elements_is_removed_from_copy(self):
         name = 'assets/mcd/models/item/swords/aatrox.json'
         raw = encode({'parent': 'aatrox:custom/aatrox_sword',

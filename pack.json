@@ -1,0 +1,47 @@
+{
+  "versions": {
+    "1.20.1": 15, "1.20.2": 18, "1.20.3": 22, "1.20.4": 22, "1.20.5": 32, "1.20.6": 32,
+    "1.21": 34, "1.21.1": 34, "1.21.2": 42, "1.21.3": 42, "1.21.4": 46, "1.21.5": 55,
+    "1.21.6": 63, "1.21.7": 64, "1.21.8": 64, "1.21.9": 69, "1.21.10": 69, "1.21.11": 75,
+    "26.1": 84, "26.1.1": 84, "26.1.2": 84, "26.2": 88, "26.3": [97, 1], "26.4": 104,
+    "26.4.1": 104
+  },
+  "models": [
+    {
+      "model": "swords/agsheath",
+      "names": ["Tenryū’s Shriek"],
+      "items": {"netherite_sword": 123001, "diamond_sword": 123001}
+    },
+    {
+      "model": "swords/aatrox",
+      "names": ["Aatrox"],
+      "items": {"netherite_sword": 123002}
+    },
+    {
+      "model": "swords/guts",
+      "names": ["Guts' Sword", "Gut's Sword"],
+      "items": {"netherite_sword": 123003},
+      "cit_items": ["soulsweapons:guts_sword"]
+    },
+    {
+      "model": "swords/dragonslayer",
+      "names": ["Dragonslayer", "Dragon Slayer"],
+      "items": {"netherite_sword": 123004}
+    },
+    {
+      "model": "bows/varus",
+      "names": ["Varus"],
+      "items": {"bow": 123201}
+    },
+    {
+      "model": "misc/enders_wrath",
+      "names": ["Ender's Wrath"],
+      "items": {"ender_eye": 123301}
+    },
+    {
+      "model": "misc/scanner_detector",
+      "names": ["Scanner"],
+      "items": {"carrot_on_a_stick": 123401}
+    }
+  ]
+}

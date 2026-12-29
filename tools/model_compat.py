@@ -2,29 +2,19 @@
 """Version-specific, source-preserving Minecraft model compatibility conversion.
 
 Operate on an in-memory ``{archive_path: bytes}`` mapping.  The originals in
-assets/ are never written or renamed.  Never delete model elements/faces to
-make a build pass: an unconvertible case must be reported, not silently hidden.
+assets/ are never written or renamed.  Only faces whose texture variable does
+not exist are dropped; any other unconvertible case raises an error.
 """
 from __future__ import annotations
 
 import copy
 import json
 
+from pack_config import ITEM_DEFINITIONS, OVERSIZED_GUI, SPLIT_ATLASES, at_least
+
 
 def _json(doc):
     return (json.dumps(doc, ensure_ascii=False, indent=2) + '\n').encode('utf-8')
-
-
-def _modern(version):
-    return version == '26.3' or version.startswith('26.') or (
-        version.startswith('1.21.') and int(version.split('.')[-1]) >= 4
-    )
-
-
-def _at_least(version, release):
-    """Compare supported release numbers; 26.x is later than all 1.x versions."""
-    return tuple(int(part) for part in version.split('.')) >= tuple(int(part) for part in release.split('.'))
-
 
 
 def _migrate_old_overrides(path, doc):
@@ -187,6 +177,7 @@ def _repair_model_refs(out, changes):
         if doc != original:
             out[path] = _json(doc)
 
+
 def _fix_mixed_item_block_atlases(out, version, changes):
     """Minecraft 1.21.11+ forbids mixing blocks/items atlases in one model.
 
@@ -199,7 +190,7 @@ def _fix_mixed_item_block_atlases(out, version, changes):
     custom PNG or non-packaged item sprite is refused, rather than producing a
     superficially valid, still-broken pack.
     """
-    if not _at_least(version, '1.21.11'):
+    if not at_least(version, SPLIT_ATLASES):
         return
 
     for path in sorted(list(out)):
@@ -259,6 +250,31 @@ def _fix_mixed_item_block_atlases(out, version, changes):
         out[path] = _json(doc)
 
 
+def _clamp_uvs(doc, path, changes):
+    """UVs outside 0-16 show slivers of whatever texture is next in the atlas."""
+    clamped = 0
+    for element in doc.get('elements', []):
+        for face in element.get('faces', {}).values() if isinstance(element, dict) else ():
+            uv = face.get('uv')
+            if uv and any(not 0 <= value <= 16 for value in uv):
+                face['uv'] = [min(max(value, 0), 16) for value in uv]
+                clamped += 1
+    if clamped:
+        changes.append(f'{path}: clamped {clamped} face UVs to the texture')
+
+
+def _allow_oversized_icons(out, changes):
+    """Since 1.21.6 inventory icons are cut off at the slot edge unless the
+    item definition opts out. These models are drawn larger than a slot."""
+    for path in sorted(out):
+        if path.startswith('assets/') and '/items/' in path and path.endswith('.json'):
+            doc = json.loads(out[path])
+            if 'oversized_in_gui' not in doc:
+                doc['oversized_in_gui'] = True
+                out[path] = _json(doc)
+                changes.append(f'{path}: allowed oversized inventory icon')
+
+
 def convert(files, version):
     """Return (converted files, changes). Inputs, source and geometry unchanged.
 
@@ -268,7 +284,7 @@ def convert(files, version):
     """
     out = dict(files)
     changes = []
-    modern = _modern(version)
+    modern = at_least(version, ITEM_DEFINITIONS)
     for path, raw in sorted(files.items()):
         if not (path.startswith('assets/') and '/models/' in path and path.endswith('.json')):
             continue
@@ -289,7 +305,7 @@ def convert(files, version):
         for idx, element in enumerate(doc.get('elements', [])):
             if not isinstance(element, dict):
                 continue
-            if _at_least(version, '26.3'):
+            if at_least(version, '26.3'):
                 if 'shade' in element:
                     shade = element.pop('shade')
                     if not isinstance(shade, bool):
@@ -306,10 +322,11 @@ def convert(files, version):
                     changes.append(f'{path}: converted element {idx} shade_direction_override=up')
                 else:
                     raise ValueError(f'{path}: element {idx} shade_direction_override={direction!r} cannot be represented before 26.3')
+        _clamp_uvs(doc, path, changes)
         # Minecraft 26.1 added object-format texture definitions with
         # optional force_translucent; older clients need inline sprite strings.
         # Strings *remain valid* on 26.1+, so don't rewrite them unnecessarily.
-        if not _at_least(version, '26.1'):
+        if not at_least(version, '26.1'):
             for key, value in doc.get('textures', {}).items():
                 if isinstance(value, dict):
                     sprite = value.get('sprite')
@@ -342,4 +359,6 @@ def convert(files, version):
                 ref = 'mcd:' + path[len('assets/mcd/models/'):-5]
                 out[dest] = _json({'model': {'type': 'minecraft:model', 'model': ref}})
                 changes.append(f'{dest}: generated direct item-model definition')
+    if at_least(version, OVERSIZED_GUI):
+        _allow_oversized_icons(out, changes)
     return out, changes

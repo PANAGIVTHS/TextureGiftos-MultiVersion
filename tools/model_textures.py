@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Resolve model texture aliases; safely audit and optionally prune broken faces.
+"""Resolve model texture aliases and report broken faces.
 
 Does not assume that missing `minecraft:` textures are errors: vanilla resources
 may supply them. Non-Minecraft namespaces must be bundled in this pack.
@@ -7,7 +7,6 @@ may supply them. Non-Minecraft namespaces must be bundled in this pack.
 from __future__ import annotations
 
 import json
-from pathlib import Path
 
 
 def asset_path(ref, kind='textures'):
@@ -143,50 +142,3 @@ def model_issues(files, *, include_unused=True):
                     if not path.startswith('assets/minecraft/') and path not in files:
                         issues.append(('WARN', name, f'unused declaration {key} refers to missing custom PNG {ref}'))
     return issues
-
-
-def prune_broken_faces(files):
-    """Return new pack-file dict and actions; never mutate original bytes.
-
-    Only removes *individual* geometry faces whose texture cannot resolve.
-    An element with zero remaining faces is removed as it cannot render.
-    Also drops provably unused, missing custom texture declarations on
-    standalone element models (not parent-based models).
-    """
-    models = loaded_models(files)
-    result = dict(files)
-    actions = []
-    for name, original in sorted(models.items()):
-        if 'elements' not in original or not isinstance(original['elements'], list):
-            continue
-        doc = json.loads(json.dumps(original))
-        bindings = inherited_textures(name, models)
-        elements = []
-        for idx, element in enumerate(doc['elements']):
-            if not isinstance(element, dict) or not isinstance(element.get('faces'), dict):
-                elements.append(element)
-                continue
-            for face_name, face in list(element['faces'].items()):
-                if not isinstance(face, dict):
-                    continue
-                problem = resolve_texture(face.get('texture'), bindings, files)
-                if problem:
-                    del element['faces'][face_name]
-                    actions.append(f'{name}: removed element {idx} face {face_name} ({problem})')
-            if element['faces']:
-                elements.append(element)
-            else:
-                actions.append(f'{name}: removed now-invisible element {idx}')
-        doc['elements'] = elements
-        if not doc.get('parent') and isinstance(doc.get('textures'), dict):
-            used = used_bindings(elements, bindings)
-            for key, ref in list(doc['textures'].items()):
-                if key in used or not isinstance(ref, str) or ref.startswith('#'):
-                    continue
-                path = asset_path(ref)
-                if not path.startswith('assets/minecraft/') and path not in files:
-                    del doc['textures'][key]
-                    actions.append(f'{name}: removed unused missing texture declaration {key}={ref}')
-        if doc != original:
-            result[name] = (json.dumps(doc, indent=2, ensure_ascii=False) + '\n').encode('utf-8')
-    return result, actions

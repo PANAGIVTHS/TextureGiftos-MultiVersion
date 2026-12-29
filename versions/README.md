@@ -1,5 +1,6 @@
-# Generated resource packs
+# Resource packs
 
-Each folder contains one Minecraft-version-specific, installable ZIP.
-Edit `assets/` at the repository root and regenerate all ZIPs with
-`python tools/build_pack.py --all`. These ZIPs are tracked on purpose.
+Download the ZIP from the folder of your exact Minecraft version.
+
+These files are generated. To change them, edit `assets/` or `pack.json` and run
+`python tools/build_pack.py`.
