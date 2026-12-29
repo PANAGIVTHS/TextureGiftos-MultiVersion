@@ -7,8 +7,8 @@ from __future__ import annotations
 
 import json
 
-from config import (ITEM_DEFINITIONS, NAMESPACE, OBJECT_TEXTURES, OVERSIZED_GUI, SHADE_DIRECTION,
-                    SLUG, SPLIT_ATLASES, at_least)
+from config import (EMISSIVE, ITEM_DEFINITIONS, LIGHT_EMISSION, NAMESPACE, OBJECT_TEXTURES,
+                    OVERSIZED_GUI, SHADE_DIRECTION, SLUG, SPLIT_ATLASES, at_least)
 from pack_files import (asset_path, faces, inherited_textures, is_kind, resolve_texture, split_ref,
                         texture_ref, to_json)
 
@@ -63,9 +63,43 @@ def drop_untextured_faces(doc, files):
             del doc['elements'][index]['faces'][direction]
 
 
+def copy_parent_shape(doc, files):
+    """Give a model that only swaps its parent's textures its own copy of the shape,
+    because its textures can glow in other places."""
+    shape = doc
+    while doc.get('textures') and not shape.get('elements') and shape.get('parent'):
+        path = asset_path(shape['parent'], 'models')
+        if path not in files:
+            return
+        shape = json.loads(files[path])
+    if shape is not doc and shape.get('elements'):
+        doc['elements'] = shape['elements']
+
+
+def add_glow(doc, files):
+    """Draw the glow texture (blade_e.png for blade.png) over each face at full
+    brightness. Older versions need OptiFine or Continuity for this."""
+    textures, _ = inherited_textures(doc, files)
+    overlays = []
+    for element in doc.get('elements', []):
+        glowing = {}
+        for direction, face in element.get('faces', {}).items():
+            ref = resolve_texture(face.get('texture'), textures)
+            if ref and asset_path(ref + EMISSIVE, 'textures') in files:
+                key = face['texture'].lstrip('#') + EMISSIVE
+                while textures.get(key, ref + EMISSIVE) != ref + EMISSIVE:
+                    key += '_'
+                textures[key] = doc.setdefault('textures', {})[key] = ref + EMISSIVE
+                glowing[direction] = {**face, 'texture': f'#{key}'}
+        if glowing:
+            overlays.append({**element, 'faces': glowing, 'light_emission': 15})
+    if overlays:
+        doc['elements'] += overlays
+
+
 def use_one_atlas(doc, files):
     """Since 1.21.11 a model cannot mix block/ and item/ textures. If it does,
-    copy its item textures into the block folder and use those."""
+    copy its item textures, with their animation and glow, into the block folder."""
     textures = doc.get('textures', {})
     refs = {key: split_ref(texture_ref(value)) for key, value in textures.items()
             if not texture_ref(value).startswith('#')}
@@ -78,9 +112,10 @@ def use_one_atlas(doc, files):
         if source not in files:
             raise ValueError(f'mixes block/ textures with {namespace}:{path}, which is not in this pack')
         copy = f'{namespace}:block/{SLUG}_compat/{path}'
-        for suffix in ('', '.mcmeta'):
-            if source + suffix in files:
-                files[asset_path(copy, 'textures') + suffix] = files[source + suffix]
+        for suffix in ('.png', '.png.mcmeta', f'{EMISSIVE}.png', f'{EMISSIVE}.png.mcmeta'):
+            original = f'assets/{namespace}/textures/{path}{suffix}'
+            if original in files:
+                files[asset_path(copy, 'textures').removesuffix('.png') + suffix] = files[original]
         textures[key] = {**textures[key], 'sprite': copy} if isinstance(textures[key], dict) else copy
 
 
@@ -90,11 +125,15 @@ def convert(files, version):
     for path in [p for p in sorted(files) if is_kind(p, 'models')]:
         doc = json.loads(files[path])
         try:
+            if at_least(version, LIGHT_EMISSION):
+                copy_parent_shape(doc, files)
             convert_shade(doc, version)
             convert_texture_objects(doc, version)
             clamp_uvs(doc)
             drop_missing_parent(doc, files)
             drop_untextured_faces(doc, files)
+            if at_least(version, LIGHT_EMISSION):
+                add_glow(doc, files)
             if at_least(version, SPLIT_ATLASES):
                 use_one_atlas(doc, out)
         except ValueError as exc:

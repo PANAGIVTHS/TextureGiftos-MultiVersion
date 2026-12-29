@@ -54,13 +54,15 @@ class WeaponToolTests(unittest.TestCase):
         before = self.files()
         (self.export / 'Blade.png').write_bytes(PNG)
         (self.export / 'Blade.png.mcmeta').write_text('{"animation": {}}')
-        model = self.write_model({'0': 'Blade', 'particle': 'block/stone'})
+        (self.export / 'Blade_e.png').write_bytes(PNG)
+        model = self.write_model({'0': 'Blade', '1': {'sprite': 'Blade'}, 'particle': 'block/stone'})
         self.run_tool('add', model, '--name', 'Big Sword', '--item', 'Netherite Sword', '--no-build')
         self.assertEqual(self.config()['swords/big_sword'],
                          {'model': 'swords/big_sword', 'names': ['Big Sword'], 'items': {'netherite_sword': 123005}})
         saved = json.loads((self.root / 'assets/mcd/models/item/swords/big_sword.json').read_text())
-        self.assertEqual(saved['textures'], {'0': 'mcd:item/swords/blade', 'particle': 'block/stone'})
+        self.assertEqual(saved['textures'], {'0': 'mcd:item/swords/blade', '1': {'sprite': 'mcd:item/swords/blade'}, 'particle': 'block/stone'})
         self.assertTrue((self.root / 'assets/mcd/textures/item/swords/blade.png.mcmeta').exists())
+        self.assertTrue((self.root / 'assets/mcd/textures/item/swords/blade_e.png').exists())
         self.run_tool('remove', 'big sword', '--no-build')
         self.assertEqual(self.files(), before)
 
@@ -68,6 +70,27 @@ class WeaponToolTests(unittest.TestCase):
         self.run_tool('assign', "Guts' Sword", '--item', 'crossbow', '--item', 'soulsweapons:guts_sword', '--no-build')
         self.assertEqual(self.config()['swords/guts']['items'],
                          {'netherite_sword': 123003, 'crossbow': 123003, 'soulsweapons:guts_sword': 123003})
+
+    def test_mod_file_keeps_the_normal_look(self):
+        own = {'model': {'type': 'minecraft:model', 'model': 'mymod:item/blade_held'}, 'hand_animation_on_swap': False}
+        jar = self.export / 'mod.jar'
+        with ZipFile(jar, 'w') as archive:
+            archive.writestr('assets/mymod/items/blade.json', json.dumps(own))
+        before = self.files()
+        self.run_tool('assign', 'guts', '--item', 'mymod:blade', '--mod-file', jar)
+        with ZipFile(self.root / 'versions/1.21.4/TextureGiftos_1.21.4.zip') as archive:
+            doc = json.loads(archive.read('assets/mymod/items/blade.json'))
+        self.assertEqual(doc['model']['fallback'], own['model'])
+        self.assertIs(doc['hand_animation_on_swap'], False)
+        with ZipFile(jar, 'w') as archive:  # an update that no longer has a definition
+            archive.writestr('assets/mymod/models/item/blade.json', '{}')
+        self.run_tool('assign', 'aatrox', '--item', 'mymod:blade', '--mod-file', jar, '--no-build')
+        self.assertNotIn('mod_definitions', (self.root / 'pack.json').read_text('utf-8'))
+        self.run_tool('unassign', 'aatrox', '--item', 'mymod:blade', '--no-build')
+        self.run_tool('unassign', 'guts', '--item', 'mymod:blade', '--no-build')
+        self.assertEqual((self.root / 'pack.json').read_bytes(), before[Path('pack.json')])
+        self.assertIn('does not contain', self.run_tool(
+            'assign', 'guts', '--item', 'other:blade', '--mod-file', jar, ok=False))
 
     def test_works_with_another_name_and_namespace(self):
         shutil.move(self.root / 'assets/mcd', self.root / 'assets/other')

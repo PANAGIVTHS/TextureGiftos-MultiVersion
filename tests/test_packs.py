@@ -1,5 +1,6 @@
 """Tests for the generated packs. Run: python -m unittest discover -s tests"""
 import json
+import re
 import subprocess
 import sys
 import tempfile
@@ -11,7 +12,8 @@ from zipfile import ZipFile
 TOOLS = Path(__file__).resolve().parents[1] / 'tools'
 sys.path.insert(0, str(TOOLS))
 from build_pack import collect, parse_weapons
-from config import MODELS, NAME, PACK_FORMATS, ROOT, at_least, cit_pattern, name_variants
+from config import (MODELS, NAME, PACK_FORMATS, ROOT, at_least, cit_pattern, cit_pattern_except_exact,
+                    name_variants)
 from validate import find_errors
 
 CIT = 'assets/minecraft/optifine/cit/texturegiftos/'
@@ -98,13 +100,38 @@ class PackTests(unittest.TestCase):
         for version in PACK_FORMATS:
             rules = [data.decode('ascii') for path, data in pack(version).items() if path.startswith(CIT)]
             key = r'components.minecraft\:custom_name=' if at_least(version, '1.20.5') else 'nbt.display.Name='
-            self.assertEqual(len(rules), sum(len(m['names']) for m in MODELS))
+            self.assertEqual(len(rules), sum(len(m['names']) * (2 if m.get('cit_items') else 1) for m in MODELS))
             self.assertTrue(all(key in rule for rule in rules), version)
 
     def test_name_spellings(self):
         for typed in ('Tenryū’s Shriek', "Tenryu's Shriek", "tenryu's shriek"):
             self.assertIn(typed, name_variants('Tenryū’s Shriek'))
         self.assertEqual(cit_pattern('Tenryū’s Shriek'), 'ipattern:*Tenry??s Shriek*')
+        self.assertEqual(cit_pattern('Σπαθί'), r'ipattern:*\u03a3\u03c0\u03b1\u03b8\u03af*')
+        longer = re.compile(cit_pattern_except_exact('Sword', ['Sword', 'Dragon Sword'])[7:], re.IGNORECASE)
+        self.assertIsNone(longer.fullmatch('Dragon Sword'))
+        self.assertTrue(longer.fullmatch('Big Sword'))
+
+    def test_cit_leaves_exact_names_to_the_game(self):
+        for model in MODELS:
+            for name in model['names']:
+                pattern = re.compile(cit_pattern_except_exact(name, [name]).removeprefix('iregex:'), re.IGNORECASE)
+                for spelling in name_variants(name):
+                    self.assertIsNone(pattern.fullmatch(spelling))
+                    self.assertTrue(pattern.fullmatch(f'my {spelling} 2'))
+                self.assertIsNone(pattern.fullmatch('Bob'))
+
+    def test_glow_textures_follow_their_base_texture(self):
+        folder = 'assets/mcd/textures/'
+        for version in ('1.20.1', '26.4.1'):
+            files = pack(version)
+            self.assertIn(b'suffix.emissive=_e', files['assets/minecraft/optifine/emissive.properties'])
+            used = {t.removeprefix('mcd:') for p, d in files.items() if p.startswith('assets/mcd/models/')
+                    for t in json.loads(d).get('textures', {}).values()}
+            glowing = [t for t in used if f'{folder}{t}_e.png' in files]
+            self.assertEqual(len(glowing), 3, version)
+            for texture in glowing:
+                self.assertEqual(files.get(f'{folder}{texture}.png.mcmeta'), files.get(f'{folder}{texture}_e.png.mcmeta'))
 
     def test_modded_weapon(self):
         self.assertEqual(parse_weapons([MODDED, MODDED]), [MODDED])
@@ -116,7 +143,7 @@ class PackTests(unittest.TestCase):
                 base, files = pack(version), pack(version, (MODDED,))
                 self.assertTrue(all(files[path] == data for path, data in base.items()))
                 rules = [files[p].decode() for p in files.keys() - base.keys() if p.endswith('.properties')]
-                self.assertTrue(any('custom/swords/dragonslayer' in r and '*Dragonslayer*' in r for r in rules))
+                self.assertTrue(any('custom/swords/dragonslayer' in r and 'Dragonslayer' in r for r in rules))
                 if at_least(version, '1.21.4'):
                     doc = load(files, 'assets/soulsweapons/items/guts_sword.json')
                     self.assertEqual(modern_pick(doc, 123004), 'mcd:item/swords/dragonslayer')

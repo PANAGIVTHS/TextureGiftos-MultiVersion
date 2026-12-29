@@ -14,6 +14,7 @@ NAME = CONFIG['name']            # used in file names and descriptions
 NAMESPACE = CONFIG['namespace']  # assets/<namespace>/ holds our models and textures
 SLUG = re.sub('[^a-z0-9]+', '_', NAME.lower())
 MODELS = CONFIG['models']
+MOD_DEFINITIONS = CONFIG.get('mod_definitions', {})  # mods' own item definitions, saved by --mod-file
 
 # Minecraft version -> (major, minor) resource-pack format.
 PACK_FORMATS = {
@@ -23,8 +24,11 @@ PACK_FORMATS = {
 # Vanilla's own item files, copied from the Mojang client jars.
 VANILLA_ITEMS = json.loads((ROOT / 'tools/vanilla_items.json').read_text(encoding='utf-8'))
 
+EMISSIVE = '_e'  # suffix of glow textures, as set in assets/minecraft/optifine/emissive.properties
+
 # First version with each behaviour. Read out of the Mojang client jars.
 COMPONENTS = '1.20.5'        # item NBT replaced by data components
+LIGHT_EMISSION = '1.21.2'    # model elements can glow by themselves
 ITEM_DEFINITIONS = '1.21.4'  # assets/<ns>/items/*.json replaces model overrides
 NAME_SELECT = '1.21.5'       # minecraft:select can read the custom_name component
 OVERSIZED_GUI = '1.21.6'     # GUI icons are clipped unless oversized_in_gui is set
@@ -97,8 +101,29 @@ def name_variants(name):
     return list(dict.fromkeys(variants))
 
 
+def _cit_text(name, wildcard):
+    """The name in plain ASCII, as .properties files need. Apostrophes and accents match
+    any character, because players type them differently. Other scripts are escaped."""
+    text = ''
+    for c in unicodedata.normalize('NFC', name):
+        if c in "'’" or (not c.isascii() and _plain(c).isascii()):
+            text += wildcard
+        elif not c.isascii():
+            text += c.encode('utf-16-be').hex(' ', 2).replace(' ', '\\u').join(('\\u', ''))
+        else:
+            text += c
+    return text
+
+
 def cit_pattern(name):
-    """Case-insensitive CIT pattern. '?' stands in for apostrophes and accented
-    letters, which players type differently and .properties files can garble."""
-    chars = (c if c.isascii() and c != "'" else '?' for c in unicodedata.normalize('NFC', name))
-    return f'ipattern:*{"".join(chars)}*'
+    """Match names that contain this one, in any case."""
+    return f'ipattern:*{_cit_text(name, "?")}*'
+
+
+def cit_pattern_except_exact(name, handled):
+    """Like cit_pattern, but leave the exact spellings of all `handled` names to the game.
+    CIT mods cut off large inventory icons since 1.21.6; the game does not."""
+    def regex(text):
+        return _cit_text(''.join(c if c.isalnum() or c in " '’" else '.' for c in text), '.')
+    exact = '|'.join(dict.fromkeys(regex(text) for n in handled for text in (n, n.lower())))
+    return f'iregex:(?-i:(?!(?:{exact})$)).*{regex(name)}.*'

@@ -1,9 +1,9 @@
 """Generate the files that tell Minecraft when to show each custom model."""
 from __future__ import annotations
 
-from config import (ASSETS, COMPONENTS, ITEM_DEFINITIONS, MODELS, NAME_SELECT, NAMESPACE, ROOT, SLUG,
-                    at_least, cit_pattern, configured_items, exists_in, is_modded, models_for,
-                    name_variants, vanilla_file)
+from config import (ASSETS, COMPONENTS, ITEM_DEFINITIONS, MODELS, MOD_DEFINITIONS, NAME_SELECT,
+                    NAMESPACE, ROOT, SLUG, at_least, cit_pattern, cit_pattern_except_exact,
+                    configured_items, exists_in, is_modded, models_for, name_variants, vanilla_file)
 from pack_files import to_json
 
 CIT = f'assets/minecraft/optifine/cit/{SLUG}'
@@ -15,17 +15,17 @@ def model_node(ref):
 
 # --- 1.21.4 and newer: item definitions ------------------------------------
 
-def vanilla_definition(item, version):
+def original_definition(item, version):
     """What the game shows for this item when nothing custom matches."""
     if is_modded(item):
         namespace, name = item.split(':', 1)
-        return {'model': model_node(f'{namespace}:item/{name}')}
+        return MOD_DEFINITIONS.get(item) or {'model': model_node(f'{namespace}:item/{name}')}
     return vanilla_file(item, 'definitions', version) or {'model': model_node(f'minecraft:item/{item}')}
 
 
-def item_definition(item, models, version):
+def item_definition(item, models, version, original=None):
     """Pick by CustomModelData, then by name (1.21.5+), then show the original."""
-    original = vanilla_definition(item, version)
+    original = original or original_definition(item, version)
     fallback = original['model']
     if at_least(version, NAME_SELECT):
         cases, owner = [], {}
@@ -77,9 +77,12 @@ def cit_rule(item, path, condition):
     return f'type=item\nitems={item}\nmodel=item/custom/{path}\n{condition}\n'.encode('ascii')
 
 
-def cit_name(name, version):
+def cit_name(name, version, handled=()):
+    """Match an item name. `handled` are the names the item's own definition matches."""
     key = r'components.minecraft\:custom_name' if at_least(version, COMPONENTS) else 'nbt.display.Name'
-    return f'{key}={cit_pattern(name)}'
+    pattern = cit_pattern_except_exact(name, handled) if handled and at_least(version, NAME_SELECT) else cit_pattern(name)
+    # The longest name wins, so "Dragon Sword" is not taken for "Sword".
+    return f'weight={len(name)}\n{key}={pattern}'
 
 
 def cit_id(code, version):
@@ -98,10 +101,12 @@ def cit_files(version):
         path = model['model']
         items = [item if is_modded(item) else f'minecraft:{item}'
                  for item in model['items'] if exists_in(item, version)]
-        items += [item for item in model.get('cit_items', []) if item not in items]
-        for index, name in enumerate(model['names'] if items else []):
-            out[f'{CIT}/{path.replace("/", "_")}_{index}.properties'] = cit_rule(
-                ' '.join(items), path, cit_name(name, version))
+        handled = [name for other in MODELS if set(other['items']) & set(model['items']) for name in other['names']]
+        cit_only = [item for item in model.get('cit_items', []) if item not in items]
+        for suffix, group, known in (('', items, handled), ('_cit_only', cit_only, ())):
+            for index, name in enumerate(model['names'] if group else []):
+                out[f'{CIT}/{path.replace("/", "_")}_{index}{suffix}.properties'] = cit_rule(
+                    ' '.join(group), path, cit_name(name, version, known))
     return out
 
 
@@ -114,12 +119,12 @@ def cit_id_files(item, models, version):
 
 # --- Entry points -----------------------------------------------------------
 
-def definition_file(item, models, version):
+def definition_file(item, models, version, original=None):
     namespace, _, name = (item if is_modded(item) else f'minecraft:{item}').partition(':')
     path = f'assets/{namespace}/items/{name}.json'
     if (ROOT / path).exists():
         raise ValueError(f'{path} already exists; delete it, the build generates this file')
-    return {path: to_json(item_definition(item, models, version))}
+    return {path: to_json(item_definition(item, models, version, original))}
 
 
 def generate(version):
@@ -139,15 +144,16 @@ def generate(version):
     return files
 
 
-def generate_copy(item, like, version):
-    """Give a modded item every model that `like` has (the --weapon option)."""
+def generate_copy(item, like, version, original=None):
+    """Give a modded item every model that `like` has (the --weapon option).
+    `original` is the mod's own item definition, if it has one."""
     models = models_for(like)
     label = item.replace(':', '_').replace('/', '_')
     files = {}
     for path, _, names in models:
         for index, name in enumerate(names):
             files[f'{CIT}/extra_{label}_{path.replace("/", "_")}_{index}.properties'] = cit_rule(
-                item, path, cit_name(name, version))
-    files.update(definition_file(item, models, version) if at_least(version, ITEM_DEFINITIONS)
+                item, path, cit_name(name, version, [n for _, _, known in models for n in known]))
+    files.update(definition_file(item, models, version, original) if at_least(version, ITEM_DEFINITIONS)
                  else cit_id_files(item, models, version))
     return files

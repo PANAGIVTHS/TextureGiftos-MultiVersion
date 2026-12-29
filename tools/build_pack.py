@@ -24,7 +24,7 @@ from config import (ASSETS, ITEM_DEFINITIONS, NAME, PACK_FORMATS, RANGE_FORMAT, 
                     configured_items, is_modded, models_for)
 from convert import convert
 from definitions import generate, generate_copy
-from pack_files import is_kind, to_json
+from pack_files import is_kind, read_mod_definitions, to_json
 from validate import find_errors
 
 ITEM_ID = re.compile(r'[a-z0-9_.-]+:[a-z0-9_./-]+')
@@ -59,7 +59,7 @@ def most_customised_item():
     return max((i for i in configured_items() if not is_modded(i)), key=lambda i: len(models_for(i)), default=None)
 
 
-def collect(version, weapons=(), like=None):
+def collect(version, weapons=(), like=None, mod_definitions=None):
     """Return the finished pack as {path: bytes}, or raise ValueError if it is broken."""
     if version not in PACK_FORMATS:
         raise ValueError(f'Unsupported Minecraft version: {version}')
@@ -71,7 +71,8 @@ def collect(version, weapons=(), like=None):
             files[path] = file.read_bytes()
     files.update(generate(version))
     for item in weapons:
-        files.update(generate_copy(item, like or most_customised_item(), version))
+        files.update(generate_copy(item, like or most_customised_item(), version,
+                                   (mod_definitions or {}).get(item)))
     files = convert(files, version)
     errors = find_errors(files, version, external={item.split(':')[0] for item in weapons})
     if errors:
@@ -101,6 +102,8 @@ def main(argv=None):
                    help='modded item that should get every model of another item; repeatable')
     p.add_argument('--like', choices=[i for i in configured_items() if not is_modded(i)], metavar='ITEM',
                    help=f'item whose models --weapon copies (default: {most_customised_item()})')
+    p.add_argument('--mod-file', type=Path, action='append', default=[], metavar='JAR',
+                   help='the mod itself, so that weapons without a custom name keep their look')
     p.add_argument('--weapons-file', type=Path, help='text file with one MOD:ITEM per line')
     p.add_argument('--output-dir', type=Path, help='default: versions/, or custom_builds/ with --weapon')
     a = p.parse_args(argv)
@@ -115,13 +118,14 @@ def main(argv=None):
         weapons = parse_weapons(a.weapon + [x for x in map(str.strip, lines) if x and not x.startswith('#')])
         if a.weapons_file and not weapons:
             raise ValueError(f'{a.weapons_file} lists no items')
+        mod_definitions = read_mod_definitions(a.mod_file, weapons)
     except (OSError, ValueError) as exc:
         p.error(str(exc))
     output = a.output_dir or ROOT / ('custom_builds' if weapons else 'versions')
     prefix = f'{NAME}_Custom' if weapons else NAME
     for version in PACK_FORMATS if a.all or not a.version else a.version:
         try:
-            files = collect(version, weapons, a.like)
+            files = collect(version, weapons, a.like, mod_definitions)
         except ValueError as exc:
             print(f'{version}: FAILED\n{exc}')
             return 1

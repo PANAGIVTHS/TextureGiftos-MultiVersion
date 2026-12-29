@@ -83,7 +83,7 @@ def check_texture(path, files, version):
 def check_file(path, files, version, external):
     if path.endswith('.png'):
         yield from check_texture(path, files, version)
-    elif path.endswith('.properties'):
+    elif path.startswith('assets/minecraft/optifine/cit/') and path.endswith('.properties'):
         rule = dict(line.split('=', 1) for line in files[path].decode('ascii').splitlines())
         if asset_path(rule['model'], 'models') not in files:
             yield f'model {rule["model"]} does not exist'
