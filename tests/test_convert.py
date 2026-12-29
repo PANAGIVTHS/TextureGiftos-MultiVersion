@@ -71,6 +71,18 @@ class ConvertTests(unittest.TestCase):
         self.assertEqual(new['textures']['0_e'], 'mcd:item/swords/a_e')
         self.assertEqual(run(doc, '1.21.2', files={IMAGE: b'png'})[0], doc)
 
+    def test_glow_with_parents_and_used_names(self):
+        glow = IMAGE.replace('.png', '_e.png')
+        base = {'assets/mcd/models/item/base.json': json.dumps(
+            {'textures': {'0': 'mcd:item/swords/a'}, 'elements': [box()]}).encode(), glow: b'glow'}
+        parent = {'parent': 'mcd:item/base'}
+        overlay = {**box(texture='#0_e'), 'light_emission': 15}
+        self.assertEqual(run({**parent, 'textures': {'0': 'block/stone'}}, '1.21.2', files=base)[0]['elements'], [box()])
+        self.assertEqual(run({**parent, 'elements': [box()]}, '1.21.2', files=base)[0]['elements'], [box(), overlay])
+        taken = {'textures': {'0': 'mcd:item/swords/a', '0_e': 'block/dirt'}, 'elements': [box()]}
+        new, _ = run(taken, '1.21.2', files={glow: b'glow'})
+        self.assertEqual(new['textures'], {**taken['textures'], '0_e_': 'mcd:item/swords/a_e'})
+
     def test_mixed_atlases(self):
         doc = {'textures': {'0': 'block/stone', '1': 'mcd:item/swords/a'}}
         glow = IMAGE.replace('.png', '_e.png')

@@ -77,11 +77,12 @@ def cit_rule(item, path, condition):
     return f'type=item\nitems={item}\nmodel=item/custom/{path}\n{condition}\n'.encode('ascii')
 
 
-def cit_name(name, version, has_definition=True):
+def cit_name(name, version, handled=()):
+    """Match an item name. `handled` are the names the item's own definition matches."""
     key = r'components.minecraft\:custom_name' if at_least(version, COMPONENTS) else 'nbt.display.Name'
-    if has_definition and at_least(version, NAME_SELECT):
-        return f'{key}={cit_pattern_except_exact(name)}'
-    return f'{key}={cit_pattern(name)}'
+    pattern = cit_pattern_except_exact(name, handled) if handled and at_least(version, NAME_SELECT) else cit_pattern(name)
+    # The longest name wins, so "Dragon Sword" is not taken for "Sword".
+    return f'weight={len(name)}\n{key}={pattern}'
 
 
 def cit_id(code, version):
@@ -100,11 +101,12 @@ def cit_files(version):
         path = model['model']
         items = [item if is_modded(item) else f'minecraft:{item}'
                  for item in model['items'] if exists_in(item, version)]
+        handled = [name for other in MODELS if set(other['items']) & set(model['items']) for name in other['names']]
         cit_only = [item for item in model.get('cit_items', []) if item not in items]
-        for suffix, group in (('', items), ('_cit_only', cit_only)):
+        for suffix, group, known in (('', items, handled), ('_cit_only', cit_only, ())):
             for index, name in enumerate(model['names'] if group else []):
                 out[f'{CIT}/{path.replace("/", "_")}_{index}{suffix}.properties'] = cit_rule(
-                    ' '.join(group), path, cit_name(name, version, has_definition=not suffix))
+                    ' '.join(group), path, cit_name(name, version, known))
     return out
 
 
@@ -151,7 +153,7 @@ def generate_copy(item, like, version, original=None):
     for path, _, names in models:
         for index, name in enumerate(names):
             files[f'{CIT}/extra_{label}_{path.replace("/", "_")}_{index}.properties'] = cit_rule(
-                item, path, cit_name(name, version))
+                item, path, cit_name(name, version, [n for _, _, known in models for n in known]))
     files.update(definition_file(item, models, version, original) if at_least(version, ITEM_DEFINITIONS)
                  else cit_id_files(item, models, version))
     return files

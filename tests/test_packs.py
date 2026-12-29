@@ -107,11 +107,15 @@ class PackTests(unittest.TestCase):
         for typed in ('Tenryū’s Shriek', "Tenryu's Shriek", "tenryu's shriek"):
             self.assertIn(typed, name_variants('Tenryū’s Shriek'))
         self.assertEqual(cit_pattern('Tenryū’s Shriek'), 'ipattern:*Tenry??s Shriek*')
+        self.assertEqual(cit_pattern('Σπαθί'), r'ipattern:*\u03a3\u03c0\u03b1\u03b8\u03af*')
+        longer = re.compile(cit_pattern_except_exact('Sword', ['Sword', 'Dragon Sword'])[7:], re.IGNORECASE)
+        self.assertIsNone(longer.fullmatch('Dragon Sword'))
+        self.assertTrue(longer.fullmatch('Big Sword'))
 
     def test_cit_leaves_exact_names_to_the_game(self):
         for model in MODELS:
             for name in model['names']:
-                pattern = re.compile(cit_pattern_except_exact(name).removeprefix('iregex:'), re.IGNORECASE)
+                pattern = re.compile(cit_pattern_except_exact(name, [name]).removeprefix('iregex:'), re.IGNORECASE)
                 for spelling in name_variants(name):
                     self.assertIsNone(pattern.fullmatch(spelling))
                     self.assertTrue(pattern.fullmatch(f'my {spelling} 2'))

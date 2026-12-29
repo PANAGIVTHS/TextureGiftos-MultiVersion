@@ -22,7 +22,7 @@ import sys
 from pathlib import Path
 
 from config import EMISSIVE, NAMESPACE, ROOT, VANILLA_ITEMS, is_modded
-from pack_files import read_mod_definitions
+from pack_files import read_mod_definitions, texture_ref
 
 PACK_JSON = ROOT / 'pack.json'
 MODEL_DIR = ROOT / f'assets/{NAMESPACE}/models/item'
@@ -137,7 +137,10 @@ def update_mod_definitions(config, jars, items):
     if jars and not modded:
         raise Problem('--mod-file is only for modded items, such as soulsweapons:guts_sword.')
     try:
-        saved = {**config.get('mod_definitions', {}), **read_mod_definitions(jars, modded)}
+        saved = dict(config.get('mod_definitions', {}))
+        if jars:
+            saved = {item: doc for item, doc in saved.items() if item not in modded}
+            saved.update(read_mod_definitions(jars, modded))
     except ValueError as exc:
         raise Problem(str(exc)) from None
     used = {item for model in config['models'] for item in model['items']}
@@ -187,7 +190,8 @@ def import_model(changes, source, path, texture_folders):
         raise Problem(f'{source} is not a Java Block/Item model. Convert it in Blockbench with '
                       'File > Convert Project, then export it.')
     folder, name = path.rsplit('/', 1)
-    for key, ref in (doc.get('textures') or {}).items():
+    for key, value in (doc.get('textures') or {}).items():
+        ref = texture_ref(value)
         if not isinstance(ref, str) or ref.startswith('#'):
             continue
         image = find_texture(ref, source, texture_folders)
@@ -213,13 +217,14 @@ def import_model(changes, source, path, texture_folders):
                 extra = image.with_name(image.stem + suffix)
                 if extra.is_file():
                     changes.write(target.with_name(target.stem + suffix), extra.read_bytes())
-        doc['textures'][key] = f'{TEXTURE_PREFIX}{folder}/{target.stem}'
+        ref = f'{TEXTURE_PREFIX}{folder}/{target.stem}'
+        doc['textures'][key] = {**value, 'sprite': ref} if isinstance(value, dict) else ref
         print(f'  texture {key}: {target.relative_to(ROOT).as_posix()}')
     changes.write(MODEL_DIR / f'{path}.json', (json.dumps(doc, ensure_ascii=False, indent='\t') + '\n').encode('utf-8'))
 
 
 def model_textures(path):
-    refs = json.loads(path.read_text(encoding='utf-8')).get('textures', {}).values()
+    refs = map(texture_ref, json.loads(path.read_text(encoding='utf-8')).get('textures', {}).values())
     return {ref for ref in refs if isinstance(ref, str) and ref.startswith(TEXTURE_PREFIX)}
 
 

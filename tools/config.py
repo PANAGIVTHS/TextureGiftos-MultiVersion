@@ -101,16 +101,29 @@ def name_variants(name):
     return list(dict.fromkeys(variants))
 
 
+def _cit_text(name, wildcard):
+    """The name in plain ASCII, as .properties files need. Apostrophes and accents match
+    any character, because players type them differently. Other scripts are escaped."""
+    text = ''
+    for c in unicodedata.normalize('NFC', name):
+        if c in "'’" or (not c.isascii() and _plain(c).isascii()):
+            text += wildcard
+        elif not c.isascii():
+            text += c.encode('utf-16-be').hex(' ', 2).replace(' ', '\\u').join(('\\u', ''))
+        else:
+            text += c
+    return text
+
+
 def cit_pattern(name):
-    """Match names that contain this one, in any case. Apostrophes and accented letters
-    match any character: players type them differently and .properties files garble them."""
-    chars = (c if c.isascii() and c != "'" else '?' for c in unicodedata.normalize('NFC', name))
-    return f'ipattern:*{"".join(chars)}*'
+    """Match names that contain this one, in any case."""
+    return f'ipattern:*{_cit_text(name, "?")}*'
 
 
-def cit_pattern_except_exact(name):
-    """Like cit_pattern, but leaves the spellings in name_variants to the game itself.
+def cit_pattern_except_exact(name, handled):
+    """Like cit_pattern, but leave the exact spellings of all `handled` names to the game.
     CIT mods cut off large inventory icons since 1.21.6; the game does not."""
-    text = ''.join(c if c.isascii() and (c.isalnum() or c == ' ') else '.'
-                   for c in unicodedata.normalize('NFC', name))
-    return f'iregex:(?-i:(?!(?:{text}|{text.lower()})$)).*{text}.*'
+    def regex(text):
+        return _cit_text(''.join(c if c.isalnum() or c in " '’" else '.' for c in text), '.')
+    exact = '|'.join(dict.fromkeys(regex(text) for n in handled for text in (n, n.lower())))
+    return f'iregex:(?-i:(?!(?:{exact})$)).*{regex(name)}.*'

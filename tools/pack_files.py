@@ -69,17 +69,22 @@ def read_mod_definitions(jars, items):
     Our definition replaces the mod's, so it has to contain what the mod shows for
     an item that is not renamed. Mods without a definition (before 1.21.4) are fine.
     """
-    found = {}
+    found, known = {}, set()
     for jar in jars:
         try:
             with ZipFile(jar) as archive:
                 names = set(archive.namelist())
-                known = {split_ref(item)[0] for item in items}
-                if not any(name.startswith(f'assets/{namespace}/') for name in names for namespace in known):
-                    raise ValueError(f'{jar} does not contain any of: {", ".join(items)}')
-                for item in items:
-                    if asset_path(item, 'items') in names:
-                        found[item] = json.loads(archive.read(asset_path(item, 'items')))
+                known |= {item for item in items if names & {asset_path(item, 'items'), _item_model(item)}}
+                found.update({item: json.loads(archive.read(asset_path(item, 'items')))
+                              for item in items if asset_path(item, 'items') in names})
         except (OSError, BadZipFile) as exc:
             raise ValueError(f'Cannot read {jar}: {exc}') from None
+    missing = [item for item in items if item not in known]
+    if jars and missing:
+        raise ValueError(f'The mod file does not contain {", ".join(missing)}. Check the item ID.')
     return found
+
+
+def _item_model(item):
+    namespace, name = split_ref(item)
+    return f'assets/{namespace}/models/item/{name}.json'

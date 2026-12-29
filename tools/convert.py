@@ -63,6 +63,19 @@ def drop_untextured_faces(doc, files):
             del doc['elements'][index]['faces'][direction]
 
 
+def copy_parent_shape(doc, files):
+    """Give a model that only swaps its parent's textures its own copy of the shape,
+    because its textures can glow in other places."""
+    shape = doc
+    while doc.get('textures') and not shape.get('elements') and shape.get('parent'):
+        path = asset_path(shape['parent'], 'models')
+        if path not in files:
+            return
+        shape = json.loads(files[path])
+    if shape is not doc and shape.get('elements'):
+        doc['elements'] = shape['elements']
+
+
 def add_glow(doc, files):
     """Draw the glow texture (blade_e.png for blade.png) over each face at full
     brightness. Older versions need OptiFine or Continuity for this."""
@@ -74,7 +87,9 @@ def add_glow(doc, files):
             ref = resolve_texture(face.get('texture'), textures)
             if ref and asset_path(ref + EMISSIVE, 'textures') in files:
                 key = face['texture'].lstrip('#') + EMISSIVE
-                doc['textures'][key] = ref + EMISSIVE
+                while textures.get(key, ref + EMISSIVE) != ref + EMISSIVE:
+                    key += '_'
+                textures[key] = doc.setdefault('textures', {})[key] = ref + EMISSIVE
                 glowing[direction] = {**face, 'texture': f'#{key}'}
         if glowing:
             overlays.append({**element, 'faces': glowing, 'light_emission': 15})
@@ -110,6 +125,8 @@ def convert(files, version):
     for path in [p for p in sorted(files) if is_kind(p, 'models')]:
         doc = json.loads(files[path])
         try:
+            if at_least(version, LIGHT_EMISSION):
+                copy_parent_shape(doc, files)
             convert_shade(doc, version)
             convert_texture_objects(doc, version)
             clamp_uvs(doc)
