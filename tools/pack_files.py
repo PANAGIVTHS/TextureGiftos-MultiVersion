@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+from zipfile import BadZipFile, ZipFile
 
 
 def to_json(doc):
@@ -60,3 +61,25 @@ def resolve_texture(ref, textures):
         seen.add(ref)
         ref = texture_ref(textures.get(ref[1:]))
     return ref
+
+
+def read_mod_definitions(jars, items):
+    """Find the mods' own definitions of these items: {item: definition}.
+
+    Our definition replaces the mod's, so it has to contain what the mod shows for
+    an item that is not renamed. Mods without a definition (before 1.21.4) are fine.
+    """
+    found = {}
+    for jar in jars:
+        try:
+            with ZipFile(jar) as archive:
+                names = set(archive.namelist())
+                known = {split_ref(item)[0] for item in items}
+                if not any(name.startswith(f'assets/{namespace}/') for name in names for namespace in known):
+                    raise ValueError(f'{jar} does not contain any of: {", ".join(items)}')
+                for item in items:
+                    if asset_path(item, 'items') in names:
+                        found[item] = json.loads(archive.read(asset_path(item, 'items')))
+        except (OSError, BadZipFile) as exc:
+            raise ValueError(f'Cannot read {jar}: {exc}') from None
+    return found

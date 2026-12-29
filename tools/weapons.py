@@ -4,7 +4,7 @@
   python tools/weapons.py list
   python tools/weapons.py add my_sword.json --name "My Sword" --item netherite_sword
   python tools/weapons.py assign guts --item diamond_axe
-  python tools/weapons.py assign guts --item soulsweapons:guts_sword
+  python tools/weapons.py assign guts --item soulsweapons:guts_sword --mod-file mod.jar
   python tools/weapons.py unassign guts --item diamond_axe
   python tools/weapons.py remove my_sword
 
@@ -21,12 +21,15 @@ import subprocess
 import sys
 from pathlib import Path
 
-from config import NAMESPACE, ROOT, VANILLA_ITEMS
+from config import EMISSIVE, NAMESPACE, ROOT, VANILLA_ITEMS, is_modded
+from pack_files import read_mod_definitions
 
 PACK_JSON = ROOT / 'pack.json'
 MODEL_DIR = ROOT / f'assets/{NAMESPACE}/models/item'
 TEXTURE_DIR = ROOT / f'assets/{NAMESPACE}/textures/item'
 TEXTURE_PREFIX = f'{NAMESPACE}:item/'
+# Files that belong to a texture: its animation and its glow.
+COMPANIONS = ('.png.mcmeta', f'{EMISSIVE}.png', f'{EMISSIVE}.png.mcmeta')
 ITEM_ID = re.compile(r'[a-z0-9_.-]+:[a-z0-9_./-]+')
 
 
@@ -128,6 +131,23 @@ def assign(config, model, items, requested=None):
         model['items'][item] = pick_id(config, model, item, requested)
 
 
+def update_mod_definitions(config, jars, items):
+    """Save the mods' own item definitions, and forget those of unused items."""
+    modded = [item for item in items if is_modded(item)]
+    if jars and not modded:
+        raise Problem('--mod-file is only for modded items, such as soulsweapons:guts_sword.')
+    try:
+        saved = {**config.get('mod_definitions', {}), **read_mod_definitions(jars, modded)}
+    except ValueError as exc:
+        raise Problem(str(exc)) from None
+    used = {item for model in config['models'] for item in model['items']}
+    config['mod_definitions'] = {item: doc for item, doc in saved.items() if item in used}
+    if not config['mod_definitions']:
+        del config['mod_definitions']
+    if modded and not jars:
+        print('Tip: add --mod-file MOD.jar so that weapons without a custom name keep their look on 1.21.4+.')
+
+
 def default_folder(config, item):
     """Where the item's other models are, else its last word: diamond_axe -> axes."""
     for model in config['models']:
@@ -189,9 +209,10 @@ def import_model(changes, source, path, texture_folders):
                 raise Problem(f'A different texture is already saved as {target.relative_to(ROOT)}.')
         if not target.exists():
             changes.write(target, image.read_bytes())
-            animation = image.with_name(image.name + '.mcmeta')
-            if animation.is_file():
-                changes.write(target.with_name(target.name + '.mcmeta'), animation.read_bytes())
+            for suffix in COMPANIONS:
+                extra = image.with_name(image.stem + suffix)
+                if extra.is_file():
+                    changes.write(target.with_name(target.stem + suffix), extra.read_bytes())
         doc['textures'][key] = f'{TEXTURE_PREFIX}{folder}/{target.stem}'
         print(f'  texture {key}: {target.relative_to(ROOT).as_posix()}')
     changes.write(MODEL_DIR / f'{path}.json', (json.dumps(doc, ensure_ascii=False, indent='\t') + '\n').encode('utf-8'))
@@ -214,8 +235,8 @@ def remove_model(changes, config, model):
         changes.delete(path)
         for ref in unused:
             image = TEXTURE_DIR / f'{ref.removeprefix(TEXTURE_PREFIX)}.png'
-            changes.delete(image)
-            changes.delete(image.with_name(image.name + '.mcmeta'))
+            for suffix in ('.png', *COMPANIONS):
+                changes.delete(image.with_name(image.stem + suffix))
     changes.delete(ROOT / f'assets/{NAMESPACE}/items/{model["model"]}.json')
 
 
@@ -248,6 +269,8 @@ def main(argv=None):
                                             help='netherite_sword or mod:item; repeatable')
     for name in ('add', 'assign'):
         commands.choices[name].add_argument('--id', type=int, help='CustomModelData ID (default: chosen for you)')
+        commands.choices[name].add_argument('--mod-file', type=Path, action='append', default=[], metavar='JAR',
+                                            help='for modded items: the mod itself, to keep its normal look')
     for name in ('add', 'assign', 'unassign', 'remove'):
         commands.choices[name].add_argument('--no-build', action='store_true', help='do not rebuild versions/')
     a = p.parse_args(argv)
@@ -290,6 +313,7 @@ def main(argv=None):
                 if not model['items']:
                     raise Problem(f'That is the last item using {model["model"]}. '
                                   f'To delete the model: python tools/weapons.py remove {a.model}')
+        update_mod_definitions(config, getattr(a, 'mod_file', []), items if a.command in ('add', 'assign') else [])
         changes.write(PACK_JSON, dump_config(config))
         checked = run_build('--check')
         if checked.returncode:

@@ -14,6 +14,7 @@ NAME = CONFIG['name']            # used in file names and descriptions
 NAMESPACE = CONFIG['namespace']  # assets/<namespace>/ holds our models and textures
 SLUG = re.sub('[^a-z0-9]+', '_', NAME.lower())
 MODELS = CONFIG['models']
+MOD_DEFINITIONS = CONFIG.get('mod_definitions', {})  # mods' own item definitions, saved by --mod-file
 
 # Minecraft version -> (major, minor) resource-pack format.
 PACK_FORMATS = {
@@ -23,8 +24,11 @@ PACK_FORMATS = {
 # Vanilla's own item files, copied from the Mojang client jars.
 VANILLA_ITEMS = json.loads((ROOT / 'tools/vanilla_items.json').read_text(encoding='utf-8'))
 
+EMISSIVE = '_e'  # suffix of glow textures, as set in assets/minecraft/optifine/emissive.properties
+
 # First version with each behaviour. Read out of the Mojang client jars.
 COMPONENTS = '1.20.5'        # item NBT replaced by data components
+LIGHT_EMISSION = '1.21.2'    # model elements can glow by themselves
 ITEM_DEFINITIONS = '1.21.4'  # assets/<ns>/items/*.json replaces model overrides
 NAME_SELECT = '1.21.5'       # minecraft:select can read the custom_name component
 OVERSIZED_GUI = '1.21.6'     # GUI icons are clipped unless oversized_in_gui is set
@@ -98,7 +102,15 @@ def name_variants(name):
 
 
 def cit_pattern(name):
-    """Case-insensitive CIT pattern. '?' stands in for apostrophes and accented
-    letters, which players type differently and .properties files can garble."""
+    """Match names that contain this one, in any case. Apostrophes and accented letters
+    match any character: players type them differently and .properties files garble them."""
     chars = (c if c.isascii() and c != "'" else '?' for c in unicodedata.normalize('NFC', name))
     return f'ipattern:*{"".join(chars)}*'
+
+
+def cit_pattern_except_exact(name):
+    """Like cit_pattern, but leaves the spellings in name_variants to the game itself.
+    CIT mods cut off large inventory icons since 1.21.6; the game does not."""
+    text = ''.join(c if c.isascii() and (c.isalnum() or c == ' ') else '.'
+                   for c in unicodedata.normalize('NFC', name))
+    return f'iregex:(?-i:(?!(?:{text}|{text.lower()})$)).*{text}.*'

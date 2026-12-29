@@ -27,7 +27,15 @@ built from one set of models in `assets/`.
 | 1.21.5 and newer | Yes, no mods needed | Yes |
 
 Without mods the name has to match exactly, but plain letters and lowercase are
-fine: `Tenryu's Shriek` and `aatrox` both work.
+fine: `Tenryu's Shriek` and `aatrox` both work. With OptiFine or CIT Resewn the
+name only has to contain it, such as `My Dragonslayer`.
+
+Tenryū’s Shriek and Aatrox glow in the dark. Before 1.21.2 this needs OptiFine or
+Continuity.
+
+**CIT Resewn versions that work:** the official mod for 1.20.1, 1.20.2, 1.20.4, 1.21
+and 1.21.1, and *CIT Resewn Continuation* for newer versions. Two downloads are broken
+and ignore every pack: use 1.1.5 instead of 1.2.2 on 1.20.4, and avoid the 1.21.3 build.
 
 Commands:
 
@@ -56,7 +64,7 @@ python tools/weapons.py add my_sword.json --name "My Sword" --item netherite_swo
 
 # Put an existing model on another weapon, vanilla or modded
 python tools/weapons.py assign guts --item diamond_axe
-python tools/weapons.py assign guts --item soulsweapons:guts_sword
+python tools/weapons.py assign guts --item soulsweapons:guts_sword --mod-file the_mod.jar
 
 # Undo
 python tools/weapons.py unassign guts --item diamond_axe
@@ -67,6 +75,13 @@ The script finds the textures next to the model (or in `--textures FOLDER`),
 fixes their paths, picks a free ID, updates `pack.json` and rebuilds every pack.
 If any Minecraft version could not load the result, it says why and changes
 nothing.
+
+For modded items, `--mod-file` reads how the mod itself draws the item. Without
+it, weapons that are **not** renamed can look different on 1.21.4 and newer.
+
+To make part of a texture glow, add a copy that contains only the glowing pixels
+and ends in `_e`: `blade.png` and `blade_e.png`. An animated texture needs the same
+`.mcmeta` for both.
 
 In Blockbench, export with **File → Export → Export Block/Item Model**. Texture
 width and height must be multiples of 16.
@@ -88,7 +103,7 @@ To give a modded item **every** model of a vanilla item in separate packs,
 without changing `pack.json`:
 
 ```bash
-python tools/build_pack.py --weapon soulsweapons:guts_sword --like netherite_sword
+python tools/build_pack.py --weapon soulsweapons:guts_sword --like netherite_sword --mod-file the_mod.jar
 ```
 
 They are written to `custom_builds/`. Use one instead of the normal pack.
@@ -120,13 +135,17 @@ in `pack.json`, then build.
 - `models`: for each model its file, its in-game `names`, and the `items` it is on
   with their `CustomModelData` IDs. The optional `cit_items` are modded items that
   only get the OptiFine / CIT Resewn rename rules.
+- `mod_definitions`: written by `--mod-file`, so you don't need to edit it.
 
 For every version the build copies `assets/` in memory, then:
 
 - writes model overrides (up to 1.21.3) or item definitions (1.21.4 and newer);
-- writes OptiFine / CIT Resewn rename rules, using item components from 1.20.5;
+- writes OptiFine / CIT Resewn rename rules, using item components from 1.20.5.
+  From 1.21.5 they leave exact names to the game, because CIT mods cut off large
+  inventory icons;
+- draws `_e` glow textures at full brightness (1.21.2 and newer);
 - allows inventory icons larger than a slot (1.21.6 and newer);
-- copies item textures used next to block textures into the block folder
+- copies item textures (with their glow) used next to block textures into the block folder
   (1.21.11 and newer);
 - converts `shade` settings (26.3 and newer);
 - drops faces that have no texture and trims UVs that run past the texture;

@@ -60,15 +60,28 @@ class ConvertTests(unittest.TestCase):
         inherited = {**doc, 'parent': 'block/block'}  # vanilla may define it
         self.assertEqual(run(inherited, '1.20.1')[0], inherited)
 
+    def test_glow_without_mods(self):
+        doc = {'textures': {'0': 'mcd:item/swords/a', '1': 'block/stone'}, 'elements': [box(uv=[0, 0, 8, 8]), {
+            **box(), 'faces': {'up': {'texture': '#1'}}}]}
+        files = {IMAGE: b'png', IMAGE.replace('.png', '_e.png'): b'glow'}
+        self.assertEqual(run(doc, '1.21.1', files=files)[0], doc)
+        new, _ = run(doc, '1.21.2', files=files)
+        self.assertEqual(new['elements'], doc['elements'] + [
+            {**box(uv=[0, 0, 8, 8], texture='#0_e'), 'light_emission': 15}])
+        self.assertEqual(new['textures']['0_e'], 'mcd:item/swords/a_e')
+        self.assertEqual(run(doc, '1.21.2', files={IMAGE: b'png'})[0], doc)
+
     def test_mixed_atlases(self):
         doc = {'textures': {'0': 'block/stone', '1': 'mcd:item/swords/a'}}
-        files = {IMAGE: b'png', IMAGE + '.mcmeta': b'{}'}
+        glow = IMAGE.replace('.png', '_e.png')
+        files = {IMAGE: b'png', IMAGE + '.mcmeta': b'{}', glow: b'glow'}
         self.assertEqual(run(doc, '1.21.10', files=files)[0], doc)
         new, out = run(doc, '1.21.11', files=files)
         copy = 'block/texturegiftos_compat/item/swords/a'
         self.assertEqual(new['textures'], {'0': 'block/stone', '1': f'mcd:{copy}'})
         self.assertEqual(out[f'assets/mcd/textures/{copy}.png'], b'png')
         self.assertEqual(out[f'assets/mcd/textures/{copy}.png.mcmeta'], b'{}')
+        self.assertEqual(out[f'assets/mcd/textures/{copy}_e.png'], b'glow')
         with self.assertRaisesRegex(ValueError, 'not in this pack'):
             run({'textures': {'0': 'block/stone', '1': 'item/diamond'}}, '1.21.11')
         items_only = {'textures': {'1': 'mcd:item/swords/a'}}
