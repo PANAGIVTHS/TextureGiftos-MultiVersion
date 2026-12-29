@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
-"""Build the TextureGiftos resource packs. Needs only Python 3.9+.
+"""Build a resource pack for every Minecraft version. Needs only Python 3.9+.
 
   python tools/build_pack.py                    build every version
   python tools/build_pack.py --version 1.21.4   build one version (repeatable)
   python tools/build_pack.py --check            check everything, write nothing
   python tools/build_pack.py --weapon soulsweapons:guts_sword
-                                                also support a modded weapon
+                                                separate packs in custom_builds/ in
+                                                which a modded item gets every model
+                                                of a vanilla one (see --like)
 
 Models, names, IDs and Minecraft versions are listed in pack.json.
-Files in assets/ are never modified.
+Files in assets/ are never changed.
 """
 from __future__ import annotations
 
@@ -18,18 +20,20 @@ import sys
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
-from definitions import generate, generate_modded, pretty_json
-from model_compat import convert
-from pack_config import ASSETS, ITEM_DEFINITIONS, PACK_FORMATS, ROOT, at_least
-from validate_pack import inspect
+from config import (ASSETS, ITEM_DEFINITIONS, NAME, PACK_FORMATS, RANGE_FORMAT, ROOT, at_least,
+                    configured_items, is_modded, models_for)
+from convert import convert
+from definitions import generate, generate_copy
+from pack_files import is_kind, to_json
+from validate import find_errors
 
 ITEM_ID = re.compile(r'[a-z0-9_.-]+:[a-z0-9_./-]+')
 
 
 def metadata(version):
     major, minor = PACK_FORMATS[version]
-    pack = {'description': f'TextureGiftos · Minecraft Java {version}'}
-    if major >= 69:  # 1.21.9 switched to a min/max range
+    pack = {'description': f'{NAME} · Minecraft Java {version}'}
+    if major >= RANGE_FORMAT:
         pack.update(min_format=[major, minor], max_format=[major, minor])
     else:
         pack['pack_format'] = major
@@ -37,12 +41,12 @@ def metadata(version):
 
 
 def parse_weapons(values):
-    """Item IDs to support. The old 'item=model' form is accepted; '=model' is ignored."""
+    """Check modded item IDs and drop repeats."""
     weapons = []
     for value in values:
-        item = value.partition('=')[0].strip()
+        item = value.strip()
         if not ITEM_ID.fullmatch(item):
-            raise ValueError(f'Invalid item ID {item!r}; expected something like soulsweapons:guts_sword')
+            raise ValueError(f'Invalid item ID {item!r}; expected mod:item')
         if item.startswith('minecraft:'):
             raise ValueError(f'{item} is a vanilla item; use: python tools/weapons.py assign')
         if item not in weapons:
@@ -50,23 +54,28 @@ def parse_weapons(values):
     return weapons
 
 
-def collect(version, weapons=()):
+def most_customised_item():
+    """The vanilla item with the most models."""
+    return max((i for i in configured_items() if not is_modded(i)), key=lambda i: len(models_for(i)), default=None)
+
+
+def collect(version, weapons=(), like=None):
     """Return the finished pack as {path: bytes}, or raise ValueError if it is broken."""
     if version not in PACK_FORMATS:
         raise ValueError(f'Unsupported Minecraft version: {version}')
-    files = {'pack.mcmeta': pretty_json(metadata(version)),
+    files = {'pack.mcmeta': to_json(metadata(version)),
              'pack.png': (ROOT / 'pack.png').read_bytes()}
     for file in sorted(ASSETS.rglob('*')):
         path = file.relative_to(ROOT).as_posix()
-        if file.is_file() and ('/items/' not in path or at_least(version, ITEM_DEFINITIONS)):
+        if file.is_file() and (not is_kind(path, 'items') or at_least(version, ITEM_DEFINITIONS)):
             files[path] = file.read_bytes()
     files.update(generate(version))
     for item in weapons:
-        files.update(generate_modded(item, version))
-    files, _ = convert(files, version)
-    errors = inspect(files, version, external={item.split(':')[0] for item in weapons})
+        files.update(generate_copy(item, like or most_customised_item(), version))
+    files = convert(files, version)
+    errors = find_errors(files, version, external={item.split(':')[0] for item in weapons})
     if errors:
-        raise ValueError('Cannot build a broken resource pack:\n  ' + '\n  '.join(errors[:30]))
+        raise ValueError('Cannot build a broken resource pack:\n  ' + '\n  '.join(errors[:20]))
     return files
 
 
@@ -89,11 +98,11 @@ def main(argv=None):
     p.add_argument('--list', action='store_true', help='list supported versions and exit')
     p.add_argument('--check', action='store_true', help='validate without writing any ZIP')
     p.add_argument('--weapon', action='append', default=[], metavar='MOD:ITEM',
-                   help='modded item that should get all the sword models; repeatable')
+                   help='modded item that should get every model of another item; repeatable')
+    p.add_argument('--like', choices=[i for i in configured_items() if not is_modded(i)], metavar='ITEM',
+                   help=f'item whose models --weapon copies (default: {most_customised_item()})')
     p.add_argument('--weapons-file', type=Path, help='text file with one MOD:ITEM per line')
     p.add_argument('--output-dir', type=Path, help='default: versions/, or custom_builds/ with --weapon')
-    # Accepted so old commands keep working; broken faces are always handled now.
-    p.add_argument('--prune-missing-faces', action='store_true', help=argparse.SUPPRESS)
     a = p.parse_args(argv)
     for stream in (sys.stdout, sys.stderr):
         stream.reconfigure(errors='replace')  # Windows consoles cannot print every letter
@@ -109,10 +118,10 @@ def main(argv=None):
     except (OSError, ValueError) as exc:
         p.error(str(exc))
     output = a.output_dir or ROOT / ('custom_builds' if weapons else 'versions')
-    prefix = 'TextureGiftos_Custom' if weapons else 'TextureGiftos'
+    prefix = f'{NAME}_Custom' if weapons else NAME
     for version in PACK_FORMATS if a.all or not a.version else a.version:
         try:
-            files = collect(version, weapons)
+            files = collect(version, weapons, a.like)
         except ValueError as exc:
             print(f'{version}: FAILED\n{exc}')
             return 1

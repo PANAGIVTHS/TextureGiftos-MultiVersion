@@ -1,7 +1,8 @@
-"""Load pack.json (versions, models, names, IDs) and compare Minecraft versions."""
+"""Settings from pack.json, vanilla item data and Minecraft version facts."""
 from __future__ import annotations
 
 import json
+import re
 import unicodedata
 from pathlib import Path
 
@@ -9,12 +10,16 @@ ROOT = Path(__file__).resolve().parent.parent
 ASSETS = ROOT / 'assets'
 CONFIG = json.loads((ROOT / 'pack.json').read_text(encoding='utf-8'))
 
+NAME = CONFIG['name']            # used in file names and descriptions
+NAMESPACE = CONFIG['namespace']  # assets/<namespace>/ holds our models and textures
+SLUG = re.sub('[^a-z0-9]+', '_', NAME.lower())
+MODELS = CONFIG['models']
+
 # Minecraft version -> (major, minor) resource-pack format.
 PACK_FORMATS = {
     version: tuple(fmt) if isinstance(fmt, list) else (fmt, 0)
     for version, fmt in CONFIG['versions'].items()
 }
-MODELS = CONFIG['models']
 # Vanilla's own item files, copied from the Mojang client jars.
 VANILLA_ITEMS = json.loads((ROOT / 'tools/vanilla_items.json').read_text(encoding='utf-8'))
 
@@ -23,7 +28,12 @@ COMPONENTS = '1.20.5'        # item NBT replaced by data components
 ITEM_DEFINITIONS = '1.21.4'  # assets/<ns>/items/*.json replaces model overrides
 NAME_SELECT = '1.21.5'       # minecraft:select can read the custom_name component
 OVERSIZED_GUI = '1.21.6'     # GUI icons are clipped unless oversized_in_gui is set
-SPLIT_ATLASES = '1.21.11'    # block and item textures live in separate atlases
+SMOOTH_ROTATION = '1.21.6'   # any angle up to 45 degrees, not just steps of 22.5
+SPLIT_ATLASES = '1.21.11'    # a model cannot mix block and item textures
+FREE_ROTATION = '1.21.11'    # any angle around any axes
+OBJECT_TEXTURES = '26.1'     # textures can be {"sprite": ...}
+SHADE_DIRECTION = '26.3'     # "shade" replaced by "shade_direction_override"
+RANGE_FORMAT = 69            # pack format that introduced min_format/max_format
 
 
 def at_least(version, release):

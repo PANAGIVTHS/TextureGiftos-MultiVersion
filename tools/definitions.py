@@ -1,17 +1,12 @@
 """Generate the files that tell Minecraft when to show each custom model."""
 from __future__ import annotations
 
-import json
+from config import (ASSETS, COMPONENTS, ITEM_DEFINITIONS, MODELS, NAME_SELECT, NAMESPACE, ROOT, SLUG,
+                    at_least, cit_pattern, configured_items, exists_in, is_modded, models_for,
+                    name_variants, vanilla_file)
+from pack_files import to_json
 
-from pack_config import (ASSETS, COMPONENTS, ITEM_DEFINITIONS, MODELS, NAME_SELECT, ROOT,
-                         at_least, cit_pattern, configured_items, exists_in, is_modded,
-                         models_for, name_variants, vanilla_file)
-
-CIT = 'assets/minecraft/optifine/cit/texturegiftos'
-
-
-def pretty_json(obj):
-    return (json.dumps(obj, ensure_ascii=False, indent=2) + '\n').encode('utf-8')
+CIT = f'assets/minecraft/optifine/cit/{SLUG}'
 
 
 def model_node(ref):
@@ -41,13 +36,13 @@ def item_definition(item, models, version):
                     raise ValueError(f'pack.json: name {spelling!r} is used by {owner[spelling]} and {path}')
                 if spelling not in spellings:
                     spellings.append(spelling)
-            cases.append({'when': spellings, 'model': model_node(f'mcd:item/{path}')})
+            cases.append({'when': spellings, 'model': model_node(f'{NAMESPACE}:item/{path}')})
         fallback = {
             'type': 'minecraft:select', 'property': 'minecraft:component',
             'component': 'minecraft:custom_name', 'cases': cases, 'fallback': fallback,
         }
     # Thresholds mean ">= ID", so the last entry hands higher IDs back.
-    entries = [{'threshold': code, 'model': model_node(f'mcd:item/{path}')} for path, code, _ in models]
+    entries = [{'threshold': code, 'model': model_node(f'{NAMESPACE}:item/{path}')} for path, code, _ in models]
     entries.append({'threshold': models[-1][1] + 1, 'model': fallback})
     return {**original, 'model': {
         'type': 'minecraft:range_dispatch', 'property': 'minecraft:custom_model_data',
@@ -68,7 +63,7 @@ def legacy_model(item, version):
     models = models_for(item)
     # The last match wins and IDs mean "this or higher", so our models come after
     # vanilla's states (such as a drawn bow), and higher IDs restore vanilla.
-    overrides = states + [{'predicate': {'custom_model_data': code}, 'model': f'mcd:item/{path}'}
+    overrides = states + [{'predicate': {'custom_model_data': code}, 'model': f'{NAMESPACE}:item/{path}'}
                           for path, code, _ in models]
     after = {'custom_model_data': models[-1][1] + 1}
     for state in [{'predicate': {}, 'model': f'minecraft:item/{item}'}] + states:
@@ -95,9 +90,10 @@ def cit_id(code, version):
 def cit_files(version):
     out = {}
     # CIT can only load models from the minecraft namespace, so wrap ours.
-    for source in sorted((ASSETS / 'mcd/models/item').rglob('*.json')):
-        path = source.relative_to(ASSETS / 'mcd/models/item').with_suffix('').as_posix()
-        out[f'assets/minecraft/models/item/custom/{path}.json'] = pretty_json({'parent': f'mcd:item/{path}'})
+    folder = ASSETS / NAMESPACE / 'models/item'
+    for source in sorted(folder.rglob('*.json')):
+        path = source.relative_to(folder).with_suffix('').as_posix()
+        out[f'assets/minecraft/models/item/custom/{path}.json'] = to_json({'parent': f'{NAMESPACE}:item/{path}'})
     for model in MODELS:
         path = model['model']
         items = [item if is_modded(item) else f'minecraft:{item}'
@@ -123,7 +119,7 @@ def definition_file(item, models, version):
     path = f'assets/{namespace}/items/{name}.json'
     if (ROOT / path).exists():
         raise ValueError(f'{path} already exists; delete it, the build generates this file')
-    return {path: pretty_json(item_definition(item, models, version))}
+    return {path: to_json(item_definition(item, models, version))}
 
 
 def generate(version):
@@ -137,21 +133,21 @@ def generate(version):
             continue
         model = None if is_modded(item) else legacy_model(item, version)
         if model:
-            files[f'assets/minecraft/models/item/{item}.json'] = pretty_json(model)
+            files[f'assets/minecraft/models/item/{item}.json'] = to_json(model)
         else:
             files.update(cit_id_files(item if is_modded(item) else f'minecraft:{item}', models, version))
     return files
 
 
-def generate_modded(item, version):
-    """Give a modded item every Netherite Sword model (the --weapon option)."""
-    swords = models_for('netherite_sword')
+def generate_copy(item, like, version):
+    """Give a modded item every model that `like` has (the --weapon option)."""
+    models = models_for(like)
     label = item.replace(':', '_').replace('/', '_')
     files = {}
-    for path, _, names in swords:
+    for path, _, names in models:
         for index, name in enumerate(names):
             files[f'{CIT}/extra_{label}_{path.replace("/", "_")}_{index}.properties'] = cit_rule(
                 item, path, cit_name(name, version))
-    files.update(definition_file(item, swords, version) if at_least(version, ITEM_DEFINITIONS)
-                 else cit_id_files(item, swords, version))
+    files.update(definition_file(item, models, version) if at_least(version, ITEM_DEFINITIONS)
+                 else cit_id_files(item, models, version))
     return files

@@ -6,12 +6,13 @@ import tempfile
 import unittest
 from functools import lru_cache
 from pathlib import Path
+from zipfile import ZipFile
 
 TOOLS = Path(__file__).resolve().parents[1] / 'tools'
 sys.path.insert(0, str(TOOLS))
 from build_pack import collect, parse_weapons
-from pack_config import MODELS, PACK_FORMATS, at_least, cit_pattern, name_variants
-from validate_pack import inspect
+from config import MODELS, NAME, PACK_FORMATS, ROOT, at_least, cit_pattern, name_variants
+from validate import find_errors
 
 CIT = 'assets/minecraft/optifine/cit/texturegiftos/'
 MODDED = 'soulsweapons:guts_sword'
@@ -48,6 +49,15 @@ def legacy_pick(model, item, **state):
 
 
 class PackTests(unittest.TestCase):
+    def test_committed_zips_are_up_to_date(self):
+        for version in PACK_FORMATS:
+            with self.subTest(version=version):
+                target = ROOT / 'versions' / version / f'{NAME}_{version}.zip'
+                self.assertTrue(target.exists(), 'Run: python tools/build_pack.py')
+                with ZipFile(target) as archive:
+                    actual = {name: archive.read(name) for name in archive.namelist()}
+                self.assertTrue(actual == pack(version), 'Out of date. Run: python tools/build_pack.py')
+
     def test_every_id_and_name_selects_its_model(self):
         for version in PACK_FORMATS:
             files = pack(version)
@@ -97,7 +107,7 @@ class PackTests(unittest.TestCase):
         self.assertEqual(cit_pattern('Tenryū’s Shriek'), 'ipattern:*Tenry??s Shriek*')
 
     def test_modded_weapon(self):
-        self.assertEqual(parse_weapons([MODDED + '=guts', MODDED]), [MODDED])
+        self.assertEqual(parse_weapons([MODDED, MODDED]), [MODDED])
         for bad in ('guts_sword', 'Mod:Sword', 'minecraft:bow'):
             with self.assertRaises(ValueError):
                 parse_weapons([bad])
@@ -122,7 +132,7 @@ class ValidatorTests(unittest.TestCase):
         doc = json.loads(files[path])
         edit(doc)
         files[path] = json.dumps(doc).encode()
-        return ' '.join(inspect(files, version))
+        return ' '.join(find_errors(files, version))
 
     def test_rejects_models_the_game_would_refuse(self):
         def rotate(angle):
@@ -138,7 +148,7 @@ class ValidatorTests(unittest.TestCase):
         files = dict(pack('1.20.1'))
         path = 'assets/mcd/textures/item/misc/scanner.png'
         files[path] = files[path][:16] + (443).to_bytes(4, 'big') + files[path][20:]
-        self.assertIn('multiples of 16', ' '.join(inspect(files, '1.20.1')))
+        self.assertIn('multiples of 16', ' '.join(find_errors(files, '1.20.1')))
 
 
 class CommandTests(unittest.TestCase):
@@ -149,14 +159,14 @@ class CommandTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             done = self.run_tool('build_pack.py', '--version', '26.4.1', '--output-dir', tmp)
             self.assertEqual(done.returncode, 0, done.stderr)
-            zip_path = Path(tmp, '26.4.1', 'TextureGiftos_26.4.1.zip')
-            done = self.run_tool('validate_pack.py', '--version', '26.4.1', '--zip', str(zip_path))
-            self.assertEqual(done.returncode, 0, done.stdout)
-            done = self.run_tool('build_weapon_pack.py', '--version', '1.20.1', '--weapon', MODDED + '=guts',
-                                 '--prune-missing-faces', '--output-dir', tmp)
+            self.assertTrue(Path(tmp, '26.4.1', f'{NAME}_26.4.1.zip').exists())
+            done = self.run_tool('build_pack.py', '--version', '1.21.4', '--weapon', MODDED, '--like', 'bow',
+                                 '--output-dir', tmp)
             self.assertEqual(done.returncode, 0, done.stderr)
-            self.assertTrue(Path(tmp, '1.20.1', 'TextureGiftos_Custom_1.20.1.zip').exists())
-        self.assertNotEqual(self.run_tool('build_weapon_pack.py', '--version', '1.20.1').returncode, 0)
+            with ZipFile(Path(tmp, '1.21.4', f'{NAME}_Custom_1.21.4.zip')) as archive:
+                doc = json.loads(archive.read('assets/soulsweapons/items/guts_sword.json'))
+            self.assertEqual(modern_pick(doc, 123201), 'mcd:item/bows/varus')
+        self.assertNotEqual(self.run_tool('build_pack.py', '--version', '9.9').returncode, 0)
 
 
 if __name__ == '__main__':

@@ -1,0 +1,2 @@
+# Never change line endings, so packs built on Windows match those built elsewhere.
+* -text

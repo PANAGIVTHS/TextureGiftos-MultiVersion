@@ -21,11 +21,12 @@ import subprocess
 import sys
 from pathlib import Path
 
-from pack_config import ROOT, VANILLA_ITEMS
+from config import NAMESPACE, ROOT, VANILLA_ITEMS
 
 PACK_JSON = ROOT / 'pack.json'
-MODEL_DIR = ROOT / 'assets/mcd/models/item'
-TEXTURE_DIR = ROOT / 'assets/mcd/textures/item'
+MODEL_DIR = ROOT / f'assets/{NAMESPACE}/models/item'
+TEXTURE_DIR = ROOT / f'assets/{NAMESPACE}/textures/item'
+TEXTURE_PREFIX = f'{NAMESPACE}:item/'
 ITEM_ID = re.compile(r'[a-z0-9_.-]+:[a-z0-9_./-]+')
 
 
@@ -68,7 +69,8 @@ def dump_config(config):
     rows = [', '.join(versions[i:i + 6]) for i in range(0, len(versions), 6)]
     models = ['    {\n' + ',\n'.join(f'      {line(k)}: {line(v)}' for k, v in model.items()) + '\n    }'
               for model in config['models']]
-    return ('{\n  "versions": {\n    ' + ',\n    '.join(rows) + '\n  },\n  "models": [\n'
+    head = ''.join(f'  {line(k)}: {line(v)},\n' for k, v in config.items() if k not in ('versions', 'models'))
+    return ('{\n' + head + '  "versions": {\n    ' + ',\n    '.join(rows) + '\n  },\n  "models": [\n'
             + ',\n'.join(models) + '\n  ]\n}\n').encode('utf-8')
 
 
@@ -126,11 +128,12 @@ def assign(config, model, items, requested=None):
         model['items'][item] = pick_id(config, model, item, requested)
 
 
-def default_folder(item):
-    kind = item.split(':')[-1]
-    if kind.endswith('sword'):
-        return 'swords'
-    return 'bows' if kind.endswith('bow') else 'misc'
+def default_folder(config, item):
+    """Where the item's other models are, else its last word: diamond_axe -> axes."""
+    for model in config['models']:
+        if item in model['items']:
+            return model['model'].split('/')[0]
+    return re.sub('[^a-z0-9]', '_', item.split(':')[-1]).split('_')[-1] + 's'
 
 
 def find_texture(ref, source, folders):
@@ -189,14 +192,14 @@ def import_model(changes, source, path, texture_folders):
             animation = image.with_name(image.name + '.mcmeta')
             if animation.is_file():
                 changes.write(target.with_name(target.name + '.mcmeta'), animation.read_bytes())
-        doc['textures'][key] = f'mcd:item/{folder}/{target.stem}'
+        doc['textures'][key] = f'{TEXTURE_PREFIX}{folder}/{target.stem}'
         print(f'  texture {key}: {target.relative_to(ROOT).as_posix()}')
     changes.write(MODEL_DIR / f'{path}.json', (json.dumps(doc, ensure_ascii=False, indent='\t') + '\n').encode('utf-8'))
 
 
 def model_textures(path):
     refs = json.loads(path.read_text(encoding='utf-8')).get('textures', {}).values()
-    return {ref for ref in refs if isinstance(ref, str) and ref.startswith('mcd:item/')}
+    return {ref for ref in refs if isinstance(ref, str) and ref.startswith(TEXTURE_PREFIX)}
 
 
 def remove_model(changes, config, model):
@@ -210,10 +213,10 @@ def remove_model(changes, config, model):
                 unused -= model_textures(other)
         changes.delete(path)
         for ref in unused:
-            image = TEXTURE_DIR / f'{ref.removeprefix("mcd:item/")}.png'
+            image = TEXTURE_DIR / f'{ref.removeprefix(TEXTURE_PREFIX)}.png'
             changes.delete(image)
             changes.delete(image.with_name(image.name + '.mcmeta'))
-    changes.delete(ROOT / f'assets/mcd/items/{model["model"]}.json')
+    changes.delete(ROOT / f'assets/{NAMESPACE}/items/{model["model"]}.json')
 
 
 def show(models):
@@ -235,7 +238,7 @@ def main(argv=None):
     add = commands.add_parser('add', help='import a Blockbench model')
     add.add_argument('file', type=Path, help='exported Java Block/Item model (.json)')
     add.add_argument('--name', action='append', required=True, help='in-game name; repeat for alternatives')
-    add.add_argument('--folder', help='folder under assets/mcd/models/item, e.g. swords (default: from the item)')
+    add.add_argument('--folder', help='folder for the model files, e.g. swords (default: from the item)')
     add.add_argument('--textures', type=Path, action='append', default=[], help='folder with the PNGs')
     for name, text in (('assign', 'show a model on another item'), ('unassign', 'stop showing a model on an item')):
         commands.add_parser(name, help=text).add_argument('model', help='for example guts')
@@ -260,7 +263,7 @@ def main(argv=None):
         items = list(dict.fromkeys(parse_item(item) for item in getattr(a, 'item', [])))
         if a.command == 'add':
             stem = re.sub(r'[^a-z0-9_]+', '_', a.file.stem.lower()).strip('_')
-            folder = a.folder or default_folder(items[0])
+            folder = a.folder or default_folder(config, items[0])
             if not stem or not re.fullmatch(r'[a-z0-9_-]+', folder):
                 raise Problem('Model and folder names may only use a-z, 0-9 and _.')
             names = [name.strip() for name in a.name]

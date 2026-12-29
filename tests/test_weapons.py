@@ -6,6 +6,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
 PNG = (ROOT / 'assets/mcd/textures/item/swords/chain.png').read_bytes()
@@ -67,6 +68,21 @@ class WeaponToolTests(unittest.TestCase):
         self.run_tool('assign', "Guts' Sword", '--item', 'crossbow', '--item', 'soulsweapons:guts_sword', '--no-build')
         self.assertEqual(self.config()['swords/guts']['items'],
                          {'netherite_sword': 123003, 'crossbow': 123003, 'soulsweapons:guts_sword': 123003})
+
+    def test_works_with_another_name_and_namespace(self):
+        shutil.move(self.root / 'assets/mcd', self.root / 'assets/other')
+        for model in (self.root / 'assets/other/models').rglob('*.json'):
+            model.write_text(model.read_text('utf-8').replace('mcd:', 'other:'), 'utf-8')
+        config = self.root / 'pack.json'
+        config.write_text(config.read_text('utf-8').replace('"mcd"', '"other"').replace('TextureGiftos', 'My Pack'), 'utf-8')
+        (self.export / 'blade.png').write_bytes(PNG)
+        self.run_tool('add', self.write_model({'0': 'blade'}), '--name', 'X', '--item', 'diamond_axe')
+        self.assertIn('axes/big_sword', self.config())
+        with ZipFile(self.root / 'versions/26.4.1/My Pack_26.4.1.zip') as archive:
+            for name in archive.namelist():
+                self.assertNotIn('mcd', name)
+                if name.endswith(('.json', '.properties', '.mcmeta')):
+                    self.assertNotIn(b'mcd:', archive.read(name))
 
     def test_rebuilds_packs(self):
         self.run_tool('assign', 'aatrox', '--item', 'mace')

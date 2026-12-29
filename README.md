@@ -84,11 +84,11 @@ python tools/build_pack.py --version 1.21.4   # one version
 python tools/build_pack.py --check            # look for mistakes, write nothing
 ```
 
-To make separate packs in which a modded item gets **all** the netherite sword
-models, without changing `pack.json`:
+To give a modded item **every** model of a vanilla item in separate packs,
+without changing `pack.json`:
 
 ```bash
-python tools/build_pack.py --weapon soulsweapons:guts_sword
+python tools/build_pack.py --weapon soulsweapons:guts_sword --like netherite_sword
 ```
 
 They are written to `custom_builds/`. Use one instead of the normal pack.
@@ -96,24 +96,49 @@ They are written to `custom_builds/`. Use one instead of the normal pack.
 To add a Minecraft version, add it with its resource pack format to `versions`
 in `pack.json`, then build.
 
-## What the build adapts
+## How it works
 
-Files in `assets/` are never changed. For each version the build:
+| Path | What it is |
+|---|---|
+| `assets/` | The models and textures you edit |
+| `pack.json` | Which model goes on which item, plus versions |
+| `versions/` | The finished packs. Generated, so never edit them |
+| `tools/weapons.py` | Command: add and move models |
+| `tools/build_pack.py` | Command: build the packs |
+| `tools/config.py` | Reads `pack.json`; lists what changed in which Minecraft version |
+| `tools/definitions.py` | Writes the files that select a model by ID or name |
+| `tools/convert.py` | Adapts the models to one version |
+| `tools/validate.py` | Finds mistakes before a pack is written |
+| `tools/pack_files.py` | Small helpers shared by the others |
+| `tools/vanilla_items.json` | Minecraft's own item files, copied from its client jars |
+
+`pack.json` contains:
+
+- `name`: used for file names and descriptions.
+- `namespace`: the folder in `assets/` with the models and textures.
+- `versions`: each Minecraft version and its resource pack format.
+- `models`: for each model its file, its in-game `names`, and the `items` it is on
+  with their `CustomModelData` IDs. The optional `cit_items` are modded items that
+  only get the OptiFine / CIT Resewn rename rules.
+
+For every version the build copies `assets/` in memory, then:
 
 - writes model overrides (up to 1.21.3) or item definitions (1.21.4 and newer);
 - writes OptiFine / CIT Resewn rename rules, using item components from 1.20.5;
 - allows inventory icons larger than a slot (1.21.6 and newer);
-- copies item textures used next to block textures into the block atlas
+- copies item textures used next to block textures into the block folder
   (1.21.11 and newer);
 - converts `shade` settings (26.3 and newer);
-- drops faces that have no texture and trims UVs that run past the texture.
+- drops faces that have no texture and trims UVs that run past the texture;
+- checks the result, and stops if something is wrong.
 
 ## Tests
 
 ```bash
-python -m unittest discover -s tests   # generated packs and tools
-python tools/test_builds.py            # versions/ is up to date
+python -m unittest discover -s tests
 ```
+
+This also checks that `versions/` is up to date. GitHub runs it on every push.
 
 ## Not included
 
