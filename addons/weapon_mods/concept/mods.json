@@ -9,28 +9,11 @@
  },
  {
   "group": "Damage",
-  "name": "First Strike",
-  "rarity": "uncommon",
-  "text": [
-   "+120% Damage to",
-   "unhurt targets"
-  ]
- },
- {
-  "group": "Damage",
-  "name": "Executioner",
-  "rarity": "uncommon",
-  "text": [
-   "+80% Damage to targets",
-   "below 30% health"
-  ]
- },
- {
-  "group": "Damage",
-  "name": "Giant Slayer",
+  "name": "Reckless",
   "rarity": "rare",
   "text": [
-   "+100% Damage to bosses"
+   "+150% Damage",
+   "-30% Attack Speed"
   ]
  },
  {
@@ -59,6 +42,41 @@
   ]
  },
  {
+  "group": "Crits",
+  "name": "Glass Edge",
+  "rarity": "rare",
+  "text": [
+   "+150% Crit Damage",
+   "-40% Status Chance"
+  ]
+ },
+ {
+  "group": "Attack speed",
+  "name": "Quick Hands",
+  "rarity": "uncommon",
+  "text": [
+   "+40% Attack Speed"
+  ]
+ },
+ {
+  "group": "Attack speed",
+  "name": "Light Grip",
+  "rarity": "rare",
+  "text": [
+   "+25% Attack Speed",
+   "+40% Crit Chance"
+  ]
+ },
+ {
+  "group": "Attack speed",
+  "name": "Wild Swing",
+  "rarity": "rare",
+  "text": [
+   "+80% Attack Speed",
+   "-40% Crit Chance"
+  ]
+ },
+ {
   "group": "Status",
   "name": "Open Wound",
   "rarity": "uncommon",
@@ -68,237 +86,37 @@
  },
  {
   "group": "Status",
-  "name": "Lasting Pain",
-  "rarity": "common",
+  "name": "Deep Wound",
+  "rarity": "uncommon",
   "text": [
-   "+80% Status Duration"
+   "+90% Status Damage"
   ]
  },
  {
   "group": "Status",
-  "name": "Weak Spot",
-  "rarity": "rare",
-  "text": [
-   "+40% Damage for each",
-   "effect on the target"
-  ]
- },
- {
-  "group": "Slash, impact, puncture",
-  "name": "Razor Edge",
-  "rarity": "common",
-  "text": [
-   "+90% Slash"
-  ]
- },
- {
-  "group": "Slash, impact, puncture",
-  "name": "Hammer Blow",
-  "rarity": "common",
-  "text": [
-   "+90% Impact"
-  ]
- },
- {
-  "group": "Slash, impact, puncture",
-  "name": "Needle Point",
-  "rarity": "common",
-  "text": [
-   "+90% Puncture"
-  ]
- },
- {
-  "group": "Elements",
-  "name": "Hot Iron",
-  "rarity": "common",
-  "text": [
-   "+90% Fire Damage"
-  ]
- },
- {
-  "group": "Elements",
-  "name": "Cold Iron",
-  "rarity": "common",
-  "text": [
-   "+90% Ice Damage"
-  ]
- },
- {
-  "group": "Elements",
-  "name": "Live Wire",
-  "rarity": "common",
-  "text": [
-   "+90% Electric Damage"
-  ]
- },
- {
-  "group": "Elements",
-  "name": "Black Poison",
-  "rarity": "common",
-  "text": [
-   "+90% Poison Damage"
-  ]
- },
- {
-  "group": "Elements",
   "name": "Ember Core",
   "rarity": "rare",
   "text": [
-   "+60% Fire Damage",
+   "Hits can burn",
    "+60% Status Chance"
   ]
  },
  {
-  "group": "Elements",
-  "name": "Frost Core",
-  "rarity": "rare",
-  "text": [
-   "+60% Ice Damage",
-   "+60% Status Chance"
-  ]
- },
- {
-  "group": "Elements",
-  "name": "Storm Core",
-  "rarity": "rare",
-  "text": [
-   "+60% Electric Damage",
-   "+60% Status Chance"
-  ]
- },
- {
-  "group": "Elements",
+  "group": "Status",
   "name": "Venom Core",
   "rarity": "rare",
   "text": [
-   "+60% Poison Damage",
+   "Hits can poison",
    "+60% Status Chance"
   ]
  },
  {
-  "group": "Speed and range",
-  "name": "Quick Hands",
-  "rarity": "uncommon",
-  "text": [
-   "+40% Attack Speed"
-  ]
- },
- {
-  "group": "Speed and range",
-  "name": "Long Reach",
-  "rarity": "uncommon",
-  "text": [
-   "+50% Range"
-  ]
- },
- {
-  "group": "Speed and range",
-  "name": "Light Grip",
+  "group": "Status",
+  "name": "Wither Core",
   "rarity": "rare",
   "text": [
-   "+25% Attack Speed",
-   "+40% Crit Chance"
-  ]
- },
- {
-  "group": "Survival",
-  "name": "Blood Drinker",
-  "rarity": "rare",
-  "text": [
-   "+5% Life Steal"
-  ]
- },
- {
-  "group": "Survival",
-  "name": "Second Wind",
-  "rarity": "uncommon",
-  "text": [
-   "Kills heal 1 heart"
-  ]
- },
- {
-  "group": "Survival",
-  "name": "Iron Skin",
-  "rarity": "common",
-  "text": [
-   "+4 Armor while held"
-  ]
- },
- {
-  "group": "Survival",
-  "name": "Light Step",
-  "rarity": "common",
-  "text": [
-   "+15% Movement Speed",
-   "while held"
-  ]
- },
- {
-  "group": "Good and bad",
-  "name": "Reckless",
-  "rarity": "rare",
-  "text": [
-   "+150% Damage",
-   "-30% Attack Speed"
-  ]
- },
- {
-  "group": "Good and bad",
-  "name": "Glass Edge",
-  "rarity": "rare",
-  "text": [
-   "+150% Crit Damage",
-   "-40% Status Chance"
-  ]
- },
- {
-  "group": "Good and bad",
-  "name": "Wild Swing",
-  "rarity": "rare",
-  "text": [
-   "+80% Attack Speed",
-   "-40% Crit Chance"
-  ]
- },
- {
-  "group": "Loot",
-  "name": "Collector",
-  "rarity": "uncommon",
-  "text": [
-   "+50% Card Drops"
-  ]
- },
- {
-  "group": "Loot",
-  "name": "Old Wisdom",
-  "rarity": "common",
-  "text": [
-   "+50% Experience"
-  ]
- },
- {
-  "group": "Only for Tenryu",
-  "name": "Restless",
-  "rarity": "rare",
-  "text": [
-   "+50% Time unsealed"
-  ]
- },
- {
-  "group": "Only for Tenryu",
-  "name": "Wide Crescent",
-  "rarity": "rare",
-  "text": [
-   "+50% Hollow Crescent size"
-  ]
- },
- {
-  "group": "Only for Tenryu",
-  "name": "Twin Crescent",
-  "rarity": "rare",
-  "text": [
-   "A second Hollow Crescent",
-   "with half the damage"
+   "Hits can wither",
+   "+60% Status Chance"
   ]
  }
 ]
