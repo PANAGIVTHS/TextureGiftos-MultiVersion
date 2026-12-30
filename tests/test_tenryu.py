@@ -9,22 +9,31 @@ from zipfile import ZipFile
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
 import tenryu
 from build_pack import collect
-from config import ROOT
+from config import PACK_FORMATS, at_least
 
 
 class TenryuTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.files = tenryu.datapack()
-        cls.pack = collect(tenryu.VERSION)
+        cls.files = tenryu.datapack('1.21.11')
+        cls.pack = tenryu.resourcepack('1.21.11')
         cls.functions = {path[len('data/tenryu/function/'):-len('.mcfunction')]: data.decode()
                          for path, data in cls.files.items() if path.endswith('.mcfunction')}
 
-    def test_committed_datapack_is_up_to_date(self):
-        target = ROOT / f'versions/{tenryu.VERSION}/Tenryu_Datapack_{tenryu.VERSION}.zip'
-        with ZipFile(target) as archive:
-            self.assertTrue({name: archive.read(name) for name in archive.namelist()} == self.files,
-                            'Out of date. Run: python tools/build_pack.py')
+    def test_committed_zips_are_up_to_date(self):
+        for version in tenryu.DATA_FORMATS:
+            for target, files in tenryu.outputs(version).items():
+                with ZipFile(tenryu.FOLDER / 'versions' / target) as archive:
+                    self.assertTrue({name: archive.read(name) for name in archive.namelist()} == files,
+                                    f'{target} is out of date. Run: python tools/tenryu.py')
+
+    def test_every_new_version_is_supported(self):
+        self.assertEqual(list(tenryu.DATA_FORMATS), [v for v in PACK_FORMATS if at_least(v, '1.21.9')])
+
+    def test_loot_keys_of_new_versions(self):
+        old, new = (json.loads(tenryu.datapack(v)['data/tenryu/item_modifier/drawn.json']) for v in ('26.2', '26.3'))
+        self.assertEqual(old['function'], new['type'])
+        self.assertEqual(old['components'], new['components'])
 
     def test_everything_that_is_used_exists(self):
         source = '\n'.join(self.functions.values())
@@ -59,15 +68,16 @@ class TenryuTests(unittest.TestCase):
 
     def test_tooltip_text_fits_its_frame(self):
         for state, sword in tenryu.SETTINGS['swords'].items():
-            lore = tenryu.sword_components(state)['minecraft:lore']
+            lore = tenryu.sword_components(state, '26.4')['minecraft:lore']
             self.assertEqual(len(lore), tenryu.TOOLTIP_LINES)
             for line in lore[1:]:
-                parts = [part for part in line if part] if line else []
-                width = sum(tenryu.text_width(p['text'], p['bold']) for p in parts if 'font' not in p)
-                self.assertLessEqual(width, tenryu.TOOLTIP_WIDTH, sword['lore'])
+                parts = [part for part in line if part]
+                width = sum(sum(1 << ord(c) - 0xE100 for c in p['text']) if 'font' in p
+                            else tenryu.text_width(p['text'], p['bold']) for p in parts)
+                self.assertLessEqual(width, tenryu.LONGEST_LINE, sword['lore'])
 
-    def test_other_versions_do_not_get_the_sword(self):
-        self.assertFalse([path for path in collect('1.21.10') if 'tenryu' in path])
+    def test_normal_pack_stays_separate(self):
+        self.assertFalse([path for path in collect('1.21.11') if 'tenryu' in path])
 
 
 if __name__ == '__main__':

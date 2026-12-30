@@ -1,5 +1,4 @@
 {
-  "version": "1.21.11",
   "seconds_drawn": 20,
   "recharge_factor": 10,
   "slash": {"damage": 20, "cost_seconds": 4, "charge_seconds": 0.75, "range_blocks": 14},

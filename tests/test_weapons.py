@@ -17,7 +17,7 @@ class WeaponToolTests(unittest.TestCase):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         self.root = Path(temp.name, 'repo')
-        for name in ('addons', 'assets', 'tools'):
+        for name in ('assets', 'tools'):
             shutil.copytree(ROOT / name, self.root / name, ignore=shutil.ignore_patterns('__pycache__'))
         for name in ('pack.json', 'pack.png'):
             shutil.copy(ROOT / name, self.root / name)
@@ -109,7 +109,7 @@ class WeaponToolTests(unittest.TestCase):
 
     def test_rebuilds_packs(self):
         self.run_tool('assign', 'aatrox', '--item', 'mace')
-        self.assertEqual(len(list((self.root / 'versions').glob('*/TextureGiftos_*.zip'))),
+        self.assertEqual(len(list((self.root / 'versions').glob('*/*.zip'))),
                          len(json.loads((self.root / 'pack.json').read_text('utf-8'))['versions']))
 
     def test_mistakes_change_nothing(self):

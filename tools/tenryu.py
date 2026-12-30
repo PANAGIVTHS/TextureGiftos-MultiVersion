@@ -1,20 +1,39 @@
-"""Build the datapack of Tenryū's Shriek from addons/tenryu.
+#!/usr/bin/env python3
+"""Build Tenryū's Shriek: a resource pack and a datapack, separate from TextureGiftos.
 
+  python tools/tenryu.py                     build every version
+  python tools/tenryu.py --version 1.21.11   build one version (repeatable)
+  python tools/tenryu.py --check             check everything, write nothing
+
+The ZIPs go to addons/tenryu/versions/.
 Names, lore, numbers and recipes are in addons/tenryu/settings.json. The game logic is in
 addons/tenryu/datapack; words like $SLASH_DAMAGE in it are filled in from the settings.
 """
 from __future__ import annotations
 
+import argparse
 import json
 import re
+import sys
+from pathlib import Path
 
-from config import ROOT
+from build_pack import write_zip
+from config import PACK_FORMATS, RANGE_FORMAT, ROOT, at_least
+from convert import convert
 from pack_files import to_json
+from validate import find_errors
 
 FOLDER = ROOT / 'addons/tenryu'
 SETTINGS = json.loads((FOLDER / 'settings.json').read_text(encoding='utf-8'))
-VERSION = SETTINGS['version']
-DATA_FORMAT = {'1.21.11': [94, 1]}[VERSION]
+
+# Minecraft version -> datapack format (pack_version in version.json of the client jar).
+# 1.21.9 is the first version with every ingredient: it added the oxidized lightning rod.
+DATA_FORMATS = {
+    '1.21.9': (88, 0), '1.21.10': (88, 0), '1.21.11': (94, 1), '26.1': (101, 1), '26.1.1': (101, 1),
+    '26.1.2': (101, 1), '26.2': (107, 1), '26.3': (121, 0), '26.4': (129, 0), '26.4.1': (129, 0),
+}
+USE_EFFECTS = '1.21.11'  # an item can keep its user from slowing down while right-click is held
+NEW_LOOT_KEYS = '26.3'   # loot tables, item modifiers and predicates renamed some keys
 
 # Recipes can only look at an item's type, not at its name or data. These types cannot be
 # obtained in survival, so nothing else fits into the recipes.
@@ -25,6 +44,9 @@ TICKS = 20
 
 # The tooltip art is drawn for a text area of this size, see mcd:gui/sprites/tooltip.
 TOOLTIP_WIDTH, TOOLTIP_LINES, STATS_LINE = 176, 16, 12
+# Since 26.4 the game breaks longer lines (the space in front counts too), which ruins the picture.
+LONGEST_LINE = 166
+NAME_SPACE = 30  # puts the hidden name behind the darkness
 NARROW = {2: "!',.:;i|’", 3: '`l', 4: ' "()*I[]t{}', 5: '<>fk', 7: '@~'}
 WIDTHS = {char: width for width, chars in NARROW.items() for char in chars}
 
@@ -70,7 +92,7 @@ def centred(*parts):
 def sword_lore(sword, picture):
     """Fill the frame. The first line is a picture that hides the real name behind the
     darkness; the name is repeated further down, inside the frame."""
-    story = wrap(sword['lore'], TOOLTIP_WIDTH - 10)
+    story = wrap(sword['lore'], 2 * LONGEST_LINE - TOOLTIP_WIDTH)
     if len(story) > 3:
         raise ValueError(f'addons/tenryu/settings.json: this lore needs more than 3 lines: {sword["lore"]}')
     lines = [''] * TOOLTIP_LINES
@@ -89,14 +111,15 @@ def modifier(attribute, amount):
             'operation': 'add_value', 'slot': 'mainhand'}
 
 
-def sword_components(state):
+def sword_components(state, version):
     sword = SETTINGS['swords'][state]
     look = 'sealed' if state == 'sealed' else 'drawn'
-    name = centred(text(sword['name'], sword['name_color'], bold=True))
-    return {
+    components = {
         'minecraft:custom_data': {'tenryu': state, 'tenryu_sword': True},
         'minecraft:item_model': 'mcd:tenryu/sheathed' if state == 'sealed' else 'mcd:tenryu/drawn',
-        'minecraft:custom_name': [*name, name[1]],  # the same space on both sides, so it is centred everywhere
+        # The same space on both sides, so that it is centred everywhere else
+        'minecraft:custom_name': ['', space(NAME_SPACE), text(sword['name'], sword['name_color'], bold=True),
+                                  space(NAME_SPACE)],
         'minecraft:lore': sword_lore(sword, chr(0xE050 if look == 'sealed' else 0xE051)),
         'minecraft:tooltip_style': f'mcd:tenryu_{look}',
         'minecraft:tooltip_display': {'hidden_components': [
@@ -107,9 +130,11 @@ def sword_components(state):
         'minecraft:rarity': 'epic',
         # Makes the game report when right-click is held. It never finishes.
         'minecraft:consumable': {'consume_seconds': 100000, 'animation': 'none', 'has_consume_particles': False,
-                                 'sound': 'minecraft:intentionally_empty'},
-        'minecraft:use_effects': {'can_sprint': True, 'speed_multiplier': 1.0},
+                                 'sound': {'sound_id': 'tenryu:silence'}},
     }
+    if at_least(version, USE_EFFECTS):
+        components['minecraft:use_effects'] = {'can_sprint': True, 'speed_multiplier': 1.0}
+    return components
 
 
 def material_components(key):
@@ -126,17 +151,17 @@ def material_components(key):
     return components
 
 
-def item(key):
+def item(key, version):
     """(item type, components) of one of our items."""
     if key in BASE_ITEMS:
         return BASE_ITEMS[key], material_components(key)
-    return SWORD, sword_components(key)
+    return SWORD, sword_components(key, version)
 
 
-def recipe(key, spec):
+def recipe(key, spec, version):
     def ingredient(value):
         return [ingredient(v) for v in value] if isinstance(value, list) else BASE_ITEMS.get(value, value)
-    item_id, components = item(key)
+    item_id, components = item(key, version)
     return {'type': 'minecraft:crafting_shaped', 'category': 'equipment', 'group': 'tenryu', 'pattern': spec['pattern'],
             'key': {letter: ingredient(value) for letter, value in spec['key'].items()},
             'result': {'id': item_id, 'count': 1, 'components': components}}
@@ -168,10 +193,39 @@ def constants():
     }
 
 
-def datapack():
+def rename_loot_keys(value):
+    names = {'function': 'type', 'condition': 'type', 'functions': 'modifier'}
+    if isinstance(value, list):
+        return [rename_loot_keys(entry) for entry in value]
+    if isinstance(value, dict):  # components keep their names
+        return {names.get(key, key): entry if key == 'components' else rename_loot_keys(entry)
+                for key, entry in value.items()}
+    return value
+
+
+def resourcepack(version):
+    """The finished resource pack as {path: bytes}. Works with or without TextureGiftos."""
+    major, minor = PACK_FORMATS[version]
+    pack = {'description': f"Tenryū's Shriek · Minecraft Java {version}"}
+    if major >= RANGE_FORMAT:
+        pack.update(min_format=[major, minor], max_format=[major, minor])
+    else:
+        pack['pack_format'] = major
+    source = FOLDER / 'resourcepack'
+    files = {file.relative_to(source).as_posix(): file.read_bytes() for file in source.rglob('*') if file.is_file()}
+    files = convert({'pack.mcmeta': to_json({'pack': pack}), **files}, version)
+    errors = find_errors(files, version, required=())
+    if errors:
+        raise ValueError('Cannot build a broken resource pack:\n  ' + '\n  '.join(errors[:20]))
+    return files
+
+
+def datapack(version):
     """The finished datapack as {path: bytes}."""
+    data_format = list(DATA_FORMATS[version])
     files = {'pack.mcmeta': to_json({'pack': {
-        'description': "Tenryū's Shriek", 'min_format': DATA_FORMAT, 'max_format': DATA_FORMAT}})}
+        'description': f"Tenryū's Shriek · Minecraft Java {version}",
+        'min_format': data_format, 'max_format': data_format}})}
     values = constants()
     for source in sorted((FOLDER / 'datapack').rglob('*')):
         if source.is_file():
@@ -179,12 +233,12 @@ def datapack():
             content = re.sub(r'\$[A-Z_]+', lambda m: str(values.get(m[0], m[0])), content)
             files[source.relative_to(FOLDER / 'datapack').as_posix()] = content.encode('utf-8')
     for key, spec in SETTINGS['recipes'].items():
-        files[f'data/tenryu/recipe/{key}.json'] = to_json(recipe(key, spec))
+        files[f'data/tenryu/recipe/{key}.json'] = to_json(recipe(key, spec, version))
     for key in SETTINGS['swords']:
         files[f'data/tenryu/item_modifier/{key}.json'] = to_json(
-            {'function': 'minecraft:set_components', 'components': sword_components(key)})
+            {'function': 'minecraft:set_components', 'components': sword_components(key, version)})
     for key in [*SETTINGS['materials'], *SETTINGS['swords']]:
-        item_id, components = item(key)
+        item_id, components = item(key, version)
         files[f'data/tenryu/loot_table/{key}.json'] = to_json({'type': 'minecraft:command', 'pools': [{
             'rolls': 1, 'entries': [{'type': 'minecraft:item', 'name': item_id, 'functions': [
                 {'function': 'minecraft:set_components', 'components': components}]}]}]})
@@ -198,7 +252,43 @@ def datapack():
         'criteria': {'has_echo_shard': {'trigger': 'minecraft:inventory_changed', 'conditions': {
             'items': [{'items': 'minecraft:echo_shard'}]}}},
         'rewards': {'recipes': [f'tenryu:{key}' for key in SETTINGS['recipes']]}})
+    if at_least(version, NEW_LOOT_KEYS):
+        for path in files:
+            if path.startswith(('data/tenryu/loot_table/', 'data/tenryu/item_modifier/', 'data/tenryu/predicate/')):
+                files[path] = to_json(rename_loot_keys(json.loads(files[path])))
     leftover = {word for data in files.values() for word in re.findall(rb'\$[A-Z_]{3,}', data)}
     if leftover:
         raise ValueError(f'addons/tenryu/datapack uses unknown words: {leftover}')
     return files
+
+
+def outputs(version):
+    """{ZIP path: its files} for one version."""
+    folder = Path(version)
+    return {folder / f'Tenryu_Resourcepack_{version}.zip': resourcepack(version),
+            folder / f'Tenryu_Datapack_{version}.zip': datapack(version)}
+
+
+def main(argv=None):
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument('--version', action='append', choices=DATA_FORMATS, metavar='VERSION',
+                   help='Minecraft version to build; repeat for several (default: all)')
+    p.add_argument('--check', action='store_true', help='check without writing any ZIP')
+    p.add_argument('--output-dir', type=Path, default=FOLDER / 'versions', help='default: addons/tenryu/versions/')
+    a = p.parse_args(argv)
+    for stream in (sys.stdout, sys.stderr):
+        stream.reconfigure(errors='replace')  # Windows consoles cannot print every letter
+    for version in a.version or DATA_FORMATS:
+        try:
+            for target, files in outputs(version).items():
+                if not a.check:
+                    write_zip(a.output_dir / target, files)
+        except ValueError as exc:
+            print(f'{version}: FAILED\n{exc}')
+            return 1
+        print(f'{version:8} OK' if a.check else f'{version:8} -> {a.output_dir / version}')
+    return 0
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

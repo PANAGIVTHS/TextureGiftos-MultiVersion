@@ -63,7 +63,8 @@ def check_texture(path, files, version):
         yield 'is not a PNG image'
         return
     width, height = struct.unpack('>II', data[16:24])
-    if not at_least(version, SPLIT_ATLASES) and (width % 16 or height % 16):
+    in_block_atlas = path.split('/')[2:4] in (['textures', 'block'], ['textures', 'item'])
+    if in_block_atlas and not at_least(version, SPLIT_ATLASES) and (width % 16 or height % 16):
         # One odd-sized texture turns off mipmaps for every block in the game.
         yield f'is {width}x{height}; both sides must be multiples of 16'
     if path + '.mcmeta' not in files:
@@ -99,8 +100,9 @@ def check_file(path, files, version, external):
                     yield f'model {ref} does not exist'
 
 
-def find_errors(files, version, external=()):
-    """Return a list of problems. Models in `external` namespaces come from mods."""
+def find_errors(files, version, external=(), required=MODELS):
+    """Return a list of problems. Models in `external` namespaces come from mods.
+    `required` are the models from pack.json that must be there."""
     errors = []
     external = {*external, *modded_namespaces()}
     major, minor = PACK_FORMATS[version]
@@ -108,7 +110,7 @@ def find_errors(files, version, external=()):
     declared = pack.get('min_format') if major >= RANGE_FORMAT else [pack.get('pack_format'), minor]
     if declared != [major, minor]:
         errors.append(f'pack.mcmeta: expected pack format {major}.{minor}')
-    for model in MODELS:
+    for model in required:
         path = f'assets/{NAMESPACE}/models/item/{model["model"]}.json'
         if path not in files:
             errors.append(f'pack.json lists {model["model"]}, but {path} does not exist')
