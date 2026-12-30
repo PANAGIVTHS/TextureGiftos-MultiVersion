@@ -1,0 +1,19 @@
+{
+ "providers": [
+  {
+   "type": "space",
+   "advances": {
+    "\ue001": -8
+   }
+  },
+  {
+   "type": "bitmap",
+   "file": "runes:font/table.png",
+   "height": 166,
+   "ascent": 13,
+   "chars": [
+    "\ue000"
+   ]
+  }
+ ]
+}

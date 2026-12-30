@@ -33,8 +33,8 @@ class TenryuTests(unittest.TestCase):
 
     def test_loot_keys_of_new_versions(self):
         old, new = (json.loads(tenryu.datapack(v)['data/tenryu/item_modifier/drawn.json']) for v in ('26.2', '26.3'))
-        self.assertEqual(old['function'], new['type'])
-        self.assertEqual(old['components'], new['components'])
+        self.assertEqual([part['function'] for part in old['functions']], [part['type'] for part in new['functions']])
+        self.assertEqual(old['functions'][0]['components'], new['functions'][0]['components'])
 
     def test_everything_that_is_used_exists(self):
         source = '\n'.join(self.functions.values())

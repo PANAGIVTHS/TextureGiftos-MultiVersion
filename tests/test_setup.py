@@ -71,7 +71,8 @@ class SetupTests(unittest.TestCase):
             self.assertEqual(files['options.txt'].decode().splitlines(), [
                 'fov:0.5', 'resourcePacks:["vanilla","file/Other.zip","file/TextureGiftos_1.21.11.zip"]', 'lang:el_gr'])
             self.assertIn('saves/New World/datapacks/Health_Bars_Datapack_1.21.11.zip', files)
-            self.assertEqual(len(files), 7)  # level.dat and mine.zip are still there, the old datapack is not
+            self.assertIn('saves/New World/datapacks/Runes_Datapack_1.21.11.zip', files)
+            self.assertEqual(len(files), 8)  # level.dat and mine.zip are still there, the old datapack is not
             self.assertEqual(files['saves/New World/datapacks/mine.zip'], b'mine')
 
     def test_asks_and_finds_the_world_by_its_shown_name(self):
@@ -83,7 +84,7 @@ class SetupTests(unittest.TestCase):
     def test_chosen_addons(self):
         def installed():
             return sorted(p.name.split('_Datapack')[0] for p in (self.world / 'datapacks').glob('*.zip'))
-        for chosen, expected in (('all', ['Damage_Numbers', 'Health_Bars', 'Tenryu']), ('health_bars, Tenryu',
+        for chosen, expected in (('all', ['Damage_Numbers', 'Health_Bars', 'Runes', 'Tenryu']), ('runes', ['Runes', 'Tenryu']), ('health_bars, Tenryu',
                                  ['Health_Bars', 'Tenryu']), ('none', [])):
             code, out = self.run_setup(self.game, 'New World', '--addons', chosen)
             self.assertEqual((code, installed()), (0, expected), out)

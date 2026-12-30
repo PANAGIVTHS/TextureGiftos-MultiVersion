@@ -149,6 +149,8 @@ def choose_addons(wanted):
     for name in names:
         if name not in known:
             raise ValueError(f'There is no addon called {name!r}. Choose from: {", ".join(known)}, all or none')
+    if 'runes' in names:
+        names.append('tenryu')  # the sword they go into
     return [addon for name, addon in known.items() if name in names]
 
 

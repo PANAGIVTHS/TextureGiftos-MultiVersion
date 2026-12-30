@@ -1,0 +1,263 @@
+#!/usr/bin/env python3
+"""Build the runes datapack: runes with stats that go into Tenryū's Shriek at a rune table.
+
+  python tools/runes.py                     build every version
+  python tools/runes.py --version 1.21.11   build one version (repeatable)
+  python tools/runes.py --check             check everything, write nothing
+
+Base stats, runes, drop chances and wild runes are in addons/runes/settings.json. The ZIPs go to
+addons/runes/versions/. build_pack.py adds the looks to the resource pack.
+"""
+from __future__ import annotations
+
+import json
+
+import tenryu
+from addon import NEW_LOOT_KEYS, Addon, rename_loot_keys, run
+from config import ROOT, at_least
+from pack_files import to_json
+
+ADDON = Addon(ROOT / 'addons/runes', 'Runes_Datapack', 'Runes')
+SETTINGS = json.loads((ADDON.folder / 'settings.json').read_text(encoding='utf-8'))
+ENTITY_TYPE = '26.2'  # entity predicates call it "minecraft:entity_type" instead of "type"
+
+STATS = {'damage': 'Damage', 'crit_chance': 'Crit Chance', 'crit_damage': 'Crit Damage',
+         'attack_speed': 'Attack Speed', 'status_chance': 'Status Chance', 'status_damage': 'Status Damage'}
+EFFECTS = {'flame': 'Hits can burn', 'poison': 'Hits can poison', 'wither': 'Hits can wither'}
+COLORS = {'common': '#F0C9A0', 'uncommon': '#E8F1F7', 'rare': '#FFE28A', 'wild': '#E6CCFF'}
+GOOD, BAD = '#D8E2E8', '#FF8A8A'
+
+# Slots of the table, a barrel with 3 rows. The screen art shows the same places.
+SWORD, INFO, SOCKETS, NEW, BUTTON, OLD = 10, 19, (3, 4, 5, 6, 21, 22, 23, 24), 8, 17, 26
+
+
+def text(content, color):
+    return {'text': content, 'color': color, 'italic': False}
+
+
+def rune_components(key):
+    rune = SETTINGS['runes'][key]
+    unknown = set(rune) - {'name', 'rarity', 'effect', *STATS}
+    if unknown or rune['rarity'] not in SETTINGS['drop_weights'] or rune.get('effect', 'flame') not in EFFECTS:
+        raise ValueError(f'settings.json: rune {key!r} has an unknown stat, rarity or effect')
+    lore = [text(EFFECTS[rune['effect']], GOOD)] if 'effect' in rune else []
+    lore += [text(f'{rune[stat]:+}% {label}', GOOD if rune[stat] > 0 else BAD)
+             for stat, label in STATS.items() if stat in rune]
+    data = {'id': key, **{k: v for k, v in rune.items() if k in STATS or k == 'effect'}}
+    return {'minecraft:custom_data': {'rune': data}, 'minecraft:item_model': f'runes:{key}',
+            'minecraft:tooltip_style': f'runes:{rune["rarity"]}', 'minecraft:max_stack_size': 1,
+            'minecraft:custom_name': text(f'{rune["name"]} Rune', COLORS[rune['rarity']]),
+            'minecraft:lore': ['', *lore]}
+
+
+BLANK_WILD = {'minecraft:custom_data': {'wild_rune': 'new'}, 'minecraft:item_model': 'runes:wild',
+              'minecraft:tooltip_style': 'runes:wild', 'minecraft:custom_name': text('Wild Rune', COLORS['wild']),
+              'minecraft:lore': ['', text('Random stats', GOOD)]}
+TABLE = {'minecraft:custom_data': {'rune_table': True}, 'minecraft:item_name': {'text': 'Rune Table'},
+         'minecraft:lore': [text('Put runes into your sword', '#8FA6AD')]}
+
+
+def loot_table(item, components):
+    return {'type': 'minecraft:command', 'pools': [{'rolls': 1, 'entries': [{
+        'type': 'minecraft:item', 'name': item,
+        'functions': [{'function': 'minecraft:set_components', 'components': components}]}]}]}
+
+
+def drops():
+    """A random rune; settings.json says how often each rarity comes."""
+    by_rarity = {}
+    for key, rune in SETTINGS['runes'].items():
+        by_rarity.setdefault(rune['rarity'], []).append(key)
+    return {'type': 'minecraft:command', 'pools': [{'rolls': 1, 'entries': [
+        {'type': 'minecraft:loot_table', 'value': f'runes:{key}',
+         'weight': max(1, round(SETTINGS['drop_weights'][rarity] * 100 / len(keys)))}
+        for rarity, keys in by_rarity.items() for key in keys]}]}
+
+
+def snbt(value):
+    """JSON the way commands write it: true becomes 1b."""
+    return json.dumps(value, ensure_ascii=False).replace(': true', ': 1b')
+
+
+def words(version):
+    """What the $WORDS in the datapack stand for."""
+    kind = 'type' if at_least(version, NEW_LOOT_KEYS) else 'function'
+    entity = 'minecraft:entity_type' if at_least(version, ENTITY_TYPE) else 'type'
+    monster = {'condition': 'minecraft:entity_properties', 'entity': 'this', 'predicate': {entity: '#runes:monsters'}}
+    monster = rename_loot_keys(monster) if at_least(version, NEW_LOOT_KEYS) else [monster]
+
+    def data(tag):
+        return snbt({kind: 'minecraft:set_custom_data', 'tag': tag})
+
+    def part(model, *extra):
+        return (f'minecraft:paper[custom_data={{table_part:1b}},item_model="runes:{model}",max_stack_size=1,'
+                + ','.join(extra) + ']')
+
+    def score(name, value):
+        return f'scoreboard players set #{name} runes {value}'
+
+    base = []
+    for state, weapon in SETTINGS['weapons'].items():
+        for name, value in (('damage', weapon['damage'] * 100), ('crit_chance', weapon['crit_chance'] * 10),
+                            ('crit_damage', weapon['crit_damage'] * 100), ('status_chance', weapon['status_chance'] * 10),
+                            ('rate_base', weapon['attacks_per_second'] * 100)):
+            base.append(f'execute if data storage runes: sword{{tenryu:"{state}"}} run {score(name, round(value))}')
+    base += [score('speed', 100), score('status_damage', 100)]
+
+    everything = [*STATS, *EFFECTS]
+    sums = [f'execute store result score #sum_{name} runes run data get storage runes: sword.runes.sum.{name}'
+            for name in everything]
+    apply = []
+    for stat in STATS:
+        score_name = {'attack_speed': 'speed'}.get(stat, stat)
+        apply += [f'scoreboard players add #sum_{stat} runes 100',
+                  f'execute if score #sum_{stat} runes matches ..9 run {score(f"sum_{stat}", 10)}',
+                  f'scoreboard players operation #{score_name} runes *= #sum_{stat} runes',
+                  f'scoreboard players operation #{score_name} runes /= #100 runes']
+    apply += [score('effects', 0), *(f'scoreboard players operation #effects runes += #sum_{e} runes' for e in EFFECTS)]
+
+    pick = []
+    for effect in EFFECTS:
+        pick += [f'execute if score #sum_{effect} runes matches 1 if score #pick runes matches 0 '
+                 f'run return run function runes:effect/start {{name:"{effect}"}}',
+                 f'execute if score #sum_{effect} runes matches 1 run scoreboard players remove #pick runes 1']
+
+    particle = {'flame': 'flame ~ ~1 ~ 0.3 0.5 0.3 0.01 1', 'wither': 'smoke ~ ~1 ~ 0.3 0.5 0.3 0.01 2',
+                'poison': 'entity_effect{color:[0.4,0.8,0.2,1.0]} ~ ~1 ~ 0.3 0.5 0.3 0 1'}
+    ticks = []
+    for effect in EFFECTS:
+        ticks += [f'execute at @e[scores={{runes.{effect}=1..}}] run particle minecraft:{particle[effect]}',
+                  f'execute as @e[scores={{runes.{effect}=1..}}] run function runes:effect/tick {{name:"{effect}"}}']
+
+    constants = [score('rate_base', 160), score('with_bad', 100 + SETTINGS['wild_rune']['bonus_with_bad_stat_percent'])]
+    for effect, spec in SETTINGS['effects'].items():
+        constants += [score(f'{effect}_share', spec['percent_of_hit']), score(f'{effect}_seconds', spec['seconds']),
+                      score(f'{effect}_ticks', spec['seconds'] * 20)]
+    names = SETTINGS['wild_rune']['names']
+    pool = [{'stat': stat, 'label': STATS[stat], 'low': low, 'high': high}
+            for stat, (low, high) in SETTINGS['wild_rune']['ranges'].items()]
+    constants += [f'data modify storage runes: stats set value {snbt(pool)}',
+                  f'data modify storage runes: names set value {snbt({"a": names[0], "b": names[1]})}']
+
+    # The line with damage and speed in Tenryū's tooltip. Its font makes spaces of an exact width.
+    def space(digits):
+        shown = '8' * digits + '.8 Damage   8.88 Speed'
+        return tenryu.space((tenryu.TOOLTIP_WIDTH - tenryu.text_width(shown)) // 2)['text']
+    line = ['', {**tenryu.art('$(space)')}, tenryu.text('$(whole).$(tenth)'), tenryu.text(' Damage   ', '#8FA6AD'),
+            tenryu.text('$(speed)'), tenryu.text(' Speed', '#8FA6AD')]
+
+    def attribute(name, amount):
+        return (f'{{type:"minecraft:{name}",id:"minecraft:base_{name}",amount:{amount}d,'
+                'operation:"add_value",slot:"mainhand"}')
+    modifiers = attribute('attack_damage', '$(damage_bonus)') + ',' + attribute('attack_speed', '$(speed_bonus)')
+    sword_modifier = ('[' + f'{{{kind}:"minecraft:set_components",components:{{"minecraft:attribute_modifiers":[{modifiers}]}}}},'
+                      + f'{{{kind}:"minecraft:set_custom_data",tag:{{runes_for:"$(state)"}}}},'
+                      + f'{{{kind}:"minecraft:set_lore",mode:"replace_section",offset:{tenryu.STATS_LINE},size:1,'
+                      + f'lore:[{snbt(line)}]}}]')
+
+    # Commands cannot round, so each number is written as a whole part and one decimal
+    shown = (('damage', 'Damage', 10, ''), ('crit_chance', 'Crit chance', 1, '%'), ('crit_damage', 'Crit damage', 10, 'x'),
+             ('status_chance', 'Status chance', 1, '%'), ('status_damage', 'Status damage', None, '%'),
+             ('rate_shown', 'Hits per second', 10, ''), ('best', 'Hardest hit', 10, ''))
+    info = ['scoreboard players operation #best runes = #damage runes',
+            'scoreboard players operation #best runes *= #crit_damage runes',
+            'scoreboard players operation #best runes /= #100 runes',
+            'scoreboard players operation #rate_shown runes = #speed runes',
+            'scoreboard players operation #rate_shown runes *= #rate_base runes',
+            'scoreboard players operation #rate_shown runes /= #100 runes']
+    sheet = []
+    for name, label, divide, unit in shown:
+        info.append(f'scoreboard players operation #part runes = #{name} runes')
+        if divide == 10:
+            info.append('scoreboard players operation #part runes /= #10 runes')
+        value = f'$({name})'
+        if divide:
+            info += ['scoreboard players operation #tenth runes = #part runes',
+                     'scoreboard players operation #tenth runes %= #10 runes',
+                     f'execute store result storage runes: info.{name}_tenth int 1 run scoreboard players get #tenth runes',
+                     'scoreboard players operation #part runes /= #10 runes']
+            value += f'.$({name}_tenth)'
+        info.append(f'execute store result storage runes: info.{name} int 1 run scoreboard players get #part runes')
+        sheet.append(['', text(f'{label}: ', '#8FA6AD'), text(value + unit, 'white')])
+    own = {'socketed': False, 'wild_slot': False, 'fresh': False}
+
+    def in_inventory(match, modifier):
+        return '\n'.join(f'execute if items entity @s container.{slot} *[custom_data~{match}] '
+                         f'run item modify entity @s container.{slot} {modifier}' for slot in range(36))
+    free = data(own).replace(': false', ': 0b')
+    unused = [slot for slot in range(27) if slot not in (SWORD, INFO, OLD, BUTTON, NEW, *SOCKETS)]
+
+    def fill(slot, condition=''):
+        return (f'execute {condition}unless items block ~ ~ ~ container.{slot} *[custom_data~{{table_part:1b}}] '
+                f'run function runes:table/fill {{slot:{slot}}}')
+    wild = ('minecraft:paper[custom_data={rune:$(rune)},item_model="runes:wild",tooltip_style="runes:wild",'
+            f'max_stack_size=1,custom_name={snbt(text("$(a)$(b) Rune", COLORS["wild"]))},lore=$(lore)]')
+    cost = SETTINGS['reroll_cost']
+    return {
+        '$PLAYER_ATTACK': ('#' if at_least(version, NEW_LOOT_KEYS) else '') + 'minecraft:is_player_attack',
+        '$MONSTER': json.dumps(monster), '$DROP_CHANCE': SETTINGS['drop_chance_percent'],
+        '$EFFECT_SCORES': '\n'.join(f'scoreboard objectives add runes.{e} dummy\nscoreboard objectives add runes.{e}_damage dummy'
+                                    for e in EFFECTS),
+        '$DATA': '\n'.join(constants), '$GIVE_ALL': '\n'.join(f'loot give @s loot runes:{key}' for key in SETTINGS['runes']),
+        '$EFFECT_TICKS': '\n'.join(ticks), '$PICK_EFFECT': '\n'.join(pick),
+        '$BASE_STATS': '\n'.join(base), '$SUMS': '\n'.join(sums), '$APPLY': '\n'.join(apply),
+        '$SPACE_ONE': space(1), '$SPACE_TWO': space(2), '$SWORD_MODIFIER': sword_modifier,
+        '$TITLE': snbt({'text': '\ue001\ue000', 'font': 'runes:screen', 'color': 'white', 'shadow_color': 0}),
+        '$CLEAR_SOCKETS': '\n'.join(f'item replace block ~ ~ ~ container.{slot} with minecraft:air' for slot in SOCKETS),
+        '$READ_SOCKETS': '\n'.join(f'function runes:table/socket {{slot:{slot}}}' for slot in SOCKETS),
+        '$SUM_START': '\n'.join(score(f'sum_{name}', 0) for name in everything),
+        '$SUM_ADD': '\n'.join(
+            [f'execute store result score #part runes run data get storage runes: one.components."minecraft:custom_data".rune.{stat}\n'
+             f'scoreboard players operation #sum_{stat} runes += #part runes' for stat in STATS]
+            + [f'execute if data storage runes: one.components."minecraft:custom_data".rune{{effect:"{e}"}} run {score(f"sum_{e}", 1)}'
+               for e in EFFECTS]),
+        '$SUM_SAVE': '\n'.join(f'execute store result storage runes: sum.{name} int 1 run scoreboard players get #sum_{name} runes'
+                               for name in everything),
+        '$SOCKETED': data({'socketed': True, 'wild_slot': False, 'fresh': False}).replace(': false', ': 0b'),
+        '$IN_WILD_SLOT': data({'socketed': True, 'wild_slot': True, 'fresh': False}).replace(': false', ': 0b'),
+        '$FRESH': data({'socketed': True, 'wild_slot': True, 'fresh': True}), '$FREE': free,
+        '$OWN': in_inventory('{socketed:1b,wild_slot:0b}', free), '$OWN_WILD': in_inventory('{wild_slot:1b}', free),
+        '$FILL': '\n'.join([fill(slot) for slot in unused]
+                           + [fill(slot, 'if score #sword runes matches 0 ') for slot in (INFO, *SOCKETS)]
+                           + [fill(NEW, 'if score #new runes matches 0 ')]),
+        '$FILLER': part('empty', 'tooltip_display={hide_tooltip:1b}'),
+        '$BUTTON': part('reroll', f'custom_name={snbt(text("Reroll", COLORS["wild"]))}',
+                        f'lore={snbt([text(f"Costs {cost} amethyst shards", "#8FA6AD"), text("Then take the old or the new one", "#8FA6AD")])}',
+                        'tooltip_style="runes:wild"'),
+        '$INFO_ITEM': part('info', f'custom_name={snbt(text("Your sword", "#F2DFB0"))}', f'lore={snbt(sheet)}'),
+        '$INFO': '\n'.join(info), '$COST': cost, '$COST_MINUS_ONE': cost - 1,
+        '$BAD_CHANCE': SETTINGS['wild_rune']['bad_stat_chance_percent'],
+        '$NAMES_A': len(names[0]) - 1, '$NAMES_B': len(names[1]) - 1, '$WILD_ITEM': wild,
+    }
+
+
+def datapack(version):
+    """The finished datapack as {path: bytes}."""
+    values = words(version)
+    files = ADDON.datapack(version, values)
+    folder = 'data/runes/loot_table/'
+    for key in SETTINGS['runes']:
+        files[f'{folder}{key}.json'] = to_json(loot_table('minecraft:paper', rune_components(key)))
+    files[f'{folder}table.json'] = to_json(loot_table('minecraft:barrel', TABLE))
+    files[f'{folder}drop.json'] = to_json(drops())
+    if at_least(version, NEW_LOOT_KEYS):
+        for path in [p for p in files if p.startswith(folder)]:
+            files[path] = to_json(rename_loot_keys(json.loads(files[path])))
+    recipes = {
+        'table': (['ALA', 'LBL', 'ALA'], {'A': 'minecraft:amethyst_shard', 'L': 'minecraft:lapis_lazuli', 'B': 'minecraft:barrel'},
+                  {'id': 'minecraft:barrel', 'components': TABLE}),
+        'wild': (['AAA', 'AEA', 'AAA'], {'A': 'minecraft:amethyst_block', 'E': 'minecraft:echo_shard'},
+                 {'id': 'minecraft:paper', 'components': BLANK_WILD})}
+    for name, (pattern, key, result) in recipes.items():
+        files[f'data/runes/recipe/{name}.json'] = to_json({
+            'type': 'minecraft:crafting_shaped', 'category': 'misc', 'pattern': pattern, 'key': key,
+            'result': {**result, 'count': 1}})
+    files['data/runes/advancement/recipes.json'] = to_json({
+        'criteria': {'has_amethyst': {'trigger': 'minecraft:inventory_changed', 'conditions': {
+            'items': [{'items': 'minecraft:amethyst_shard'}]}}},
+        'rewards': {'recipes': [f'runes:{name}' for name in recipes]}})
+    return files
+
+
+if __name__ == '__main__':
+    raise SystemExit(run(__doc__, ADDON, datapack))

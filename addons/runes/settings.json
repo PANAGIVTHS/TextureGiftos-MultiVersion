@@ -1,0 +1,40 @@
+{
+  "drop_chance_percent": 5,
+  "drop_weights": {"common": 60, "uncommon": 30, "rare": 10},
+  "reroll_cost": 8,
+  "weapons": {
+    "drawn": {"damage": 8, "crit_chance": 40, "crit_damage": 2.2, "status_chance": 26, "attacks_per_second": 1.6},
+    "sealed": {"damage": 5, "crit_chance": 28, "crit_damage": 2.2, "status_chance": 16, "attacks_per_second": 1.6}
+  },
+  "effects": {
+    "flame": {"percent_of_hit": 100, "seconds": 4},
+    "poison": {"percent_of_hit": 125, "seconds": 5},
+    "wither": {"percent_of_hit": 150, "seconds": 6}
+  },
+  "runes": {
+    "heavy_edge": {"name": "Heavy Edge", "rarity": "common", "damage": 10},
+    "reckless": {"name": "Reckless", "rarity": "rare", "damage": 20, "attack_speed": -10},
+    "hawk_eye": {"name": "Hawk Eye", "rarity": "uncommon", "crit_chance": 25},
+    "deep_cut": {"name": "Deep Cut", "rarity": "rare", "crit_damage": 12},
+    "sharp_focus": {"name": "Sharp Focus", "rarity": "rare", "crit_chance": 10, "crit_damage": 8},
+    "glass_edge": {"name": "Glass Edge", "rarity": "rare", "crit_damage": 16, "status_chance": -20},
+    "quick_hands": {"name": "Quick Hands", "rarity": "uncommon", "attack_speed": 10},
+    "light_grip": {"name": "Light Grip", "rarity": "rare", "attack_speed": 5, "crit_chance": 12},
+    "wild_swing": {"name": "Wild Swing", "rarity": "rare", "attack_speed": 15, "crit_chance": -15},
+    "open_wound": {"name": "Open Wound", "rarity": "uncommon", "status_chance": 50},
+    "deep_wound": {"name": "Deep Wound", "rarity": "uncommon", "status_damage": 25},
+    "ember": {"name": "Ember", "rarity": "rare", "effect": "flame", "status_chance": 30},
+    "venom": {"name": "Venom", "rarity": "rare", "effect": "poison", "status_chance": 30},
+    "wither": {"name": "Wither", "rarity": "rare", "effect": "wither", "status_chance": 30}
+  },
+  "wild_rune": {
+    "bad_stat_chance_percent": 50,
+    "bonus_with_bad_stat_percent": 25,
+    "ranges": {
+      "damage": [8, 16], "crit_chance": [12, 24], "crit_damage": [8, 16],
+      "attack_speed": [6, 12], "status_chance": [20, 40], "status_damage": [15, 30]
+    },
+    "names": [["Vex", "Mir", "Kor", "Zal", "Thur", "Ery", "Osk", "Lum", "Drav", "Nyx"],
+              ["o", "ath", "en", "is", "ar", "um", "eth", "ix"]]
+  }
+}
