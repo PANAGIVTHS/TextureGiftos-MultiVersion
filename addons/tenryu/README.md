@@ -59,4 +59,4 @@ Add `--version 1.21.11` to build only one version.
 The looks are in `resourcepack/`. After changing those, run `python tools/build_pack.py`.
 
 When a new Minecraft version comes out, add it to `pack.json` and to `DATA_FORMATS` in
-`tools/tenryu.py`.
+`tools/addon.py`.

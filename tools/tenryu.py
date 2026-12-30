@@ -12,24 +12,15 @@ addons/tenryu/datapack; words like $SLASH_DAMAGE in it are filled in from the se
 """
 from __future__ import annotations
 
-import argparse
 import json
-import re
-import sys
-from pathlib import Path
 
+from addon import Addon, run
 from config import ROOT, at_least
-from pack_files import to_json, write_zip
+from pack_files import to_json
 
-FOLDER = ROOT / 'addons/tenryu'
-SETTINGS = json.loads((FOLDER / 'settings.json').read_text(encoding='utf-8'))
+ADDON = Addon(ROOT / 'addons/tenryu', 'Tenryu_Datapack', "Tenryū's Shriek")
+SETTINGS = json.loads((ADDON.folder / 'settings.json').read_text(encoding='utf-8'))
 
-# Minecraft version -> datapack format (pack_version in version.json of the client jar).
-# 1.21.9 is the first version with every ingredient: it added the oxidized lightning rod.
-DATA_FORMATS = {
-    '1.21.9': (88, 0), '1.21.10': (88, 0), '1.21.11': (94, 1), '26.1': (101, 1), '26.1.1': (101, 1),
-    '26.1.2': (101, 1), '26.2': (107, 1), '26.3': (121, 0), '26.4': (129, 0), '26.4.1': (129, 0),
-}
 USE_EFFECTS = '1.21.11'  # an item can keep its user from slowing down while right-click is held
 NEW_LOOT_KEYS = '26.3'   # loot tables, item modifiers and predicates renamed some keys
 
@@ -201,26 +192,9 @@ def rename_loot_keys(value):
     return value
 
 
-def looks(version):
-    """Models, tooltips and sounds that build_pack.py adds to the normal resource pack."""
-    if version not in DATA_FORMATS:
-        return {}
-    source = FOLDER / 'resourcepack'
-    return {file.relative_to(source).as_posix(): file.read_bytes() for file in source.rglob('*') if file.is_file()}
-
-
 def datapack(version):
     """The finished datapack as {path: bytes}."""
-    data_format = list(DATA_FORMATS[version])
-    files = {'pack.mcmeta': to_json({'pack': {
-        'description': f"Tenryū's Shriek · Minecraft Java {version}",
-        'min_format': data_format, 'max_format': data_format}})}
-    values = constants()
-    for source in sorted((FOLDER / 'datapack').rglob('*')):
-        if source.is_file():
-            content = source.read_text(encoding='utf-8')
-            content = re.sub(r'\$[A-Z_]+', lambda m: str(values.get(m[0], m[0])), content)
-            files[source.relative_to(FOLDER / 'datapack').as_posix()] = content.encode('utf-8')
+    files = ADDON.datapack(version, constants())
     for key, spec in SETTINGS['recipes'].items():
         files[f'data/tenryu/recipe/{key}.json'] = to_json(recipe(key, spec, version))
     for key in SETTINGS['swords']:
@@ -245,35 +219,8 @@ def datapack(version):
         for path in files:
             if path.startswith(('data/tenryu/loot_table/', 'data/tenryu/item_modifier/', 'data/tenryu/predicate/')):
                 files[path] = to_json(rename_loot_keys(json.loads(files[path])))
-    leftover = {word for data in files.values() for word in re.findall(rb'\$[A-Z_]{3,}', data)}
-    if leftover:
-        raise ValueError(f'addons/tenryu/datapack uses unknown words: {leftover}')
     return files
 
 
-def main(argv=None):
-    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument('--version', action='append', choices=DATA_FORMATS, metavar='VERSION',
-                   help='Minecraft version to build; repeat for several (default: all)')
-    p.add_argument('--check', action='store_true', help='check without writing any ZIP')
-    p.add_argument('--output-dir', type=Path, default=FOLDER / 'versions', help='default: addons/tenryu/versions/')
-    a = p.parse_args(argv)
-    for stream in (sys.stdout, sys.stderr):
-        stream.reconfigure(errors='replace')  # Windows consoles cannot print every letter
-    for version in a.version or DATA_FORMATS:
-        try:
-            files = datapack(version)
-        except ValueError as exc:
-            print(f'{version}: FAILED\n{exc}')
-            return 1
-        if a.check:
-            print(f'{version:8} OK ({len(files)} files)')
-            continue
-        target = a.output_dir / version / f'Tenryu_Datapack_{version}.zip'
-        write_zip(target, files)
-        print(f'{version:8} -> {target}')
-    return 0
-
-
 if __name__ == '__main__':
-    raise SystemExit(main())
+    raise SystemExit(run(__doc__, ADDON, datapack))

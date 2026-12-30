@@ -1,0 +1,4 @@
+{
+  "criteria": {"it": {"trigger": "minecraft:player_hurt_entity"}},
+  "rewards": {"function": "damage_numbers:on_hit"}
+}

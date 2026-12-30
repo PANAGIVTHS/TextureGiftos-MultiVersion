@@ -1,0 +1,68 @@
+{
+ "providers": [
+  {
+   "type": "space",
+   "advances": {
+    "\ue001": -3,
+    "\ue002": 5,
+    "\ue200": -15,
+    "\ue201": -19,
+    "\ue202": -23,
+    "\ue203": -27,
+    "\ue204": -22,
+    "\ue205": -26,
+    "\ue206": -30,
+    "\ue207": -34,
+    "\ue208": -29,
+    "\ue209": -33,
+    "\ue20a": -37,
+    "\ue20b": -41,
+    "\ue20c": -36,
+    "\ue20d": -40,
+    "\ue20e": -44,
+    "\ue20f": -48,
+    "\ue210": -43,
+    "\ue211": -47,
+    "\ue212": -51,
+    "\ue213": -55
+   }
+  },
+  {
+   "type": "bitmap",
+   "file": "damage_numbers:font/red_digits.png",
+   "height": 12,
+   "ascent": 12,
+   "chars": [
+    "0123456789!"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "damage_numbers:font/red_lines.png",
+   "height": 5,
+   "ascent": 3,
+   "chars": [
+    "\ue100",
+    "\ue101",
+    "\ue102",
+    "\ue103",
+    "\ue104",
+    "\ue105",
+    "\ue106",
+    "\ue107",
+    "\ue108",
+    "\ue109",
+    "\ue10a",
+    "\ue10b",
+    "\ue10c",
+    "\ue10d",
+    "\ue10e",
+    "\ue10f",
+    "\ue110",
+    "\ue111",
+    "\ue112",
+    "\ue113"
+   ]
+  }
+ ]
+}

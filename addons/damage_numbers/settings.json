@@ -1,0 +1,11 @@
+{
+  "tiers": [
+    {"from": 0, "font": "white", "size": 1.15},
+    {"from": 6, "font": "gold", "size": 1.22},
+    {"from": 12, "font": "orange", "size": 1.32},
+    {"from": 20, "font": "red", "size": 1.45},
+    {"from": 40, "font": "red", "size": 1.5, "marks": "!"},
+    {"from": 80, "font": "red", "size": 1.55, "marks": "!!"},
+    {"from": 150, "font": "red", "size": 1.6, "marks": "!!!"}
+  ]
+}

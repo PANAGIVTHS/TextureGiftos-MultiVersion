@@ -66,9 +66,11 @@ class SetupTests(unittest.TestCase):
                              (ROOT / 'versions/1.21.11/TextureGiftos_1.21.11.zip').read_bytes())
             self.assertEqual(files['saves/New World/datapacks/Tenryu_Datapack_1.21.11.zip'],
                              (ROOT / 'addons/tenryu/versions/1.21.11/Tenryu_Datapack_1.21.11.zip').read_bytes())
+            self.assertEqual(files['saves/New World/datapacks/Damage_Numbers_Datapack_1.21.11.zip'],
+                             (ROOT / 'addons/damage_numbers/versions/1.21.11/Damage_Numbers_Datapack_1.21.11.zip').read_bytes())
             self.assertEqual(files['options.txt'].decode().splitlines(), [
                 'fov:0.5', 'resourcePacks:["vanilla","file/Other.zip","file/TextureGiftos_1.21.11.zip"]', 'lang:el_gr'])
-            self.assertEqual(len(files), 5)  # level.dat and mine.zip are still there, the old datapack is not
+            self.assertEqual(len(files), 6)  # level.dat and mine.zip are still there, the old datapack is not
             self.assertEqual(files['saves/New World/datapacks/mine.zip'], b'mine')
 
     def test_asks_and_finds_the_world_by_its_shown_name(self):
