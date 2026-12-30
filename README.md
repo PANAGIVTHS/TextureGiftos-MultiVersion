@@ -8,6 +8,7 @@ Works on every version from **1.20.1 to 26.4.1**.
 - [Modded weapons](#modded-weapons): use the models on items from mods
 - [Tenryū’s Shriek in survival](#tenryūs-shriek-in-survival): craft it and use its powers
 - [Damage numbers](addons/damage_numbers/README.md): see how much damage you do
+- [Health bars](addons/health_bars/README.md): see how much health a mob has left
 - [If something does not work](#if-something-does-not-work)
 - [How the project works](#how-the-project-works): for changing the tools
 
@@ -25,9 +26,12 @@ python tools/setup.py "C:/Users/YOU/AppData/Roaming/.minecraft" "My World"
 ```
 
 It finds the right version, installs the resource pack and turns it on. On 1.21.9 and newer it
-also adds the datapacks for [Tenryū’s Shriek](#tenryūs-shriek-in-survival) and
-[damage numbers](addons/damage_numbers/README.md). Run `python tools/setup.py` alone and it asks
-for both.
+also adds the addons: [Tenryū’s Shriek](#tenryūs-shriek-in-survival),
+[damage numbers](addons/damage_numbers/README.md) and [health bars](addons/health_bars/README.md).
+Run `python tools/setup.py` alone and it asks for everything.
+
+To choose the addons, add for example `--addons tenryu,health_bars`, or `--addons none`. Addons
+you leave out are removed from that world.
 
 Run the same command again to update: after downloading a newer version of this project, or
 after opening the world in a newer Minecraft.
@@ -236,6 +240,7 @@ Edit `assets/` and `pack.json`. The tools turn them into one ZIP per Minecraft v
 | `pack.json` | Which model goes on which item, and the Minecraft versions |
 | `addons/tenryu/` | Tenryū’s Shriek for survival: extra art for the pack, and a separate datapack with its own guide |
 | `addons/damage_numbers/` | Damage numbers: digits for the pack, and a separate datapack with its own guide |
+| `addons/health_bars/` | Health bars: art for the pack, and a separate datapack with its own guide |
 | `tools/setup.py` | Installs the packs for one world |
 | `versions/` | The finished packs. Generated, so never edit them |
 | `tools/weapons.py` | Command to add and move weapons |
@@ -280,7 +285,7 @@ For each version, the build:
 2. adapts copies of the models to that version (`tools/convert.py`);
 3. checks the result and stops if something is wrong (`tools/validate.py`).
 
-`tools/tenryu.py` and `tools/damage_numbers.py` build the datapacks. `tools/config.py` lists what changed in which Minecraft version. Start there when a new
+`tools/tenryu.py`, `tools/damage_numbers.py` and `tools/health_bars.py` build the datapacks. `tools/config.py` lists what changed in which Minecraft version. Start there when a new
 version breaks something. `tools/vanilla_items.json` holds Minecraft's own item files,
 so that items without a special name keep their normal look.
 

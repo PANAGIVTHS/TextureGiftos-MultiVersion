@@ -4,6 +4,8 @@
   python tools/setup.py                          asks for everything
   python tools/setup.py PATH "My World"          PATH is your .minecraft folder
   python tools/setup.py PATH "My World" --check  only show what would be done
+  python tools/setup.py PATH "My World" --addons tenryu,health_bars
+                                                 only these addons (default: all)
 
 It finds out the world's Minecraft version, copies the resource pack to resourcepacks,
 turns it on, and copies the datapacks to the world. Close the game first.
@@ -136,12 +138,27 @@ def replace_file(target, write):
         temporary.unlink(missing_ok=True)
 
 
-def install(path, world, version, check=False):
+def choose_addons(wanted):
+    """'all', 'none' or names separated by commas -> list of addons."""
+    names = [name.strip().casefold().replace(' ', '_') for name in wanted.split(',') if name.strip()]
+    known = {addon.folder.name: addon for addon in ADDONS}
+    if names == ['none']:
+        return []
+    if not names or names == ['all']:
+        return list(ADDONS)
+    for name in names:
+        if name not in known:
+            raise ValueError(f'There is no addon called {name!r}. Choose from: {", ".join(known)}, all or none')
+    return [addon for name, addon in known.items() if name in names]
+
+
+def install(path, world, version, addons=ADDONS, check=False):
     """Do the setup. Returns a list of sentences that say what was done."""
     done = []
     pack = f'{NAME}_{version}.zip'
     source = ROOT / 'versions' / version / pack
-    datapacks = [addon.zip_path(version) for addon in ADDONS] if version in DATA_FORMATS else []
+    supported = version in DATA_FORMATS
+    datapacks = {addon.zip_path(version) for addon in addons} if supported else set()
     for file in (source, *datapacks):
         if not file.is_file():
             raise ValueError(f'{file} is missing. Download the whole project again.')
@@ -160,18 +177,20 @@ def install(path, world, version, check=False):
         done.append('The resource pack is turned on in options.txt.' if text is not None else
                     'Turn the resource pack on in the game: Options > Resource Packs.')
 
-    for addon, datapack in zip(ADDONS, datapacks):
+    for addon in ADDONS if supported else ():
+        datapack = addon.zip_path(version)
         target = world / 'datapacks' / datapack.name
-        if not check:
-            replace_file(target, lambda file: shutil.copyfile(datapack, file))
-        done.append(f'Datapack: {target}')
+        if datapack in datapacks:
+            if not check:
+                replace_file(target, lambda file: shutil.copyfile(datapack, file))
+            done.append(f'{addon.title}: {target}')
         for old in sorted(target.parent.glob(f'{addon.file_name}_*.zip')):
-            if old != target:
+            if old != target or datapack not in datapacks:
                 if not check:
                     old.unlink()
-                done.append(f'Removed the datapack for another version: {old.name}')
-    if not datapacks:
-        done.append(f'No datapacks: they need Minecraft {next(iter(DATA_FORMATS))} or newer, and this world is {version}.')
+                done.append(f'Removed: {old.name}')
+    if not supported:
+        done.append(f'No addons: they need Minecraft {next(iter(DATA_FORMATS))} or newer, and this world is {version}.')
     return done
 
 
@@ -181,6 +200,8 @@ def main(argv=None):
     p.add_argument('world', nargs='?', help='name of the world')
     p.add_argument('--version', choices=PACK_FORMATS, metavar='VERSION',
                    help='Minecraft version, if it is not the one the world was last played in')
+    p.add_argument('--addons', metavar='NAMES', help='addons for this world, separated by commas: '
+                   + ', '.join(addon.folder.name for addon in ADDONS) + ', all or none. Others are removed from it')
     p.add_argument('--check', action='store_true', help='show what would be done, change nothing')
     a = p.parse_args(argv)
     for stream in (sys.stdout, sys.stderr):
@@ -200,7 +221,10 @@ def main(argv=None):
         if version not in PACK_FORMATS:
             raise ValueError(f'This world uses Minecraft {version or "(unknown)"}, which has no pack. '
                              'If you play it in another version, add for example: --version 1.21.11')
-        done = install(path, world, version, a.check)
+        addons = a.addons
+        if addons is None and not a.world and version in DATA_FORMATS:
+            addons = input(f'Addons ({", ".join(addon.folder.name for addon in ADDONS)}) [all]: ')
+        done = install(path, world, version, choose_addons(addons or 'all'), a.check)
     except PermissionError as exc:
         print(f'Could not change {exc.filename}. Close Minecraft or the server and try again.', file=sys.stderr)
         return 1

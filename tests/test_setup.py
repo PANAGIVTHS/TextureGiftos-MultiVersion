@@ -70,14 +70,28 @@ class SetupTests(unittest.TestCase):
                              (ROOT / 'addons/damage_numbers/versions/1.21.11/Damage_Numbers_Datapack_1.21.11.zip').read_bytes())
             self.assertEqual(files['options.txt'].decode().splitlines(), [
                 'fov:0.5', 'resourcePacks:["vanilla","file/Other.zip","file/TextureGiftos_1.21.11.zip"]', 'lang:el_gr'])
-            self.assertEqual(len(files), 6)  # level.dat and mine.zip are still there, the old datapack is not
+            self.assertIn('saves/New World/datapacks/Health_Bars_Datapack_1.21.11.zip', files)
+            self.assertEqual(len(files), 7)  # level.dat and mine.zip are still there, the old datapack is not
             self.assertEqual(files['saves/New World/datapacks/mine.zip'], b'mine')
 
     def test_asks_and_finds_the_world_by_its_shown_name(self):
-        code, out = self.run_setup(answers=[f'"{self.game}"', 'Σπίτι'])
+        code, out = self.run_setup(answers=[f'"{self.game}"', 'Σπίτι', ''])
         self.assertEqual(code, 0, out)
         self.assertTrue((self.world / 'datapacks/Tenryu_Datapack_1.21.11.zip').is_file())
         self.assertIn('Options > Resource Packs', out)
+
+    def test_chosen_addons(self):
+        def installed():
+            return sorted(p.name.split('_Datapack')[0] for p in (self.world / 'datapacks').glob('*.zip'))
+        for chosen, expected in (('all', ['Damage_Numbers', 'Health_Bars', 'Tenryu']), ('health_bars, Tenryu',
+                                 ['Health_Bars', 'Tenryu']), ('none', [])):
+            code, out = self.run_setup(self.game, 'New World', '--addons', chosen)
+            self.assertEqual((code, installed()), (0, expected), out)
+        self.assertEqual(self.run_setup(answers=[self.game.as_posix(), 'New World', 'damage numbers'])[0], 0)
+        self.assertEqual(installed(), ['Damage_Numbers'])
+        code, out = self.run_setup(self.game, 'New World', '--addons', 'nope')
+        self.assertEqual((code, installed()), (1, ['Damage_Numbers']))
+        self.assertIn('health_bars', out)
 
     def test_check_changes_nothing(self):
         before = self.files()
