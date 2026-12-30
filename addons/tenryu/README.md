@@ -5,6 +5,15 @@ A living katana you can craft in survival. No mods needed. Works on Minecraft **
 
 ## Install
 
+The setup script in the main project folder does everything. Give it your `.minecraft` folder
+(or your server folder) and the name of your world:
+
+```bash
+python tools/setup.py "C:/Users/YOU/AppData/Roaming/.minecraft" "My World"
+```
+
+Or do it by hand:
+
 1. Install the normal [TextureGiftos pack](../../versions) for your exact Minecraft version. It
    has the looks.
 2. Download `Tenryu_Datapack_….zip` for the same version from [`versions`](versions). It has the
