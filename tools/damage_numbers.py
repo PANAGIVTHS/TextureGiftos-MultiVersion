@@ -25,18 +25,20 @@ MOST_DIGITS, MOST_MARKS = 5, 3
 
 # How far each path goes to the side (blocks), and how high it rises first.
 PATHS = {'left_near': (-.8, .3), 'left_far': (-1.25, .4), 'right_near': (.8, .3), 'right_far': (1.25, .4)}
-FLIGHT, FALL, FADE = 20, .85, 14  # ticks in the air, blocks it ends below its start, tick it starts to fade
+RISE_TICKS, DROP_TICKS = 7, 7
+FLIGHT, FALL, FADE = RISE_TICKS + DROP_TICKS, .85, 10  # FALL: blocks it ends below its start
 
 
 def path(side, rise):
     """An arc as short straight moves; the game smooths them."""
-    # height(t) = up * t - down * t * t, with its top at `rise` and its end at -FALL
-    up = 2 * rise + 2 * (rise * (rise + FALL)) ** .5
-    down = up + FALL
     lines = []
     for age in range(1, FLIGHT, 2):
-        t = (age + 1) / FLIGHT
-        x, y = side * t ** .85, up * t - down * t * t
+        ticks = age + 1  # where it should be after this move
+        x = side * ticks / FLIGHT
+        if ticks <= RISE_TICKS:
+            y = rise * (1 - (1 - ticks / RISE_TICKS) ** 2)
+        else:
+            y = rise - (rise + FALL) * ((ticks - RISE_TICKS) / DROP_TICKS) ** 2
         opacity = 255 if age < FADE else max(30, round(255 * (FLIGHT - age - 1) / (FLIGHT - FADE)))
         lines.append(f'execute if score @s damage_numbers.age matches {age} run data merge entity @s '
                      f'{{start_interpolation:0,interpolation_duration:3,text_opacity:{(opacity + 128) % 256 - 128}b,'
