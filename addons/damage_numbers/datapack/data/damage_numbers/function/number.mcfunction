@@ -1,7 +1,12 @@
 # Put #amount above the mob that runs this
 execute if score #amount damage_numbers matches 100000.. run scoreboard players set #amount damage_numbers 99999
 $TIERS
-execute store result storage damage_numbers: number.x double 0.01 run random value -30..30
+execute store result storage damage_numbers: number.x double 0.01 run random value -12..12
+execute store result score #path damage_numbers run random value 0..3
+execute if score #path damage_numbers matches 0 run data modify storage damage_numbers: number.path set value "left_near"
+execute if score #path damage_numbers matches 1 run data modify storage damage_numbers: number.path set value "left_far"
+execute if score #path damage_numbers matches 2 run data modify storage damage_numbers: number.path set value "right_near"
+execute if score #path damage_numbers matches 3 run data modify storage damage_numbers: number.path set value "right_far"
 scoreboard players operation #rest damage_numbers = #amount damage_numbers
 execute store result storage damage_numbers: number.e int 1 run function damage_numbers:digit
 execute store result storage damage_numbers: number.d int 1 run function damage_numbers:digit

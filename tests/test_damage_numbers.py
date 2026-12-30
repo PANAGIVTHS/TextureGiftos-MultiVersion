@@ -28,7 +28,7 @@ class DamageNumberTests(unittest.TestCase):
                                 f'{target.name} is out of date. Run: python tools/damage_numbers.py')
 
     def test_every_function_exists(self):
-        used = set(re.findall(r'function damage_numbers:(\w+)', self.source))
+        used = set(re.findall(r'function damage_numbers:([\w/]+)', self.source))
         self.assertIn('spawn', used)
         for name in used:
             self.assertIn(f'data/damage_numbers/function/{name}.mcfunction', self.files)
