@@ -14,6 +14,22 @@ Works on every version from **1.20.1 to 26.4.1**.
 
 ### 1. Install
 
+**With the setup script** (needs [Python](https://www.python.org/downloads/) 3.9 or newer).
+[Download this project](https://github.com/PANAGIVTHS/TextureGiftos-MultiVersion/archive/refs/heads/main.zip),
+extract it, close Minecraft, and run this in the project folder with your `.minecraft` folder
+and the name of your world:
+
+```bash
+python tools/setup.py "C:/Users/YOU/AppData/Roaming/.minecraft" "My World"
+```
+
+It finds the right version, installs the resource pack, turns it on, and adds the
+[Tenryū datapack](#tenryūs-shriek-in-survival) to the world on 1.21.9 and newer. Run
+`python tools/setup.py` alone and it asks for both. After updating Minecraft, open the world
+once and run it again.
+
+**By hand:**
+
 1. Open the [`versions`](versions) folder and then the folder of **your exact
    Minecraft version**. Download the ZIP.
 2. Put the ZIP in `.minecraft/resourcepacks/`. Do not extract it.
@@ -215,6 +231,7 @@ Edit `assets/` and `pack.json`. The tools turn them into one ZIP per Minecraft v
 | `assets/` | The models and textures |
 | `pack.json` | Which model goes on which item, and the Minecraft versions |
 | `addons/tenryu/` | Tenryū’s Shriek for survival: extra art for the pack, and a separate datapack with its own guide |
+| `tools/setup.py` | Installs the packs for one world |
 | `versions/` | The finished packs. Generated, so never edit them |
 | `tools/weapons.py` | Command to add and move weapons |
 | `tools/build_pack.py` | Command to build the packs |
