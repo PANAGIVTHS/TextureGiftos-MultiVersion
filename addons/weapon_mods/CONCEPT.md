@@ -2,89 +2,113 @@
 
 Nothing here is built yet. The pictures are from Minecraft 1.21.11, with example numbers.
 
-## The loop
+Mobs drop mod cards. Put them into a weapon and it gets stronger. There are no ranks, no
+capacity and no costs: a card always does what it says.
 
-Fight → mobs drop mod cards → rank them up → put them in your weapon → fight harder things.
+## Weapons have base stats
+
+Tenryū's Shriek uses the numbers of the Prisma Skana in Warframe, with damage divided by 10:
+
+| Stat | Sealed | Drawn |
+|---|---|---|
+| Damage | 17 | 26 |
+| Crit chance | 28% | 40% |
+| Crit damage | 2.2x | 2.2x |
+| Status chance | 16% | 26% |
+| Attack speed | 1.00 | 1.00 |
+| Range | 3 blocks | 3 blocks |
+
+Sealed is the plain weapon. Drawn adds the Incarnon evolutions that guides recommend for it:
+Wartime Nerve (+90 damage) and Survivor's Edge (+12% crit chance, +10% status chance). Only the
+numbers are used, there is no Incarnon form. Speed 1.00 is a normal Minecraft sword.
+The range is ours, not from Warframe.
 
 ## Cards
 
 ![The five cards](concept/mods_cards.png)
 
-A mod is an item, and its tooltip is the card. The green number is its cost, the diamonds are
-its rank. The border shows the rarity. There are no illustrations.
+| Card | Rarity | Effect |
+|---|---|---|
+| Heavy Edge | Common | +60% damage |
+| Hawk Eye | Uncommon | +90% crit chance |
+| Deep Cut | Rare | +100% crit damage |
+| Ember Core | Rare | +60% fire damage, +60% status chance |
+| Riven | Riven | Random, see below |
 
-| Card | Rarity | At full rank | Cost, rank 0 to full |
-|---|---|---|---|
-| Heavy Edge | Common | +60% damage | 4 to 9 |
-| Hawk Eye | Uncommon | +90% crit chance | 4 to 9 |
-| Deep Cut | Rare | +100% crit damage | 6 to 11 |
-| Ember Core | Rare | +60% fire damage, burns for 4 seconds | 6 to 11 |
-| Riven | Riven | Random, see below | 6 to 14 |
-
-- **Ranks:** 0 to 5, a riven 0 to 8. The effect grows evenly with every rank.
-- **Ranking up** costs experience levels and essence. You get essence by breaking cards you do
-  not need.
-- **Drops:** hostile mobs drop a common card in about 3% of kills, an uncommon one in 1% and a
-  rare one in 0.3%. Bosses always drop one.
-- The same card cannot be used twice in one weapon.
-
-## Weapon
+## Modding
 
 ![The modding screen](concept/mods_screen.png)
 
 - 8 slots. You drag cards in and out.
-- A weapon ranks up from 0 to 30 by dealing damage. Every rank gives 2 capacity, so 60 at most.
-- The costs of all cards together must fit into the capacity.
-- Only one riven per weapon.
-- There are no polarities and no forma.
+- The left side shows the base stats, the right side the weapon with its mods.
+- The same card cannot be used twice in one weapon, and only one riven fits.
 
 ## Damage
 
-Bonuses of the same kind are added together first, then the kinds multiply:
+Every bonus is a percentage of the base stat, and bonuses of the same kind are added together:
 
-    damage     = base damage x (1 + damage bonuses)
-    fire       = damage x fire bonuses
-    crit level = base crit chance x (1 + crit chance bonuses)
-    hit        = (damage + fire) x (1 + crit level x (crit damage - 1))
+    stat = base x (1 + bonuses)
+    hit  = (damage + elements) x (1 + crit level x (crit damage - 1))
 
-Crit chance can go over 100%. At 130%, every hit is at least crit level 1, and 30% of them are
+Crit chance can go over 100%. At 121%, every hit is at least crit level 1, and 21% of them are
 level 2. The colour of the damage number shows the level:
 
 | Crit level | 0 | 1 | 2 | 3 | 4 | 5 | 6 and more |
 |---|---|---|---|---|---|---|---|
 | Number | white | gold | orange | red | red `!` | red `!!` | red `!!!` |
 
-The example in the picture: Tenryū's Shriek with 16 damage, 15% crit chance and 1.5x crit
-damage goes from 17 to 99 damage per hit on average.
+## Status effects
+
+The status chance decides if a hit also has an effect. Which one is random, but damage types the
+weapon has more of come up more often:
+
+| Type | Effect |
+|---|---|
+| Slash | Bleeds for 6 seconds and ignores armor |
+| Impact | Knocks back and slows |
+| Puncture | The target deals less damage |
+| Fire | Burns |
+| Ice | Slows a lot |
+| Electric | Jumps to monsters close by |
+| Poison | Damages over time |
+
+Without mods, Tenryū is 70% slash, 15% impact and 15% puncture.
 
 ## Rivens
 
 ![The riven screen](concept/mods_riven.png)
 
-1. **Create:** craft 8 amethyst blocks around an echo shard. This gives a sealed riven.
-2. **Unseal:** it shows a random challenge, such as "kill 20 monsters without being hit" or
-   "kill 3 monsters with one slash". Hold it in your left hand while you do it.
-3. **Reveal:** it gets a weapon type, 2 or 3 good stats and sometimes a bad one. With a bad
-   stat, the good ones are 25% stronger. Its name is made from its stats.
-4. **Reroll:** put it in the screen with amethyst shards. The first reroll costs 8, each one
-   after that 2 more, up to 32. You see the old and the new version and keep one of them.
+- **Create:** craft 8 amethyst blocks around an echo shard. You get a finished random riven.
+- **Reroll:** always 8 amethyst shards. You see the old and the new stats and keep one.
+- It has 2 or 3 good stats and sometimes a bad one, which makes the good ones 25% stronger.
+- The name is random and means nothing.
 
-| Stat | Range at full rank |
+| Stat | Range |
 |---|---|
 | Damage | 60 to 120% |
 | Crit chance | 80 to 160% |
 | Crit damage | 70 to 145% |
+| Status chance | 50 to 100% |
+| Status duration | 50 to 100% |
 | Attack speed | 25 to 55% |
-| Fire damage | 40 to 80% |
+| Range | 20 to 50% |
+| Slash, impact, puncture | 60 to 120% each |
+| Fire, ice, electric, poison | 40 to 80% each |
 | Life steal | 3 to 7% |
-
-A bad stat is between a quarter and a half as strong, and never makes a weapon useless.
 
 ## To decide
 
-- Which weapons can be modded: only the special ones, or every sword, axe and bow?
-- Should the numbers use the crit colours above for every weapon, or only for modded ones?
-- How strong should it get? The example is about 6 times the normal damage.
+The example build goes from 38 to 518 damage per hit on average. A zombie has 20 health and a
+Warden 500, so normal monsters die at once. Either there are stronger monsters with levels, as in
+Warframe, or the numbers get smaller.
+
+## Sources
+
+- https://wiki.warframe.com/w/Prisma_Skana
+- https://warframe.fandom.com/wiki/Skana_Incarnon_Genesis
+- https://overframe.gg/build/481897/skana-prime/skana-incarnon-genesis-general-use/
+
+The numbers come from search results of these pages, not from the pages themselves.
 
 ## For later work
 

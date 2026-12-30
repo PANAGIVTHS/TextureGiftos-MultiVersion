@@ -29,8 +29,8 @@ def frame(kind):
     D.polygon(cut(3),fill=hx(d));D.polygon(cut(4),fill=hx(b));D.polygon(cut(5),fill=hx(plate))
     band=tuple(int(v*.3+w*.7) for v,w in zip(hx(b)[:3],hx(plate)[:3]))+(255,)
     D.polygon([(9,5),(54,5),(58,9),(58,22),(5,22),(5,9)],fill=band);D.line([(5,23),(58,23)],fill=hx(c));return im
-MODS=[('heavy_edge','Heavy Edge','common',9,5,['+60% Damage']),
- ('hawk_eye','Hawk Eye','uncommon',9,5,['+90% Crit Chance']),
- ('deep_cut','Deep Cut','rare',11,5,['+100% Crit Damage']),
- ('ember_core','Ember Core','rare',11,5,['+60% Fire Damage','Burns for 4 seconds']),
- ('riven','Sword Crita-vexis','riven',14,8,['+112% Crit Chance','+84% Damage','+38% Attack Speed','-27% Fire Damage'])]
+MODS=[('heavy_edge','Heavy Edge','common',['+60% Damage']),
+ ('hawk_eye','Hawk Eye','uncommon',['+90% Crit Chance']),
+ ('deep_cut','Deep Cut','rare',['+100% Crit Damage']),
+ ('ember_core','Ember Core','rare',['+60% Fire Damage','+60% Status Chance']),
+ ('riven','Vexo Riven','riven',['+112% Crit Chance','+84% Damage','+38% Attack Speed','-27% Range'])]
