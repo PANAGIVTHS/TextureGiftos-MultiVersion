@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Build Tenryū's Shriek: a resource pack and a datapack, separate from TextureGiftos.
+"""Build the datapack of Tenryū's Shriek: recipes, damage and powers.
 
   python tools/tenryu.py                     build every version
   python tools/tenryu.py --version 1.21.11   build one version (repeatable)
   python tools/tenryu.py --check             check everything, write nothing
 
-The ZIPs go to addons/tenryu/versions/.
+The ZIPs go to addons/tenryu/versions/. The looks are part of the normal resource pack:
+build_pack.py adds addons/tenryu/resourcepack to it.
 Names, lore, numbers and recipes are in addons/tenryu/settings.json. The game logic is in
 addons/tenryu/datapack; words like $SLASH_DAMAGE in it are filled in from the settings.
 """
@@ -17,11 +18,8 @@ import re
 import sys
 from pathlib import Path
 
-from build_pack import write_zip
-from config import PACK_FORMATS, RANGE_FORMAT, ROOT, at_least
-from convert import convert
-from pack_files import to_json
-from validate import find_errors
+from config import ROOT, at_least
+from pack_files import to_json, write_zip
 
 FOLDER = ROOT / 'addons/tenryu'
 SETTINGS = json.loads((FOLDER / 'settings.json').read_text(encoding='utf-8'))
@@ -42,7 +40,7 @@ BASE_ITEMS = {'crystal': 'minecraft:jigsaw', 'metal': 'minecraft:structure_block
 SWORD = 'minecraft:netherite_sword'
 TICKS = 20
 
-# The tooltip art is drawn for a text area of this size, see mcd:gui/sprites/tooltip.
+# The tooltip art is drawn for a text area of this size, see resourcepack/assets/tenryu/textures/gui/sprites/tooltip.
 TOOLTIP_WIDTH, TOOLTIP_LINES, STATS_LINE = 176, 16, 12
 # Since 26.4 the game breaks longer lines (the space in front counts too), which ruins the picture.
 LONGEST_LINE = 166
@@ -76,8 +74,8 @@ def text(content, color='white', bold=False, italic=False):
 
 
 def art(chars):
-    """Characters of the mcd:tenryu font: pictures, and spaces of an exact width."""
-    return {'text': chars, 'font': 'mcd:tenryu', 'color': 'white', 'bold': False, 'italic': False, 'shadow_color': 0}
+    """Characters of the tenryu:tooltip font: pictures, and spaces of an exact width."""
+    return {'text': chars, 'font': 'tenryu:tooltip', 'color': 'white', 'bold': False, 'italic': False, 'shadow_color': 0}
 
 
 def space(width):
@@ -116,12 +114,12 @@ def sword_components(state, version):
     look = 'sealed' if state == 'sealed' else 'drawn'
     components = {
         'minecraft:custom_data': {'tenryu': state, 'tenryu_sword': True},
-        'minecraft:item_model': 'mcd:tenryu/sheathed' if state == 'sealed' else 'mcd:tenryu/drawn',
+        'minecraft:item_model': 'tenryu:sheathed' if state == 'sealed' else 'tenryu:drawn',
         # The same space on both sides, so that it is centred everywhere else
         'minecraft:custom_name': ['', space(NAME_SPACE), text(sword['name'], sword['name_color'], bold=True),
                                   space(NAME_SPACE)],
         'minecraft:lore': sword_lore(sword, chr(0xE050 if look == 'sealed' else 0xE051)),
-        'minecraft:tooltip_style': f'mcd:tenryu_{look}',
+        'minecraft:tooltip_style': f'tenryu:{look}',
         'minecraft:tooltip_display': {'hidden_components': [
             'minecraft:attribute_modifiers', 'minecraft:enchantments', 'minecraft:unbreakable']},
         'minecraft:attribute_modifiers': [modifier('attack_damage', sword['damage'] - 1),
@@ -203,21 +201,12 @@ def rename_loot_keys(value):
     return value
 
 
-def resourcepack(version):
-    """The finished resource pack as {path: bytes}. Works with or without TextureGiftos."""
-    major, minor = PACK_FORMATS[version]
-    pack = {'description': f"Tenryū's Shriek · Minecraft Java {version}"}
-    if major >= RANGE_FORMAT:
-        pack.update(min_format=[major, minor], max_format=[major, minor])
-    else:
-        pack['pack_format'] = major
+def looks(version):
+    """Models, tooltips and sounds that build_pack.py adds to the normal resource pack."""
+    if version not in DATA_FORMATS:
+        return {}
     source = FOLDER / 'resourcepack'
-    files = {file.relative_to(source).as_posix(): file.read_bytes() for file in source.rglob('*') if file.is_file()}
-    files = convert({'pack.mcmeta': to_json({'pack': pack}), **files}, version)
-    errors = find_errors(files, version, required=())
-    if errors:
-        raise ValueError('Cannot build a broken resource pack:\n  ' + '\n  '.join(errors[:20]))
-    return files
+    return {file.relative_to(source).as_posix(): file.read_bytes() for file in source.rglob('*') if file.is_file()}
 
 
 def datapack(version):
@@ -262,13 +251,6 @@ def datapack(version):
     return files
 
 
-def outputs(version):
-    """{ZIP path: its files} for one version."""
-    folder = Path(version)
-    return {folder / f'Tenryu_Resourcepack_{version}.zip': resourcepack(version),
-            folder / f'Tenryu_Datapack_{version}.zip': datapack(version)}
-
-
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument('--version', action='append', choices=DATA_FORMATS, metavar='VERSION',
@@ -280,13 +262,16 @@ def main(argv=None):
         stream.reconfigure(errors='replace')  # Windows consoles cannot print every letter
     for version in a.version or DATA_FORMATS:
         try:
-            for target, files in outputs(version).items():
-                if not a.check:
-                    write_zip(a.output_dir / target, files)
+            files = datapack(version)
         except ValueError as exc:
             print(f'{version}: FAILED\n{exc}')
             return 1
-        print(f'{version:8} OK' if a.check else f'{version:8} -> {a.output_dir / version}')
+        if a.check:
+            print(f'{version:8} OK ({len(files)} files)')
+            continue
+        target = a.output_dir / version / f'Tenryu_Datapack_{version}.zip'
+        write_zip(target, files)
+        print(f'{version:8} -> {target}')
     return 0
 
 

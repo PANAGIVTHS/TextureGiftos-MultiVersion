@@ -18,13 +18,13 @@ import argparse
 import re
 import sys
 from pathlib import Path
-from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
+import tenryu
 from config import (ASSETS, ITEM_DEFINITIONS, NAME, PACK_FORMATS, RANGE_FORMAT, ROOT, at_least,
                     configured_items, is_modded, models_for)
 from convert import convert
 from definitions import generate, generate_copy
-from pack_files import is_kind, read_mod_definitions, to_json
+from pack_files import is_kind, read_mod_definitions, to_json, write_zip
 from validate import find_errors
 
 ITEM_ID = re.compile(r'[a-z0-9_.-]+:[a-z0-9_./-]+')
@@ -69,6 +69,7 @@ def collect(version, weapons=(), like=None, mod_definitions=None):
         path = file.relative_to(ROOT).as_posix()
         if file.is_file() and (not is_kind(path, 'items') or at_least(version, ITEM_DEFINITIONS)):
             files[path] = file.read_bytes()
+    files.update(tenryu.looks(version))
     files.update(generate(version))
     for item in weapons:
         files.update(generate_copy(item, like or most_customised_item(), version,
@@ -78,17 +79,6 @@ def collect(version, weapons=(), like=None, mod_definitions=None):
     if errors:
         raise ValueError('Cannot build a broken resource pack:\n  ' + '\n  '.join(errors[:20]))
     return files
-
-
-def write_zip(target, files):
-    """Write a reproducible ZIP: the same input always gives the same bytes."""
-    target.parent.mkdir(parents=True, exist_ok=True)
-    with ZipFile(target, 'w') as archive:
-        for name, data in sorted(files.items()):
-            entry = ZipInfo(name, date_time=(1980, 1, 1, 0, 0, 0))
-            entry.create_system = 3
-            entry.external_attr = 0o644 << 16
-            archive.writestr(entry, data, compress_type=ZIP_DEFLATED, compresslevel=9)
 
 
 def main(argv=None):

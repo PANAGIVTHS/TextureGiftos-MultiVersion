@@ -23,7 +23,7 @@
   },
   {
    "type": "bitmap",
-   "file": "mcd:font/tenryu_sealed.png",
+   "file": "tenryu:font/sealed.png",
    "height": 90,
    "ascent": 33,
    "chars": [
@@ -32,7 +32,7 @@
   },
   {
    "type": "bitmap",
-   "file": "mcd:font/tenryu_drawn.png",
+   "file": "tenryu:font/drawn.png",
    "height": 90,
    "ascent": 33,
    "chars": [

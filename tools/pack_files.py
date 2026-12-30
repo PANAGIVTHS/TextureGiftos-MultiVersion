@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 import json
-from zipfile import BadZipFile, ZipFile
+from zipfile import ZIP_DEFLATED, BadZipFile, ZipFile, ZipInfo
 
 
 def to_json(doc):
@@ -88,3 +88,14 @@ def read_mod_definitions(jars, items):
 def _item_model(item):
     namespace, name = split_ref(item)
     return f'assets/{namespace}/models/item/{name}.json'
+
+
+def write_zip(target, files):
+    """Write a reproducible ZIP: the same input always gives the same bytes."""
+    target.parent.mkdir(parents=True, exist_ok=True)
+    with ZipFile(target, 'w') as archive:
+        for name, data in sorted(files.items()):
+            entry = ZipInfo(name, date_time=(1980, 1, 1, 0, 0, 0))
+            entry.create_system = 3
+            entry.external_attr = 0o644 << 16
+            archive.writestr(entry, data, compress_type=ZIP_DEFLATED, compresslevel=9)

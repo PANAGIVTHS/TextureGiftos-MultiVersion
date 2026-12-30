@@ -191,9 +191,9 @@ Some mods draw their weapons in their own way and ignore resource packs.
 
 ## Tenryū’s Shriek in survival
 
-There is a separate download that turns Tenryū’s Shriek into a real weapon you can craft, draw
-and throw a slash with, for Minecraft 1.21.9 and newer. It is not part of the normal pack.
-See [addons/tenryu](addons/tenryu/README.md).
+With a small datapack, Tenryū’s Shriek becomes a real weapon you can craft, draw and throw a
+slash with, on Minecraft 1.21.9 and newer. The looks are already in the normal pack; the
+datapack is a separate download. See [addons/tenryu](addons/tenryu/README.md).
 
 ## If something does not work
 
@@ -214,7 +214,7 @@ Edit `assets/` and `pack.json`. The tools turn them into one ZIP per Minecraft v
 |---|---|
 | `assets/` | The models and textures |
 | `pack.json` | Which model goes on which item, and the Minecraft versions |
-| `addons/tenryu/` | Tenryū’s Shriek for survival: a separate download with its own guide |
+| `addons/tenryu/` | Tenryū’s Shriek for survival: extra art for the pack, and a separate datapack with its own guide |
 | `versions/` | The finished packs. Generated, so never edit them |
 | `tools/weapons.py` | Command to add and move weapons |
 | `tools/build_pack.py` | Command to build the packs |
@@ -258,7 +258,7 @@ For each version, the build:
 2. adapts copies of the models to that version (`tools/convert.py`);
 3. checks the result and stops if something is wrong (`tools/validate.py`).
 
-`tools/tenryu.py` builds the separate Tenryū download. `tools/config.py` lists what changed in which Minecraft version. Start there when a new
+`tools/tenryu.py` builds the Tenryū datapack. `tools/config.py` lists what changed in which Minecraft version. Start there when a new
 version breaks something. `tools/vanilla_items.json` holds Minecraft's own item files,
 so that items without a special name keep their normal look.
 

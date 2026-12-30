@@ -41,7 +41,7 @@
     "sheath": {
       "name": "Saya of Silence", "name_color": "#8BC8DC",
       "lore": "The only thing that can keep the sword quiet.",
-      "looks_like": "mcd:tenryu/sheath"
+      "looks_like": "tenryu:sheath"
     }
   },
   "recipes": {

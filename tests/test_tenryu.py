@@ -16,16 +16,16 @@ class TenryuTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.files = tenryu.datapack('1.21.11')
-        cls.pack = tenryu.resourcepack('1.21.11')
+        cls.pack = collect('1.21.11')
         cls.functions = {path[len('data/tenryu/function/'):-len('.mcfunction')]: data.decode()
                          for path, data in cls.files.items() if path.endswith('.mcfunction')}
 
     def test_committed_zips_are_up_to_date(self):
         for version in tenryu.DATA_FORMATS:
-            for target, files in tenryu.outputs(version).items():
-                with ZipFile(tenryu.FOLDER / 'versions' / target) as archive:
-                    self.assertTrue({name: archive.read(name) for name in archive.namelist()} == files,
-                                    f'{target} is out of date. Run: python tools/tenryu.py')
+            target = tenryu.FOLDER / f'versions/{version}/Tenryu_Datapack_{version}.zip'
+            with ZipFile(target) as archive:
+                self.assertTrue({name: archive.read(name) for name in archive.namelist()} == tenryu.datapack(version),
+                                f'{target.name} is out of date. Run: python tools/tenryu.py')
 
     def test_every_new_version_is_supported(self):
         self.assertEqual(list(tenryu.DATA_FORMATS), [v for v in PACK_FORMATS if at_least(v, '1.21.9')])
@@ -50,11 +50,11 @@ class TenryuTests(unittest.TestCase):
 
     def test_every_model_and_tooltip_is_in_the_pack(self):
         text = b'\n'.join(self.files.values()).decode()
-        for model in set(re.findall(r'mcd:tenryu/(\w+)', text)):
-            self.assertIn(f'assets/mcd/items/tenryu/{model}.json', self.pack)
-        for style in set(re.findall(r'"mcd:(tenryu_\w+)"', text)):
+        for model in set(re.findall(r'"minecraft:item_model": ?"tenryu:(\w+)"', text)):
+            self.assertIn(f'assets/tenryu/items/{model}.json', self.pack)
+        for style in set(re.findall(r'"minecraft:tooltip_style": "tenryu:(\w+)"', text)):
             for part in ('background', 'frame'):
-                self.assertIn(f'assets/mcd/textures/gui/sprites/tooltip/{style}_{part}.png', self.pack)
+                self.assertIn(f'assets/tenryu/textures/gui/sprites/tooltip/{style}_{part}.png', self.pack)
 
     def test_custom_ingredients_cannot_be_replaced(self):
         self.assertEqual(len(set(tenryu.BASE_ITEMS.values())), len(tenryu.BASE_ITEMS))
@@ -76,8 +76,10 @@ class TenryuTests(unittest.TestCase):
                             else tenryu.text_width(p['text'], p['bold']) for p in parts)
                 self.assertLessEqual(width, tenryu.LONGEST_LINE, sword['lore'])
 
-    def test_normal_pack_stays_separate(self):
-        self.assertFalse([path for path in collect('1.21.11') if 'tenryu' in path])
+    def test_normal_pack_has_the_looks_but_not_the_datapack(self):
+        self.assertIn('assets/tenryu/models/item/drawn.json', self.pack)
+        self.assertFalse([path for path in self.pack if path.startswith('data/')])
+        self.assertFalse([path for path in collect('1.21.8') if 'tenryu' in path])
 
 
 if __name__ == '__main__':

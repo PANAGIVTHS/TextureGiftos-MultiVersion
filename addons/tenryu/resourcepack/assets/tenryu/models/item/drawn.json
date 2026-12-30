@@ -127,9 +127,9 @@
   }
  },
  "textures": {
-  "particle": "mcd:item/tenryu/sheath",
-  "0": "mcd:item/tenryu/eye",
-  "b": "mcd:item/tenryu/blade"
+  "particle": "tenryu:item/sheath",
+  "0": "tenryu:item/eye",
+  "b": "tenryu:item/blade"
  },
  "elements": [
   {

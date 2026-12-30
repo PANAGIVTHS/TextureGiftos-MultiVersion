@@ -1,14 +1,14 @@
 # Tenryū’s Shriek
 
 A living katana you can craft in survival. No mods needed. Works on Minecraft **1.21.9 and newer**
-(older versions lack an ingredient), with or without the TextureGiftos pack.
+(older versions lack an ingredient).
 
 ## Install
 
-Open [`versions`](versions), pick your exact Minecraft version and download both ZIPs:
-
-1. `Tenryu_Resourcepack_….zip` goes in `.minecraft/resourcepacks/`. Turn it on in the game.
-2. `Tenryu_Datapack_….zip` goes in the `datapacks` folder of your world. Reopen the world.
+1. Install the normal [TextureGiftos pack](../../versions) for your exact Minecraft version. It
+   has the looks.
+2. Download `Tenryu_Datapack_….zip` for the same version from [`versions`](versions). It has the
+   recipes, damage and powers. Put it in the `datapacks` folder of your world and reopen the world.
 
 On a server only the server needs the datapack, but every player needs the resource pack.
 
@@ -46,7 +46,8 @@ main project folder:
 python tools/tenryu.py
 ```
 
-Add `--version 1.21.11` to build only one version. The normal pack is not touched.
+Add `--version 1.21.11` to build only one version.
+The looks are in `resourcepack/`. After changing those, run `python tools/build_pack.py`.
 
 When a new Minecraft version comes out, add it to `pack.json` and to `DATA_FORMATS` in
 `tools/tenryu.py`.

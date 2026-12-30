@@ -1,7 +1,7 @@
 {
  "textures": {
-  "0": "mcd:item/tenryu/crescent",
-  "particle": "mcd:item/tenryu/crescent"
+  "0": "tenryu:item/crescent",
+  "particle": "tenryu:item/crescent"
  },
  "elements": [
   {

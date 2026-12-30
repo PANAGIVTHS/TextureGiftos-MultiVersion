@@ -100,9 +100,8 @@ def check_file(path, files, version, external):
                     yield f'model {ref} does not exist'
 
 
-def find_errors(files, version, external=(), required=MODELS):
-    """Return a list of problems. Models in `external` namespaces come from mods.
-    `required` are the models from pack.json that must be there."""
+def find_errors(files, version, external=()):
+    """Return a list of problems. Models in `external` namespaces come from mods."""
     errors = []
     external = {*external, *modded_namespaces()}
     major, minor = PACK_FORMATS[version]
@@ -110,7 +109,7 @@ def find_errors(files, version, external=(), required=MODELS):
     declared = pack.get('min_format') if major >= RANGE_FORMAT else [pack.get('pack_format'), minor]
     if declared != [major, minor]:
         errors.append(f'pack.mcmeta: expected pack format {major}.{minor}')
-    for model in required:
+    for model in MODELS:
         path = f'assets/{NAMESPACE}/models/item/{model["model"]}.json'
         if path not in files:
             errors.append(f'pack.json lists {model["model"]}, but {path} does not exist')

@@ -17,7 +17,7 @@ class WeaponToolTests(unittest.TestCase):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         self.root = Path(temp.name, 'repo')
-        for name in ('assets', 'tools'):
+        for name in ('addons', 'assets', 'tools'):
             shutil.copytree(ROOT / name, self.root / name, ignore=shutil.ignore_patterns('__pycache__'))
         for name in ('pack.json', 'pack.png'):
             shutil.copy(ROOT / name, self.root / name)
