@@ -1,0 +1,43 @@
+{
+ "providers": [
+  {
+   "type": "space",
+   "advances": {
+    "\ue100": 1,
+    "\ue101": 2,
+    "\ue102": 4,
+    "\ue103": 8,
+    "\ue104": 16,
+    "\ue105": 32,
+    "\ue106": 64,
+    "\ue107": 128,
+    "\ue110": -1,
+    "\ue111": -2,
+    "\ue112": -4,
+    "\ue113": -8,
+    "\ue114": -16,
+    "\ue115": -32,
+    "\ue116": -64,
+    "\ue117": -128
+   }
+  },
+  {
+   "type": "bitmap",
+   "file": "mcd:font/tenryu_sealed.png",
+   "height": 90,
+   "ascent": 33,
+   "chars": [
+    "\ue050"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "mcd:font/tenryu_drawn.png",
+   "height": 90,
+   "ascent": 33,
+   "chars": [
+    "\ue051"
+   ]
+  }
+ ]
+}

@@ -6,6 +6,7 @@ Works on every version from **1.20.1 to 26.4.1**.
 - [Play with it](#play-with-it): install the pack and get the weapons
 - [Add your own weapons](#add-your-own-weapons): import a model with one command
 - [Modded weapons](#modded-weapons): use the models on items from mods
+- [Tenryū’s Shriek in survival](#tenryūs-shriek-in-survival): craft it and use its powers
 - [If something does not work](#if-something-does-not-work)
 - [How the project works](#how-the-project-works): for changing the tools
 
@@ -188,6 +189,48 @@ This writes complete packs to `custom_builds/`. Use one of them instead of the n
 
 Some mods draw their weapons in their own way and ignore resource packs.
 
+## Tenryū’s Shriek in survival
+
+On **1.21.11** Tenryū’s Shriek can be crafted, drawn and used to throw a slash. This needs
+no mods, only a datapack:
+
+1. Install the normal resource pack for 1.21.11.
+2. Download `Tenryu_Datapack_1.21.11.zip` from [`versions/1.21.11`](versions/1.21.11) and put
+   it in the `datapacks` folder of your world.
+3. Reopen the world, or run `/reload`.
+
+On a server only the server needs the datapack, but every player needs the resource pack.
+
+### Recipes
+
+| Item | Pattern | Ingredients |
+|---|---|---|
+| Echothyst | `EE_` `AEE` `AAA` | E echo shard, A amethyst shard |
+| Aogane | `NN_` `CNN` `CCC` | N netherite scrap, C Echothyst |
+| Shrieker’s Grip | `_Y_` `ESE` `_R_` | Y eye of ender, E echo shard, S sculk shrieker, R oxidized lightning rod |
+| The bare sword | `__A` `_AS` `HT_` | A amethyst shard, S nether star, H Shrieker’s Grip, T ghast tear |
+| Saya of Silence | `_NM` `NMF` `M__` | N netherite scrap, M Aogane, F feather |
+
+`_` is an empty slot. To finish the sword, hold it with the Saya of Silence in your left
+hand and right-click.
+
+### Using it
+
+- **Draw or seal:** sneak and right-click.
+- **Hollow Crescent:** hold right-click with the drawn sword, then let go. It hurts
+  everything in its path except you and your pets.
+- The sword can stay drawn for 20 seconds. Then it seals itself, and resting takes ten
+  times as long. You can draw it again once a quarter of its strength is back. Each slash
+  costs 4 seconds.
+- Enchantments work but are not shown in its tooltip.
+
+With cheats on, `/function tenryu:give` gives you everything.
+
+### Changing it
+
+Names, lore, damage, times and recipes are in `addons/tenryu/settings.json`. Edit it, then
+run `python tools/build_pack.py --version 1.21.11`.
+
 ## If something does not work
 
 | Problem | Try this |
@@ -207,6 +250,7 @@ Edit `assets/` and `pack.json`. The tools turn them into one ZIP per Minecraft v
 |---|---|
 | `assets/` | The models and textures |
 | `pack.json` | Which model goes on which item, and the Minecraft versions |
+| `addons/tenryu/` | Tenryū’s Shriek for survival: settings, game logic and extra art |
 | `versions/` | The finished packs. Generated, so never edit them |
 | `tools/weapons.py` | Command to add and move weapons |
 | `tools/build_pack.py` | Command to build the packs |
@@ -250,7 +294,7 @@ For each version, the build:
 2. adapts copies of the models to that version (`tools/convert.py`);
 3. checks the result and stops if something is wrong (`tools/validate.py`).
 
-`tools/config.py` lists what changed in which Minecraft version. Start there when a new
+`tools/tenryu.py` builds the datapack. `tools/config.py` lists what changed in which Minecraft version. Start there when a new
 version breaks something. `tools/vanilla_items.json` holds Minecraft's own item files,
 so that items without a special name keep their normal look.
 

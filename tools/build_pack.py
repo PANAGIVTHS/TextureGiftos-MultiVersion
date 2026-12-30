@@ -22,6 +22,7 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 from config import (ASSETS, ITEM_DEFINITIONS, NAME, PACK_FORMATS, RANGE_FORMAT, ROOT, at_least,
                     configured_items, is_modded, models_for)
+import tenryu
 from convert import convert
 from definitions import generate, generate_copy
 from pack_files import is_kind, read_mod_definitions, to_json
@@ -69,6 +70,9 @@ def collect(version, weapons=(), like=None, mod_definitions=None):
         path = file.relative_to(ROOT).as_posix()
         if file.is_file() and (not is_kind(path, 'items') or at_least(version, ITEM_DEFINITIONS)):
             files[path] = file.read_bytes()
+    if version == tenryu.VERSION:
+        source = tenryu.FOLDER / 'resourcepack'
+        files.update({f.relative_to(source).as_posix(): f.read_bytes() for f in source.rglob('*') if f.is_file()})
     files.update(generate(version))
     for item in weapons:
         files.update(generate_copy(item, like or most_customised_item(), version,
@@ -126,6 +130,7 @@ def main(argv=None):
     for version in PACK_FORMATS if a.all or not a.version else a.version:
         try:
             files = collect(version, weapons, a.like, mod_definitions)
+            datapack = tenryu.datapack() if version == tenryu.VERSION and not weapons else None
         except ValueError as exc:
             print(f'{version}: FAILED\n{exc}')
             return 1
@@ -135,6 +140,10 @@ def main(argv=None):
         target = output / version / f'{prefix}_{version}.zip'
         write_zip(target, files)
         print(f'{version:8} -> {target}')
+        if datapack:
+            target = target.with_name(f'Tenryu_Datapack_{version}.zip')
+            write_zip(target, datapack)
+            print(f'{version:8} -> {target}')
     return 0
 
 

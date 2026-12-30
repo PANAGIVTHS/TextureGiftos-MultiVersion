@@ -1,0 +1,9 @@
+{
+  "criteria": {
+    "using": {
+      "trigger": "minecraft:using_item",
+      "conditions": {"item": {"predicates": {"minecraft:custom_data": {"tenryu_sword": true}}}}
+    }
+  },
+  "rewards": {"function": "tenryu:sword/right_click"}
+}
