@@ -1,10 +1,10 @@
 import json,sys,re;sys.path.insert(0,'mods')
 from cards import *
 C,U_,R='common','uncommon','rare'
-SETS=[('Damage',[('Heavy Edge',C,['+60% Damage']),('Reckless',R,['+150% Damage','-30% Attack Speed'])]),
-('Crits',[('Hawk Eye',U_,['+90% Crit Chance']),('Deep Cut',R,['+100% Crit Damage']),('Sharp Focus',R,['+45% Crit Chance','+45% Crit Damage']),('Glass Edge',R,['+150% Crit Damage','-40% Status Chance'])]),
-('Attack speed',[('Quick Hands',U_,['+40% Attack Speed']),('Light Grip',R,['+25% Attack Speed','+40% Crit Chance']),('Wild Swing',R,['+80% Attack Speed','-40% Crit Chance'])]),
-('Status',[('Open Wound',U_,['+90% Status Chance']),('Deep Wound',U_,['+90% Status Damage']),('Ember Core',R,['Hits can burn','+60% Status Chance']),('Venom Core',R,['Hits can poison','+60% Status Chance']),('Wither Core',R,['Hits can wither','+60% Status Chance'])])]
+SETS=[('Damage',[('Heavy Edge',C,['+10% Damage']),('Reckless',R,['+20% Damage','-10% Attack Speed'])]),
+('Crits',[('Hawk Eye',U_,['+25% Crit Chance']),('Deep Cut',R,['+12% Crit Damage']),('Sharp Focus',R,['+10% Crit Chance','+8% Crit Damage']),('Glass Edge',R,['+16% Crit Damage','-20% Status Chance'])]),
+('Attack speed',[('Quick Hands',U_,['+10% Attack Speed']),('Light Grip',R,['+5% Attack Speed','+12% Crit Chance']),('Wild Swing',R,['+15% Attack Speed','-15% Crit Chance'])]),
+('Status',[('Open Wound',U_,['+50% Status Chance']),('Deep Wound',U_,['+25% Status Damage']),('Ember Core',R,['Hits can burn','+30% Status Chance']),('Venom Core',R,['Hits can poison','+30% Status Chance']),('Wither Core',R,['Hits can wither','+30% Status Chance'])])]
 def card(name,kind,stats,sc=3):
     (a,b,c,d),plate,_=M[kind];w=max(tw(t) for t in stats+[name])+15;h=22+7+10*len(stats)+4;f=frame(kind).crop((3,3,61,61));im=Image.new('RGBA',(w,h));B=8;T=22
     P=lambda x0,y0,x1,y1,X0,Y0,X1,Y1:im.paste(f.crop((x0,y0,x1,y1)).resize((X1-X0,Y1-Y0),0),(X0,Y0))

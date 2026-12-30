@@ -4,7 +4,7 @@
   "name": "Heavy Edge",
   "rarity": "common",
   "text": [
-   "+60% Damage"
+   "+10% Damage"
   ]
  },
  {
@@ -12,8 +12,8 @@
   "name": "Reckless",
   "rarity": "rare",
   "text": [
-   "+150% Damage",
-   "-30% Attack Speed"
+   "+20% Damage",
+   "-10% Attack Speed"
   ]
  },
  {
@@ -21,7 +21,7 @@
   "name": "Hawk Eye",
   "rarity": "uncommon",
   "text": [
-   "+90% Crit Chance"
+   "+25% Crit Chance"
   ]
  },
  {
@@ -29,7 +29,7 @@
   "name": "Deep Cut",
   "rarity": "rare",
   "text": [
-   "+100% Crit Damage"
+   "+12% Crit Damage"
   ]
  },
  {
@@ -37,8 +37,8 @@
   "name": "Sharp Focus",
   "rarity": "rare",
   "text": [
-   "+45% Crit Chance",
-   "+45% Crit Damage"
+   "+10% Crit Chance",
+   "+8% Crit Damage"
   ]
  },
  {
@@ -46,8 +46,8 @@
   "name": "Glass Edge",
   "rarity": "rare",
   "text": [
-   "+150% Crit Damage",
-   "-40% Status Chance"
+   "+16% Crit Damage",
+   "-20% Status Chance"
   ]
  },
  {
@@ -55,7 +55,7 @@
   "name": "Quick Hands",
   "rarity": "uncommon",
   "text": [
-   "+40% Attack Speed"
+   "+10% Attack Speed"
   ]
  },
  {
@@ -63,8 +63,8 @@
   "name": "Light Grip",
   "rarity": "rare",
   "text": [
-   "+25% Attack Speed",
-   "+40% Crit Chance"
+   "+5% Attack Speed",
+   "+12% Crit Chance"
   ]
  },
  {
@@ -72,8 +72,8 @@
   "name": "Wild Swing",
   "rarity": "rare",
   "text": [
-   "+80% Attack Speed",
-   "-40% Crit Chance"
+   "+15% Attack Speed",
+   "-15% Crit Chance"
   ]
  },
  {
@@ -81,7 +81,7 @@
   "name": "Open Wound",
   "rarity": "uncommon",
   "text": [
-   "+90% Status Chance"
+   "+50% Status Chance"
   ]
  },
  {
@@ -89,7 +89,7 @@
   "name": "Deep Wound",
   "rarity": "uncommon",
   "text": [
-   "+90% Status Damage"
+   "+25% Status Damage"
   ]
  },
  {
@@ -98,7 +98,7 @@
   "rarity": "rare",
   "text": [
    "Hits can burn",
-   "+60% Status Chance"
+   "+30% Status Chance"
   ]
  },
  {
@@ -107,7 +107,7 @@
   "rarity": "rare",
   "text": [
    "Hits can poison",
-   "+60% Status Chance"
+   "+30% Status Chance"
   ]
  },
  {
@@ -116,7 +116,7 @@
   "rarity": "rare",
   "text": [
    "Hits can wither",
-   "+60% Status Chance"
+   "+30% Status Chance"
   ]
  }
 ]
