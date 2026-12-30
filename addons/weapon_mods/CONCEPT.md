@@ -25,15 +25,96 @@ The range is ours, not from Warframe.
 
 ## Cards
 
-![The five cards](concept/mods_cards.png)
+![All cards](concept/mods_all.png)
+
+36 cards and the rivens. This picture is drawn; the cards were tested in the game with five of
+them. No card uses a combo. The same list is in `concept/mods.json`.
+
+**Damage**
 
 | Card | Rarity | Effect |
 |---|---|---|
-| Heavy Edge | Common | +60% damage |
-| Hawk Eye | Uncommon | +90% crit chance |
-| Deep Cut | Rare | +100% crit damage |
-| Ember Core | Rare | +60% fire damage, +60% status chance |
-| Riven | Riven | Random, see below |
+| Heavy Edge | Common | +60% Damage |
+| First Strike | Uncommon | +120% Damage to unhurt targets |
+| Executioner | Uncommon | +80% Damage to targets below 30% health |
+| Giant Slayer | Rare | +100% Damage to bosses |
+
+**Crits**
+
+| Card | Rarity | Effect |
+|---|---|---|
+| Hawk Eye | Uncommon | +90% Crit Chance |
+| Deep Cut | Rare | +100% Crit Damage |
+| Sharp Focus | Rare | +45% Crit Chance, +45% Crit Damage |
+
+**Status**
+
+| Card | Rarity | Effect |
+|---|---|---|
+| Open Wound | Uncommon | +90% Status Chance |
+| Lasting Pain | Common | +80% Status Duration |
+| Weak Spot | Rare | +40% Damage for each effect on the target |
+
+**Slash, impact, puncture**
+
+| Card | Rarity | Effect |
+|---|---|---|
+| Razor Edge | Common | +90% Slash |
+| Hammer Blow | Common | +90% Impact |
+| Needle Point | Common | +90% Puncture |
+
+**Elements**
+
+| Card | Rarity | Effect |
+|---|---|---|
+| Hot Iron | Common | +90% Fire Damage |
+| Cold Iron | Common | +90% Ice Damage |
+| Live Wire | Common | +90% Electric Damage |
+| Black Poison | Common | +90% Poison Damage |
+| Ember Core | Rare | +60% Fire Damage, +60% Status Chance |
+| Frost Core | Rare | +60% Ice Damage, +60% Status Chance |
+| Storm Core | Rare | +60% Electric Damage, +60% Status Chance |
+| Venom Core | Rare | +60% Poison Damage, +60% Status Chance |
+
+**Speed and range**
+
+| Card | Rarity | Effect |
+|---|---|---|
+| Quick Hands | Uncommon | +40% Attack Speed |
+| Long Reach | Uncommon | +50% Range |
+| Light Grip | Rare | +25% Attack Speed, +40% Crit Chance |
+
+**Survival**
+
+| Card | Rarity | Effect |
+|---|---|---|
+| Blood Drinker | Rare | +5% Life Steal |
+| Second Wind | Uncommon | Kills heal 1 heart |
+| Iron Skin | Common | +4 Armor while held |
+| Light Step | Common | +15% Movement Speed while held |
+
+**Good and bad**
+
+| Card | Rarity | Effect |
+|---|---|---|
+| Reckless | Rare | +150% Damage, -30% Attack Speed |
+| Glass Edge | Rare | +150% Crit Damage, -40% Status Chance |
+| Wild Swing | Rare | +80% Attack Speed, -40% Crit Chance |
+
+**Loot**
+
+| Card | Rarity | Effect |
+|---|---|---|
+| Collector | Uncommon | +50% Card Drops |
+| Old Wisdom | Common | +50% Experience |
+
+**Only for Tenryū’s Shriek**
+
+| Card | Rarity | Effect |
+|---|---|---|
+| Restless | Rare | +50% Time unsealed |
+| Wide Crescent | Rare | +50% Hollow Crescent size |
+| Twin Crescent | Rare | A second Hollow Crescent with half the damage |
 
 ## Modding
 
@@ -96,11 +177,14 @@ Without mods, Tenryū is 70% slash, 15% impact and 15% puncture.
 | Fire, ice, electric, poison | 40 to 80% each |
 | Life steal | 3 to 7% |
 
-## To decide
+## Stronger monsters, and balance at the end
 
-The example build goes from 38 to 518 damage per hit on average. A zombie has 20 health and a
-Warden 500, so normal monsters die at once. Either there are stronger monsters with levels, as in
-Warframe, or the numbers get smaller.
+With five good cards Tenryū goes from 38 to 518 damage per hit on average, and a zombie has 20
+health. So monsters get levels: more health and damage, the level next to their health bar, and
+better card drops.
+
+All numbers here are a first guess. They are balanced last, when everything works: damage, monster
+health and drop chances together.
 
 ## Sources
 
