@@ -1,0 +1,7 @@
+{
+  "seconds_shown": 5,
+  "most_at_once": 50,
+  "size": 0.8,
+  "blocks_above_eyes": 0.38,
+  "hidden_for": ["minecraft:player", "minecraft:ender_dragon", "minecraft:wither"]
+}
