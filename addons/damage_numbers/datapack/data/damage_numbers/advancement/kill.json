@@ -1,0 +1,4 @@
+{
+  "criteria": {"it": {"trigger": "minecraft:player_killed_entity"}},
+  "rewards": {"function": "damage_numbers:on_kill"}
+}

@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""Install TextureGiftos and the Tenryū datapack for one of your worlds.
+"""Install or update TextureGiftos and its datapacks for one of your worlds.
 
   python tools/setup.py                          asks for everything
   python tools/setup.py PATH "My World"          PATH is your .minecraft folder
   python tools/setup.py PATH "My World" --check  only show what would be done
 
 It finds out the world's Minecraft version, copies the resource pack to resourcepacks,
-turns it on, and copies the datapack to the world. Close the game first.
+turns it on, and copies the datapacks to the world. Close the game first.
 
-PATH can also be a launcher instance or a server folder. A server gets only the datapack:
+PATH can also be a launcher instance or a server folder. A server gets only the datapacks:
 its players need the resource pack themselves.
 """
 from __future__ import annotations
@@ -23,10 +23,9 @@ import struct
 import sys
 from pathlib import Path
 
+from addon import DATA_FORMATS
+from build_pack import ADDONS
 from config import NAME, PACK_FORMATS, ROOT
-from tenryu import DATA_FORMATS, FOLDER
-
-DATAPACK = 'Tenryu_Datapack'
 
 
 def default_folder():
@@ -142,9 +141,8 @@ def install(path, world, version, check=False):
     done = []
     pack = f'{NAME}_{version}.zip'
     source = ROOT / 'versions' / version / pack
-    datapack = FOLDER / 'versions' / version / f'{DATAPACK}_{version}.zip'
-    has_datapack = version in DATA_FORMATS
-    for file in (source, datapack) if has_datapack else (source,):
+    datapacks = [addon.zip_path(version) for addon in ADDONS] if version in DATA_FORMATS else []
+    for file in (source, *datapacks):
         if not file.is_file():
             raise ValueError(f'{file} is missing. Download the whole project again.')
 
@@ -162,19 +160,18 @@ def install(path, world, version, check=False):
         done.append('The resource pack is turned on in options.txt.' if text is not None else
                     'Turn the resource pack on in the game: Options > Resource Packs.')
 
-    if has_datapack:
+    for addon, datapack in zip(ADDONS, datapacks):
         target = world / 'datapacks' / datapack.name
         if not check:
             replace_file(target, lambda file: shutil.copyfile(datapack, file))
         done.append(f'Datapack: {target}')
-        for old in sorted(target.parent.glob(f'{DATAPACK}_*.zip')):
+        for old in sorted(target.parent.glob(f'{addon.file_name}_*.zip')):
             if old != target:
                 if not check:
                     old.unlink()
                 done.append(f'Removed the datapack for another version: {old.name}')
-    else:
-        done.append(f'No datapack: crafting Tenryū’s Shriek needs Minecraft {next(iter(DATA_FORMATS))} or newer, '
-                    f'and this world is {version}.')
+    if not datapacks:
+        done.append(f'No datapacks: they need Minecraft {next(iter(DATA_FORMATS))} or newer, and this world is {version}.')
     return done
 
 

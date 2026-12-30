@@ -19,6 +19,7 @@ import re
 import sys
 from pathlib import Path
 
+import damage_numbers
 import tenryu
 from config import (ASSETS, ITEM_DEFINITIONS, NAME, PACK_FORMATS, RANGE_FORMAT, ROOT, at_least,
                     configured_items, is_modded, models_for)
@@ -27,6 +28,7 @@ from definitions import generate, generate_copy
 from pack_files import is_kind, read_mod_definitions, to_json, write_zip
 from validate import find_errors
 
+ADDONS = (tenryu.ADDON, damage_numbers.ADDON)
 ITEM_ID = re.compile(r'[a-z0-9_.-]+:[a-z0-9_./-]+')
 
 
@@ -69,7 +71,8 @@ def collect(version, weapons=(), like=None, mod_definitions=None):
         path = file.relative_to(ROOT).as_posix()
         if file.is_file() and (not is_kind(path, 'items') or at_least(version, ITEM_DEFINITIONS)):
             files[path] = file.read_bytes()
-    files.update(tenryu.looks(version))
+    for addon in ADDONS:
+        files.update(addon.looks(version))
     files.update(generate(version))
     for item in weapons:
         files.update(generate_copy(item, like or most_customised_item(), version,

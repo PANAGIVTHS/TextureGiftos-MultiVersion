@@ -1,0 +1,11 @@
+# Health at the last look, times 10
+scoreboard objectives add damage_numbers.health dummy
+# Which of 10 groups a mob is in: far mobs are looked at in turns
+scoreboard objectives add damage_numbers.group dummy
+# The last tick a mob was seen alive
+scoreboard objectives add damage_numbers.alive dummy
+scoreboard objectives add damage_numbers.age dummy
+# Everything else, such as #now and the digits
+scoreboard objectives add damage_numbers dummy
+scoreboard players set #10 damage_numbers 10
+execute unless data storage damage_numbers: mobs run data modify storage damage_numbers: mobs set value []

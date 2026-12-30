@@ -8,6 +8,7 @@ from zipfile import ZipFile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
 import tenryu
+from addon import DATA_FORMATS
 from build_pack import collect
 from config import PACK_FORMATS, at_least
 
@@ -21,14 +22,14 @@ class TenryuTests(unittest.TestCase):
                          for path, data in cls.files.items() if path.endswith('.mcfunction')}
 
     def test_committed_zips_are_up_to_date(self):
-        for version in tenryu.DATA_FORMATS:
-            target = tenryu.FOLDER / f'versions/{version}/Tenryu_Datapack_{version}.zip'
+        for version in DATA_FORMATS:
+            target = tenryu.ADDON.zip_path(version)
             with ZipFile(target) as archive:
                 self.assertTrue({name: archive.read(name) for name in archive.namelist()} == tenryu.datapack(version),
                                 f'{target.name} is out of date. Run: python tools/tenryu.py')
 
     def test_every_new_version_is_supported(self):
-        self.assertEqual(list(tenryu.DATA_FORMATS), [v for v in PACK_FORMATS if at_least(v, '1.21.9')])
+        self.assertEqual(list(DATA_FORMATS), [v for v in PACK_FORMATS if at_least(v, '1.21.9')])
 
     def test_loot_keys_of_new_versions(self):
         old, new = (json.loads(tenryu.datapack(v)['data/tenryu/item_modifier/drawn.json']) for v in ('26.2', '26.3'))
