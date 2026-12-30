@@ -19,6 +19,20 @@ DATA_FORMATS = {
     '26.1.2': (101, 1), '26.2': (107, 1), '26.3': (121, 0), '26.4': (129, 0), '26.4.1': (129, 0),
 }
 
+NEW_LOOT_KEYS = '26.3'  # loot tables, item modifiers and predicates renamed some keys
+
+
+def rename_loot_keys(value):
+    names = {'function': 'type', 'condition': 'type', 'functions': 'modifier'}
+    if isinstance(value, list):
+        return [rename_loot_keys(entry) for entry in value]
+    if isinstance(value, dict) and value.get('function') == 'minecraft:sequence':
+        del names['functions']
+    if isinstance(value, dict):  # components keep their names
+        return {names.get(key, key): entry if key == 'components' else rename_loot_keys(entry)
+                for key, entry in value.items()}
+    return value
+
 
 class Addon:
     def __init__(self, folder, file_name, title):

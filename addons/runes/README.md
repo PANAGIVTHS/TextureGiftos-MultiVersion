@@ -1,0 +1,80 @@
+# Runes
+
+Runes make Tenryū’s Shriek stronger. You find them by killing monsters and put them into the sword
+at a rune table. For Minecraft **1.21.9 and newer**, without mods. Needs the
+[Tenryū addon](../tenryu/README.md).
+
+## Rune table
+
+Craft it from 4 amethyst shards (A), 4 lapis lazuli (L) and a barrel (B): `ALA` `LBL` `ALA`.
+Place it and open it.
+
+- Put the sword in the slot on the left, and up to 8 runes in the slots in the middle.
+  Shift-click works.
+- The **i** under the sword shows all its stats.
+- Take a rune out again whenever you like. The runes stay in the sword when you take the sword.
+- Each kind of rune fits only once, and only one wild rune.
+
+## Finding runes
+
+Every monster you kill has a 5% chance to give you a rune.
+
+| Rune | Rarity | Effect |
+|---|---|---|
+| Heavy Edge | Common | +10% damage |
+| Hawk Eye | Uncommon | +25% crit chance |
+| Quick Hands | Uncommon | +10% attack speed |
+| Open Wound | Uncommon | +50% status chance |
+| Deep Wound | Uncommon | +25% status damage |
+| Reckless | Rare | +20% damage, -10% attack speed |
+| Deep Cut | Rare | +12% crit damage |
+| Sharp Focus | Rare | +10% crit chance, +8% crit damage |
+| Glass Edge | Rare | +16% crit damage, -20% status chance |
+| Light Grip | Rare | +5% attack speed, +12% crit chance |
+| Wild Swing | Rare | +15% attack speed, -15% crit chance |
+| Ember | Rare | Hits can burn, +30% status chance |
+| Venom | Rare | Hits can poison, +30% status chance |
+| Wither | Rare | Hits can wither, +30% status chance |
+
+## Wild runes
+
+- **Create:** craft 8 amethyst blocks around an echo shard. It gets 2 or 3 random good stats, and
+  sometimes a bad one, which makes the good ones 25% stronger.
+- **Reroll:** put it in the lower purple slot of the table and click the button. This costs 8
+  amethyst shards from your inventory. The new version appears in the upper slot. Take the one you
+  want, and the other one is gone.
+
+## How the sword works with this addon
+
+| Stat | Sealed | Drawn |
+|---|---|---|
+| Damage | 5 | 8 |
+| Crit chance | 28% | 40% |
+| Crit damage | 2.2x | 2.2x |
+| Status chance | 16% | 26% |
+| Hits per second | 1.6 | 1.6 |
+
+- A crit multiplies the hit by the crit damage. Hits that come too fast after the last one do not
+  crit and have no effect.
+- The status chance decides if a hit burns, poisons or withers. The sword needs a rune for it; with
+  several, each hit picks one.
+- Burning does 100% of the hit over 4 seconds, poison 125% over 5, withering 150% over 6.
+- The Hollow Crescent hits as hard as a normal hit, with crits and effects.
+- The strongest possible hit is 41.
+
+## Install
+
+The [setup script](../../README.md#1-install) does everything. By hand: install the TextureGiftos
+pack, and put the Tenryū datapack and `Runes_Datapack_….zip` for your version from
+[`versions`](versions) in the `datapacks` folder of your world.
+
+For testing, with cheats: `/function runes:give` gives every rune, a wild one and a table.
+
+## Changing it
+
+All numbers and runes are in `settings.json`. You can add a rune there; it also needs a model with
+the same name in `resourcepack/assets/runes`. Then run this in the main project folder:
+
+```bash
+python tools/runes.py
+```

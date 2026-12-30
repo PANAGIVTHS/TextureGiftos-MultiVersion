@@ -14,7 +14,7 @@ from __future__ import annotations
 
 import json
 
-from addon import Addon, run
+from addon import NEW_LOOT_KEYS, Addon, rename_loot_keys, run
 from config import ROOT, at_least
 from pack_files import to_json
 
@@ -22,7 +22,6 @@ ADDON = Addon(ROOT / 'addons/tenryu', 'Tenryu_Datapack', "Tenryū's Shriek")
 SETTINGS = json.loads((ADDON.folder / 'settings.json').read_text(encoding='utf-8'))
 
 USE_EFFECTS = '1.21.11'  # an item can keep its user from slowing down while right-click is held
-NEW_LOOT_KEYS = '26.3'   # loot tables, item modifiers and predicates renamed some keys
 
 # Recipes can only look at an item's type, not at its name or data. These types cannot be
 # obtained in survival, so nothing else fits into the recipes.
@@ -171,7 +170,7 @@ def constants():
     slash, drawn = SETTINGS['slash'], SETTINGS['seconds_drawn'] * TICKS
     return {
         '$ENERGY_MAX': drawn, '$RECHARGE': SETTINGS['recharge_factor'],
-        '$SLASH_DAMAGE': slash['damage'], '$SLASH_COST': round(slash['cost_seconds'] * TICKS),
+        '$SLASH_POWER': round(slash['damage'] * 100), '$SLASH_COST': round(slash['cost_seconds'] * TICKS),
         '$SLASH_CHARGE': round(slash['charge_seconds'] * TICKS), '$SLASH_TICKS': round(slash['range_blocks'] / 1.4),
         '$ENERGY_LAST': drawn - 1, '$ENERGY_QUARTER': drawn // 4 - 1,
         '$BAR_DRAWN': bar(drawn, SETTINGS['swords']['drawn']['subtitle_color']),
@@ -182,24 +181,18 @@ def constants():
     }
 
 
-def rename_loot_keys(value):
-    names = {'function': 'type', 'condition': 'type', 'functions': 'modifier'}
-    if isinstance(value, list):
-        return [rename_loot_keys(entry) for entry in value]
-    if isinstance(value, dict):  # components keep their names
-        return {names.get(key, key): entry if key == 'components' else rename_loot_keys(entry)
-                for key, entry in value.items()}
-    return value
-
-
 def datapack(version):
     """The finished datapack as {path: bytes}."""
     files = ADDON.datapack(version, constants())
     for key, spec in SETTINGS['recipes'].items():
         files[f'data/tenryu/recipe/{key}.json'] = to_json(recipe(key, spec, version))
     for key in SETTINGS['swords']:
-        files[f'data/tenryu/item_modifier/{key}.json'] = to_json(
-            {'function': 'minecraft:set_components', 'components': sword_components(key, version)})
+        components = sword_components(key, version)
+        # Added to what is there, because other addons store things on the sword too
+        data = json.dumps(components.pop('minecraft:custom_data'))
+        files[f'data/tenryu/item_modifier/{key}.json'] = to_json({'function': 'minecraft:sequence', 'functions': [
+            {'function': 'minecraft:set_components', 'components': components},
+            {'function': 'minecraft:set_custom_data', 'tag': data}]})
     for key in [*SETTINGS['materials'], *SETTINGS['swords']]:
         item_id, components = item(key, version)
         files[f'data/tenryu/loot_table/{key}.json'] = to_json({'type': 'minecraft:command', 'pools': [{

@@ -12,3 +12,4 @@ scoreboard objectives add tenryu.scream dummy
 scoreboard objectives add tenryu.id dummy
 scoreboard objectives add tenryu.hit dummy
 scoreboard objectives add tenryu.age dummy
+scoreboard objectives add tenryu.power dummy

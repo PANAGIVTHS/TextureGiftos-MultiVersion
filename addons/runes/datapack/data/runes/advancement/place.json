@@ -1,0 +1,4 @@
+{
+  "criteria": {"it": {"trigger": "minecraft:placed_block"}},
+  "rewards": {"function": "runes:table/placed"}
+}
