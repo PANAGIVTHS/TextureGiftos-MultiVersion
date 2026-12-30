@@ -63,7 +63,8 @@ def check_texture(path, files, version):
         yield 'is not a PNG image'
         return
     width, height = struct.unpack('>II', data[16:24])
-    if not at_least(version, SPLIT_ATLASES) and (width % 16 or height % 16):
+    in_block_atlas = path.split('/')[2:4] in (['textures', 'block'], ['textures', 'item'])
+    if in_block_atlas and not at_least(version, SPLIT_ATLASES) and (width % 16 or height % 16):
         # One odd-sized texture turns off mipmaps for every block in the game.
         yield f'is {width}x{height}; both sides must be multiples of 16'
     if path + '.mcmeta' not in files:

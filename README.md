@@ -6,6 +6,7 @@ Works on every version from **1.20.1 to 26.4.1**.
 - [Play with it](#play-with-it): install the pack and get the weapons
 - [Add your own weapons](#add-your-own-weapons): import a model with one command
 - [Modded weapons](#modded-weapons): use the models on items from mods
+- [Tenryū’s Shriek in survival](#tenryūs-shriek-in-survival): craft it and use its powers
 - [If something does not work](#if-something-does-not-work)
 - [How the project works](#how-the-project-works): for changing the tools
 
@@ -188,6 +189,12 @@ This writes complete packs to `custom_builds/`. Use one of them instead of the n
 
 Some mods draw their weapons in their own way and ignore resource packs.
 
+## Tenryū’s Shriek in survival
+
+With a small datapack, Tenryū’s Shriek becomes a real weapon you can craft, draw and throw a
+slash with, on Minecraft 1.21.9 and newer. The looks are already in the normal pack; the
+datapack is a separate download. See [addons/tenryu](addons/tenryu/README.md).
+
 ## If something does not work
 
 | Problem | Try this |
@@ -207,6 +214,7 @@ Edit `assets/` and `pack.json`. The tools turn them into one ZIP per Minecraft v
 |---|---|
 | `assets/` | The models and textures |
 | `pack.json` | Which model goes on which item, and the Minecraft versions |
+| `addons/tenryu/` | Tenryū’s Shriek for survival: extra art for the pack, and a separate datapack with its own guide |
 | `versions/` | The finished packs. Generated, so never edit them |
 | `tools/weapons.py` | Command to add and move weapons |
 | `tools/build_pack.py` | Command to build the packs |
@@ -250,7 +258,7 @@ For each version, the build:
 2. adapts copies of the models to that version (`tools/convert.py`);
 3. checks the result and stops if something is wrong (`tools/validate.py`).
 
-`tools/config.py` lists what changed in which Minecraft version. Start there when a new
+`tools/tenryu.py` builds the Tenryū datapack. `tools/config.py` lists what changed in which Minecraft version. Start there when a new
 version breaks something. `tools/vanilla_items.json` holds Minecraft's own item files,
 so that items without a special name keep their normal look.
 

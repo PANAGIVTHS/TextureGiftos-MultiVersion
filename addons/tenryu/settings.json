@@ -1,0 +1,72 @@
+{
+  "seconds_drawn": 20,
+  "recharge_factor": 10,
+  "slash": {"damage": 20, "cost_seconds": 4, "charge_seconds": 0.75, "range_blocks": 14},
+  "swords": {
+    "sealed": {
+      "name": "Tenryū’s Shriek", "name_color": "#C9FBFF",
+      "subtitle": "Sealed Katana", "subtitle_color": "#29DFEB",
+      "lore": "An ancient sword that was sealed away because no one could control it.",
+      "damage": 9, "speed": 1.6
+    },
+    "drawn": {
+      "name": "Tenryū’s Shriek", "name_color": "#F3D9FF",
+      "subtitle": "Unsealed Katana", "subtitle_color": "#B57BFF",
+      "lore": "Once it is drawn, it will not stop screaming until it is sealed again.",
+      "damage": 16, "speed": 1.8
+    },
+    "bare": {
+      "name": "Tenryū’s Shriek", "name_color": "#F3D9FF",
+      "subtitle": "Katana without a sheath", "subtitle_color": "#B57BFF",
+      "lore": "It is waiting for the sheath that can hold it.",
+      "damage": 9, "speed": 1.6
+    }
+  },
+  "materials": {
+    "crystal": {
+      "name": "Echothyst", "name_color": "#CFA0F3",
+      "lore": "A crystal that whispers when no one is around.",
+      "looks_like": "minecraft:disc_fragment_5"
+    },
+    "metal": {
+      "name": "Aogane", "name_color": "#8BC8DC",
+      "lore": "A strange metal that pulses like a heartbeat and turns blue in the air.",
+      "looks_like": "minecraft:rib_armor_trim_smithing_template"
+    },
+    "hilt": {
+      "name": "Shrieker’s Grip", "name_color": "#29DFEB",
+      "lore": "The hilt of a forgotten sword, still warm from the last hand that held it.",
+      "looks_like": "minecraft:mace"
+    },
+    "sheath": {
+      "name": "Saya of Silence", "name_color": "#8BC8DC",
+      "lore": "The only thing that can keep the sword quiet.",
+      "looks_like": "tenryu:sheath"
+    }
+  },
+  "recipes": {
+    "crystal": {
+      "pattern": ["EE ", "AEE", "AAA"],
+      "key": {"E": "minecraft:echo_shard", "A": "minecraft:amethyst_shard"}
+    },
+    "metal": {
+      "pattern": ["NN ", "CNN", "CCC"],
+      "key": {"N": "minecraft:netherite_scrap", "C": "crystal"}
+    },
+    "hilt": {
+      "pattern": [" Y ", "ESE", " R "],
+      "key": {
+        "Y": "minecraft:ender_eye", "E": "minecraft:echo_shard", "S": "minecraft:sculk_shrieker",
+        "R": ["minecraft:oxidized_lightning_rod", "minecraft:waxed_oxidized_lightning_rod"]
+      }
+    },
+    "bare": {
+      "pattern": ["  A", " AS", "HT "],
+      "key": {"A": "minecraft:amethyst_shard", "S": "minecraft:nether_star", "H": "hilt", "T": "minecraft:ghast_tear"}
+    },
+    "sheath": {
+      "pattern": [" NM", "NMF", "M  "],
+      "key": {"N": "minecraft:netherite_scrap", "M": "metal", "F": "minecraft:feather"}
+    }
+  }
+}

@@ -1,0 +1,42 @@
+{
+ "textures": {
+  "0": "tenryu:item/crescent",
+  "particle": "tenryu:item/crescent"
+ },
+ "elements": [
+  {
+   "from": [
+    -16,
+    8,
+    -16
+   ],
+   "to": [
+    32,
+    8,
+    32
+   ],
+   "light_emission": 15,
+   "shade": false,
+   "faces": {
+    "up": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": "#0"
+    },
+    "down": {
+     "uv": [
+      0,
+      16,
+      16,
+      0
+     ],
+     "texture": "#0"
+    }
+   }
+  }
+ ]
+}
