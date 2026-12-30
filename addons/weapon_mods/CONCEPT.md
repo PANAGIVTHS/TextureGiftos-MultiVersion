@@ -10,8 +10,8 @@ Fight → mobs drop mod cards → rank them up → put them in your weapon → f
 
 ![The five cards](concept/mods_cards.png)
 
-A mod is an item, and its tooltip is the card. The number in the corner is its cost, the
-diamonds at the bottom are its rank.
+A mod is an item, and its tooltip is the card. The green number is its cost, the diamonds are
+its rank. The border shows the rarity. There are no illustrations.
 
 | Card | Rarity | At full rank | Cost, rank 0 to full |
 |---|---|---|---|
