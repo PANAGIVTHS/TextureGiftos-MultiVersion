@@ -4,6 +4,9 @@ $BASE_STATS
 # Crit chance added while falling: the same for all weapons, unless this one has its own
 execute store result score #jump_chance runes run data get storage runes: jump_crit_chance
 execute if data storage runes: base.jump_crit_chance store result score #jump_chance runes run data get storage runes: base.jump_crit_chance
+# More reach in blocks, times 100
+execute store result score #reach runes run data get storage runes: base.reach
+execute store result storage runes: show.reach double 0.01 run scoreboard players get #reach runes
 $SUMS
 $APPLY
 # What the tooltip shows

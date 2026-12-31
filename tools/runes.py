@@ -19,6 +19,8 @@ from pack_files import to_json
 
 ADDON = Addon(ROOT / 'addons/runes', 'Runes_Datapack', 'Runes')
 SETTINGS = json.loads((ADDON.folder / 'settings.json').read_text(encoding='utf-8'))
+AWAY_ENDS = [half / 2 for half in range(4, 24)]  # blocks: 2, 2.5 ... 11.5
+DEALT_ENDS = [half / 2 + 0.25 for half in range(1, 200)]  # damage: 0.75, 1.25 ... 99.75
 ENTITY_TYPE = '26.2'  # entity predicates call it "minecraft:entity_type" instead of "type"
 
 STATS = {'damage': 'Damage', 'crit_chance': 'Crit Chance', 'crit_damage': 'Crit Damage',
@@ -30,7 +32,8 @@ BASE = {'damage': ('damage', 100), 'crit_chance': ('crit_chance', 10), 'crit_dam
 # Crit levels, with the colors of the damage numbers
 TIERS = [('Normal', '#FFFFFF'), ('Gold', '#FFD84A'), ('Orange', '#FF9A3D'), ('Red', '#FF5A4A'),
          ('Red !', '#FF5A4A'), ('Red !!', '#FF5A4A'), ('Red !!!', '#FF5A4A')]
-OPTIONAL = {'jump_crit_chance': ('jump_crit_chance', 10)}  # otherwise the one for all weapons counts
+# These can be left out: the crit chance for all weapons counts then, and the normal reach
+OPTIONAL = {'jump_crit_chance': ('jump_crit_chance', 10), 'reach': ('reach', 100)}
 COLORS = {'common': '#F0C9A0', 'uncommon': '#E8F1F7', 'rare': '#FFE28A', 'wild': '#E6CCFF'}
 GOOD, BAD = '#D8E2E8', '#FF8A8A'
 
@@ -162,9 +165,44 @@ def killed(version, monsters):
     return rename_loot_keys(condition) if at_least(version, NEW_LOOT_KEYS) else [condition]
 
 
+def player_attack(version, **conditions):
+    tag = ('#' if at_least(version, NEW_LOOT_KEYS) else '') + 'minecraft:is_player_attack'
+    damage = {'type': {'tags': [{'id': tag, 'expected': True}]}, **conditions.pop('damage', {})}
+    return {'trigger': 'minecraft:player_hurt_entity', 'conditions': {**conditions, 'damage': damage}}
+
+
+def ranges(ends):
+    """Ranges that leave no gap: up to the first end, between two ends, and from the last one on."""
+    return [{**({'min': low} if low else {}), **({'max': high} if high else {})}
+            for low, high in zip([None, *ends], [*ends, None])]
+
+
+def away_criteria(version):
+    """One for each half block between the player and the mob. A hit always fits one of them."""
+    distance = 'minecraft:distance' if at_least(version, ENTITY_TYPE) else 'distance'
+    criteria = {}
+    for end, absolute in zip([*AWAY_ENDS, AWAY_ENDS[-1] + 0.5], ranges(AWAY_ENDS)):
+        entity = {'condition': 'minecraft:entity_properties', 'entity': 'this', 'predicate': {distance: {'absolute': absolute}}}
+        entity = rename_loot_keys(entity) if at_least(version, NEW_LOOT_KEYS) else [entity]
+        criteria[f'away_{round(end * 100)}'] = player_attack(version, entity=entity)
+    return criteria
+
+
+def dealt_criteria(version):
+    """One for each half point of damage. A hit always fits one of them."""
+    return {f'dealt_{round(end * 100)}': player_attack(version, damage={'dealt': dealt})
+            for end, dealt in zip([*DEALT_ENDS, 10000], ranges(DEALT_ENDS))}
+
+
+def read_criteria(advancement, score, names):
+    return '\n'.join(f'execute if entity @s[advancements={{runes:{advancement}={{{name}=true}}}}] run '
+                     f'scoreboard players set #{score} runes {name.split("_")[1]}' for name in names)
+
+
 def words(version):
     """What the $WORDS in the datapack stand for."""
     kind = 'type' if at_least(version, NEW_LOOT_KEYS) else 'function'
+    away, dealt = away_criteria(version), dealt_criteria(version)
 
     def data(tag):
         return snbt({kind: 'minecraft:set_custom_data', 'tag': tag})
@@ -234,7 +272,8 @@ def words(version):
     def attribute(name, amount):
         return (f'{{type:"minecraft:{name}",id:"minecraft:base_{name}",amount:{amount}d,'
                 'operation:"add_value",slot:"mainhand"}')
-    modifiers = attribute('attack_damage', '$(damage_bonus)') + ',' + attribute('attack_speed', '$(speed_bonus)')
+    modifiers = ','.join([attribute('attack_damage', '$(damage_bonus)'), attribute('attack_speed', '$(speed_bonus)'),
+                          attribute('entity_interaction_range', '$(reach)')])
     def function(name, rest):
         return f'{{{kind}:"minecraft:{name}",{rest}}}'
     numbers = (function('set_components', f'components:{{"minecraft:attribute_modifiers":[{modifiers}]}}') + ','
@@ -316,7 +355,10 @@ def words(version):
                              function('set_components', 'components:' + snbt({**NO_EGG, 'minecraft:max_stack_size': stack}))])
         return f'$execute if items $(where) *[custom_data~{{rune:{{id:"{key}"}}}}] run return run item modify $(where) [{modifier}]'
     return {
-        '$PLAYER_ATTACK': ('#' if at_least(version, NEW_LOOT_KEYS) else '') + 'minecraft:is_player_attack',
+        '$ATTACK_CRITERIA': json.dumps(away), '$ATTACK_NAMES': json.dumps(list(away)),
+        '$ATTACK_AWAY': read_criteria('attack', 'away', away),
+        '$DEALT_CRITERIA': json.dumps(dealt), '$DEALT_NAMES': json.dumps(list(dealt)),
+        '$ATTACK_DEALT': read_criteria('dealt', 'dealt', dealt),
         '$MONSTER': json.dumps(killed(version, '#runes:monsters')), '$DROP_CHANCE': SETTINGS['drop_chance_percent'],
         '$EFFECT_SCORES': '\n'.join(f'scoreboard objectives add runes.{e} dummy\nscoreboard objectives add runes.{e}_damage dummy\n'
                                     f'scoreboard objectives add runes.{e}_waiting dummy'

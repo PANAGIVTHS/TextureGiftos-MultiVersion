@@ -1,0 +1,25 @@
+{
+  "values": [
+    "#minecraft:is_player_attack",
+    {
+      "id": "dragonslayer:wide_cut",
+      "required": false
+    },
+    {
+      "id": "runes:crit",
+      "required": false
+    },
+    {
+      "id": "runes:flame",
+      "required": false
+    },
+    {
+      "id": "runes:poison",
+      "required": false
+    },
+    {
+      "id": "runes:wither",
+      "required": false
+    }
+  ]
+}

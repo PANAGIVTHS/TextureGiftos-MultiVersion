@@ -69,11 +69,13 @@ have the first rune or dust.
 
 | Base stat | Tenryū sealed | Tenryū drawn | Swords and axes |
 |---|---|---|---|
-| Damage | 5 | 8 | as in Minecraft |
-| Crit chance | 28% | 40% | 10% |
-| Crit damage | 2.2x | 2.2x | 1.5x |
-| Status chance | 16% | 26% | 10% |
+| Damage | 6 | 9 | as in Minecraft |
+| Crit chance | 50% | 75% | 10% |
+| Crit damage | 1.6x | 1.6x | 1.5x |
+| Status chance | 18% | 30% | 10% |
 | Hits per second | 1.6 | 1.6 | as in Minecraft |
+
+The [Dragonslayer](../dragonslayer/README.md) has its own stats, which grow with the bosses it kills.
 
 - Every 100% of crit chance is a sure crit level, and the rest is the chance for one more: with 230%
   a hit has level 2 and in 30% of cases level 3. The [damage numbers](../damage_numbers/README.md)
@@ -90,7 +92,8 @@ have the first rune or dust.
 - Burning does 100% of the hit over 4 seconds, poison 125% over 5, withering 150% over 6.
 - Effects never weaken your hits: while you fight, their damage lands together with your hits.
 - The Hollow Crescent hits as hard as a normal hit, with crits and effects.
-- With the normal base stats the strongest possible hit is 41, or 70 while falling.
+- With the normal base stats and the strongest runes, Tenryū hits for 34 (gold) or 54 (orange), and one
+  level higher while falling.
 
 ## Admin commands
 
@@ -100,16 +103,16 @@ They need cheats or an operator, work at once and are saved with the world.
 |---|---|
 | `/function runes:base {weapon:"tenryu_drawn",stat:"damage",value:12}` | Changes a base stat of a weapon for the whole server |
 | `/function runes:base_held {stat:"crit_chance",value:250}` | Changes a base stat of only the item in your hand, even a stick |
-| `/function runes:tenryu_level {level:3}` | Ready-made base stats for Tenryū, from 1 to 6 |
+| `/function runes:tenryu_level {level:3}` | Ready-made base stats for Tenryū, from 1 to 5 |
 | `/function runes:jump_crit {chance:100}` | Changes how much crit chance falling hits add, for all weapons |
 | `/function runes:stats_held` | Shows all stats of the item in your hand |
 | `/function runes:base_reset {weapon:"tenryu_drawn"}` | Back to normal for one weapon |
 | `/function runes:base_reset_all` | Back to normal for all weapons |
 
-- **Weapons:** `tenryu_drawn`, `tenryu_sealed`, or an item such as `minecraft:netherite_sword`. Any other
+- **Weapons:** `tenryu_drawn`, `tenryu_sealed`, `dragonslayer_0` to `dragonslayer_4`, or an item such as `minecraft:netherite_sword`. Any other
   item works too and becomes a weapon for the rune table.
-- **Stats:** `damage`, `crit_chance`, `crit_damage`, `status_chance`, `attacks_per_second`, and `jump_crit_chance` for a weapon that
-  should differ from the others.
+- **Stats:** `damage`, `crit_chance`, `crit_damage`, `status_chance`, `attacks_per_second`, `reach` (blocks
+  added), and `jump_crit_chance` for a weapon that should differ from the others.
 
 ### Tenryū's levels
 
@@ -117,12 +120,11 @@ Drawn, without runes and with the strongest runes, on the ground. Falling hits a
 
 | Level | Damage | Crit chance | Crit damage | Colors without runes | Colors with runes | Hardest hit with runes |
 |---|---|---|---|---|---|---|
-| 1 (normal) | 8 | 40% | 2.2x | white, gold | white, gold | 41 |
-| 2 | 9 | 75% | 2.2x | white, gold | gold, orange | 79 |
-| 3 | 10 | 130% | 2.3x | gold, orange | orange, red | 131 |
-| 4 | 11 | 190% | 2.3x | gold, orange | red, red `!` | 187 |
-| 5 | 12 | 245% | 2.4x | orange, red | red `!`, red `!!` | 265 |
-| 6 | 13 | 300% | 2.4x | red | red `!!`, red `!!!` | 340 |
+| 1 (normal) | 9 | 75% | 1.6x | white, gold | gold, orange | 54 |
+| 2 | 10 | 130% | 2.3x | gold, orange | orange, red | 131 |
+| 3 | 11 | 190% | 2.3x | gold, orange | red, red `!` | 187 |
+| 4 | 12 | 245% | 2.4x | orange, red | red `!`, red `!!` | 265 |
+| 5 | 13 | 300% | 2.4x | red | red `!!`, red `!!!` | 341 |
 
 To keep a level for new worlds, set `tenryu_level` in `settings.json`.
 

@@ -1,5 +1,5 @@
 {
-  "criteria": {"it": {"trigger": "minecraft:player_hurt_entity", "conditions": {
-    "damage": {"type": {"tags": [{"id": "$PLAYER_ATTACK", "expected": true}]}}}}},
+  "criteria": $ATTACK_CRITERIA,
+  "requirements": [$ATTACK_NAMES],
   "rewards": {"function": "runes:hit/attack"}
 }

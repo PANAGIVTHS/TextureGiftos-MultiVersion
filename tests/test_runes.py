@@ -23,6 +23,18 @@ class RuneTests(unittest.TestCase):
                          for path, data in cls.files.items() if path.endswith('.mcfunction')}
         cls.source = '\n'.join(cls.functions.values())
 
+    def test_every_hit_fits_the_criteria(self):
+        for version in ('1.21.9', '26.2', '26.4.1'):
+            for name, key in (('attack', 'absolute'), ('dealt', 'dealt')):
+                advancement = json.loads(runes.datapack(version)[f'data/runes/advancement/{name}.json'])
+                self.assertEqual(advancement['requirements'], [list(advancement['criteria'])])  # any one is enough
+                ranges = [json.loads(re.search(rf'"{key}": (\{{.*?\}})', json.dumps(it))[1])
+                          for it in advancement['criteria'].values()]
+                self.assertNotIn('min', ranges[0])
+                self.assertNotIn('max', ranges[-1])
+                for near, far in zip(ranges, ranges[1:]):
+                    self.assertEqual(near['max'], far['min'])
+
     def test_committed_zips_are_up_to_date(self):
         for version in DATA_FORMATS:
             target = runes.ADDON.zip_path(version)
@@ -47,16 +59,15 @@ class RuneTests(unittest.TestCase):
         for style in set(re.findall(r'tooltip_style"?[:=] ?"runes:(\w+)"', everything)):
             self.assertIn(f'assets/runes/textures/gui/sprites/tooltip/{style}_frame.png', self.pack)
 
-    def test_strongest_hit_is_about_40(self):
-        """A crit with the best 7 runes and a perfect wild rune."""
+    def test_strongest_normal_hit_of_tenryu(self):
+        """Gold, with the best 7 runes and a perfect wild rune. A reminder to update the README."""
         settings, wild = runes.SETTINGS, runes.SETTINGS['wild_rune']
         weapon, bonus = settings['tenryu_levels'][0]['drawn'], 1 + wild['bonus_with_bad_stat_percent'] / 100
 
-        def best(total, stat):
-            return max((*total, sum(sorted(r.get(stat, 0) for r in settings['runes'].values())[-7:])))
-        damage = weapon['damage'] * (1 + (best([], 'damage') + wild['ranges']['damage'][1] * bonus) / 100)
-        crit = weapon['crit_damage'] * (1 + (best([], 'crit_damage') + wild['ranges']['crit_damage'][1] * bonus) / 100)
-        self.assertAlmostEqual(damage * crit, 40, delta=3)
+        def best(stat):
+            return sum(sorted(r.get(stat, 0) for r in settings['runes'].values())[-7:]) + wild['ranges'][stat][1] * bonus
+        damage = weapon['damage'] * (1 + best('damage') / 100)
+        self.assertAlmostEqual(damage * weapon['crit_damage'] * (1 + best('crit_damage') / 100), 34, delta=3)
 
     def test_recipes_never_make_dust_or_runes_from_nothing(self):
         dust = runes.SETTINGS['dust']
@@ -75,9 +86,9 @@ class RuneTests(unittest.TestCase):
             runes.datapack('1.21.11')
 
     def test_tenryu_levels_reach_every_crit_level(self):
-        """With the best crit runes, level by level: gold up to red with !!!"""
+        """With the best crit runes: each level can reach one crit level more, up to red with !!!"""
         reached = [math.ceil(level['drawn']['crit_chance'] * 1.77 / 100) for level in runes.SETTINGS['tenryu_levels']]
-        self.assertEqual(reached, [1, 2, 3, 4, 5, 6])
+        self.assertEqual(reached, [2, 3, 4, 5, 6])
 
     def test_wrong_base_stats_are_explained(self):
         with mock.patch.dict(runes.SETTINGS['weapons'], stick={'damage': 5}), \

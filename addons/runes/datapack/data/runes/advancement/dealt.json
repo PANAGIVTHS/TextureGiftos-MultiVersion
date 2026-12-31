@@ -1,0 +1,5 @@
+{
+  "criteria": $DEALT_CRITERIA,
+  "requirements": [$DEALT_NAMES],
+  "rewards": {"function": "runes:hit/dealt"}
+}

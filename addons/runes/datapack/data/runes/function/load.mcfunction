@@ -12,6 +12,9 @@ scoreboard objectives add runes.waiting dummy
 scoreboard objectives add runes.hit_at dummy
 scoreboard objectives add runes.due dummy
 scoreboard players set #2 runes 2
+scoreboard players set #4 runes 4
+scoreboard players set #5 runes 5
+scoreboard players set #6 runes 6
 scoreboard players set #10 runes 10
 scoreboard players set #16 runes 16
 scoreboard players set #20 runes 20
