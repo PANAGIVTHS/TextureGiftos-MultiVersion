@@ -13,8 +13,9 @@ Shows how much damage you do, above everything you hit. Works with every weapon,
 | 5 | red with `!!` |
 | 6 and more | red with `!!!` |
 
-Hitting while you fall is one level, a crit from a [rune](../runes/README.md) is one level, and
-both together are level 2. Higher levels are there for later. Higher damage makes the number bigger.
+With the [runes](../runes/README.md) addon, weapons with stats get their level from their crit chance,
+like in Warframe. For everything else, Minecraft's own crit from hitting while you fall is level 1.
+Higher damage makes the number bigger.
 
 The look can show the damage instead: white, gold from 6, orange from 12, red from 20, `!` from 40,
 `!!` from 80 and `!!!` from 150.
@@ -56,7 +57,7 @@ python tools/damage_numbers.py
 
 ## Use it from another datapack
 
-When you hurt a mob, add crit levels to its score `damage_numbers.crits`. Any datapack can also
+When you hurt a mob, set its score `damage_numbers.crits` to the crit level. Any datapack can also
 show its own number, up to 99999, above a mob:
 
 ```mcfunction

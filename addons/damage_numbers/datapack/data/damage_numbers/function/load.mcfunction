@@ -5,7 +5,7 @@ scoreboard objectives add damage_numbers.group dummy
 # The last tick a mob was seen alive
 scoreboard objectives add damage_numbers.alive dummy
 scoreboard objectives add damage_numbers.age dummy
-# Crit levels of the last hit, added by other addons
+# Crit level of the last hit, set by other addons
 scoreboard objectives add damage_numbers.crits dummy
 # Everything else, such as #now and the digits
 scoreboard objectives add damage_numbers dummy

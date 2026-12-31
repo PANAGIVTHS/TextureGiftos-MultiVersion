@@ -58,7 +58,11 @@ Every monster you kill has a 5% chance to give you a rune.
 - Every 100% of crit chance is a sure crit level, and the rest is the chance for one more: with 230%
   a hit has level 2 and in 30% of cases level 3. The [damage numbers](../damage_numbers/README.md)
   show the level.
-- Damage of a hit: `damage x (1 + level x (crit damage - 1))`. Runes add percentages to the base stats.
+- Every level adds the same amount again: `damage x (1 + level x (crit damage - 1))`. With 10 damage
+  and 3x crit damage a normal hit does 10, gold 30, orange 50, red 70 and red `!` 90.
+- Runes add percentages to the base stats. The **i** in the table shows both levels your weapon can
+  hit with, their damage and how often they come.
+- Minecraft's own crit from hitting while falling still adds half of the damage, but no level.
 - Hits that come too fast after the last one do not crit and have no effect.
 - The status chance decides if a hit burns, poisons or withers. The weapon needs a rune for it; with
   several, each hit picks one.

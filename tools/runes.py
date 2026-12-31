@@ -27,6 +27,9 @@ EFFECTS = {'flame': 'Hits can burn', 'poison': 'Hits can poison', 'wither': 'Hit
 # Stored as whole numbers: setting -> (name in the datapack, factor)
 BASE = {'damage': ('damage', 100), 'crit_chance': ('crit_chance', 10), 'crit_damage': ('crit_damage', 100),
         'status_chance': ('status_chance', 10), 'attacks_per_second': ('attacks_per_second', 100)}
+# Crit levels, with the colors of the damage numbers
+TIERS = [('Normal', '#FFFFFF'), ('Gold', '#FFD84A'), ('Orange', '#FF9A3D'), ('Red', '#FF5A4A'),
+         ('Red !', '#FF5A4A'), ('Red !!', '#FF5A4A'), ('Red !!!', '#FF5A4A')]
 COLORS = {'common': '#F0C9A0', 'uncommon': '#E8F1F7', 'rare': '#FFE28A', 'wild': '#E6CCFF'}
 GOOD, BAD = '#D8E2E8', '#FF8A8A'
 
@@ -154,7 +157,9 @@ def words(version):
     names = SETTINGS['wild_rune']['names']
     pool = [{'stat': stat, 'label': STATS[stat], 'low': low, 'high': high}
             for stat, (low, high) in SETTINGS['wild_rune']['ranges'].items()]
-    constants += [f'data modify storage runes: normal set value {snbt(normal)}',
+    constants += [f'data modify storage runes: tiers set value '
+                  f'{snbt([{"name": name, "color": color} for name, color in TIERS])}',
+                  f'data modify storage runes: normal set value {snbt(normal)}',
                   f'data modify storage runes: levels set value {snbt([{}, *levels])}',
                   f'data modify storage runes: any_other_item set value {snbt(base_stats("any_other_item", SETTINGS["any_other_item"]))}',
                   # Admin commands: factor of each stat, times 10 to round
@@ -183,14 +188,30 @@ def words(version):
     # Commands cannot round, so each number is written as a whole part and one decimal
     shown = (('damage', 'Damage', 10, ''), ('crit_chance', 'Crit chance', 1, '%'), ('crit_damage', 'Crit damage', 10, 'x'),
              ('status_chance', 'Status chance', 1, '%'), ('status_damage', 'Status damage', None, '%'),
-             ('rate_shown', 'Hits per second', 10, ''), ('best', 'Hardest hit', 10, ''))
-    info = ['# The hardest hit has the highest crit level that can happen',
-            'scoreboard players operation #level runes = #crit_chance runes',
-            'scoreboard players add #level runes 999', 'scoreboard players operation #level runes /= #1000 runes',
-            'function runes:hit/strength', 'scoreboard players operation #best runes = #hit runes',
-            'scoreboard players operation #rate_shown runes = #speed runes',
+             ('rate_shown', 'Hits per second', 10, ''), ('low', None, 10, ''), ('low_chance', None, None, ''),
+             ('high', None, 10, ''), ('high_chance', None, None, ''))
+    info = ['scoreboard players operation #rate_shown runes = #speed runes',
             'scoreboard players operation #rate_shown runes *= #rate_base runes',
-            'scoreboard players operation #rate_shown runes /= #100 runes']
+            'scoreboard players operation #rate_shown runes /= #100 runes',
+            '# The two crit levels that can happen, their damage and how often they come',
+            'scoreboard players operation #level runes = #crit_chance runes',
+            'scoreboard players operation #level runes /= #1000 runes',
+            'function runes:hit/strength', 'scoreboard players operation #low runes = #hit runes',
+            'scoreboard players operation #high_chance runes = #crit_chance runes',
+            'scoreboard players operation #high_chance runes %= #1000 runes',
+            'scoreboard players add #high_chance runes 5',
+            'scoreboard players operation #high_chance runes /= #10 runes',
+            'scoreboard players operation #low_chance runes = #100 runes',
+            'scoreboard players operation #low_chance runes -= #high_chance runes',
+            'scoreboard players operation #part runes = #level runes',
+            f'execute if score #part runes matches {len(TIERS)}.. run scoreboard players set #part runes {len(TIERS) - 1}',
+            'execute store result storage runes: pick.low int 1 run scoreboard players get #part runes',
+            'scoreboard players add #level runes 1',
+            'scoreboard players operation #part runes = #level runes',
+            f'execute if score #part runes matches {len(TIERS)}.. run scoreboard players set #part runes {len(TIERS) - 1}',
+            'execute store result storage runes: pick.high int 1 run scoreboard players get #part runes',
+            'function runes:hit/strength', 'scoreboard players operation #high runes = #hit runes',
+            'function runes:tiers with storage runes: pick']
     sheet = []
     for name, label, divide, unit in shown:
         info.append(f'scoreboard players operation #part runes = #{name} runes')
@@ -204,7 +225,12 @@ def words(version):
                      'scoreboard players operation #part runes /= #10 runes']
             value += f'.$({name}_shown_tenth)'
         info.append(f'execute store result storage runes: show.{name}_shown int 1 run scoreboard players get #part runes')
-        sheet.append(['', text(f'{label}: ', '#8FA6AD'), text(value + unit, 'white')])
+        if label:
+            sheet.append(['', text(f'{label}: ', '#8FA6AD'), text(value + unit, 'white')])
+    for tier in ('low', 'high'):
+        sheet.append(['', text(f'$({tier}_name): ', f'$({tier}_color)'),
+                      text(f'$({tier}_shown).$({tier}_shown_tenth)', 'white'),
+                      text(f' in $({tier}_chance_shown)% of hits', '#8FA6AD')])
     lore = snbt([entry for entry, (name, *_) in zip(sheet, shown) if name in ('crit_chance', 'crit_damage', 'status_chance')])
     tell = snbt([part for entry in sheet for part in (*entry[1:], '\n')][:-1])
     own = {'socketed': False, 'wild_slot': False, 'fresh': False}
