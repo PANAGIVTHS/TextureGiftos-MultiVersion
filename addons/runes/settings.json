@@ -39,11 +39,11 @@
     "minecraft:golden_axe": {"damage": 7, "crit_chance": 10, "crit_damage": 1.5, "status_chance": 10, "attacks_per_second": 1.0},
     "minecraft:diamond_axe": {"damage": 9, "crit_chance": 10, "crit_damage": 1.5, "status_chance": 10, "attacks_per_second": 1.0},
     "minecraft:netherite_axe": {"damage": 10, "crit_chance": 10, "crit_damage": 1.5, "status_chance": 10, "attacks_per_second": 1.0},
-    "dragonslayer_0": {"damage": 12, "crit_chance": 20, "crit_damage": 1.8, "status_chance": 15, "attacks_per_second": 0.8, "reach": 1.5},
-    "dragonslayer_1": {"damage": 14, "crit_chance": 25, "crit_damage": 1.8, "status_chance": 15, "attacks_per_second": 0.8, "reach": 1.5},
-    "dragonslayer_2": {"damage": 16, "crit_chance": 30, "crit_damage": 1.8, "status_chance": 15, "attacks_per_second": 0.8, "reach": 1.5},
-    "dragonslayer_3": {"damage": 18, "crit_chance": 35, "crit_damage": 1.8, "status_chance": 15, "attacks_per_second": 0.8, "reach": 1.5},
-    "dragonslayer_4": {"damage": 20, "crit_chance": 40, "crit_damage": 1.8, "status_chance": 15, "attacks_per_second": 0.8, "reach": 1.5}
+    "dragonslayer_0": {"damage": 12, "crit_chance": 20, "crit_damage": 1.8, "status_chance": 15, "attacks_per_second": 0.8, "reach": 1.6},
+    "dragonslayer_1": {"damage": 13.5, "crit_chance": 24, "crit_damage": 1.8, "status_chance": 15, "attacks_per_second": 0.8, "reach": 1.6},
+    "dragonslayer_2": {"damage": 15, "crit_chance": 28, "crit_damage": 1.8, "status_chance": 15, "attacks_per_second": 0.8, "reach": 1.6},
+    "dragonslayer_3": {"damage": 16.5, "crit_chance": 31, "crit_damage": 1.8, "status_chance": 15, "attacks_per_second": 0.8, "reach": 1.6},
+    "dragonslayer_4": {"damage": 18, "crit_chance": 35, "crit_damage": 1.8, "status_chance": 15, "attacks_per_second": 0.8, "reach": 1.6}
   },
   "any_other_item": {"damage": 4, "crit_chance": 10, "crit_damage": 1.5, "status_chance": 10, "attacks_per_second": 1.6},
   "tenryu_levels": [

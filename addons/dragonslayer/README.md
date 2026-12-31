@@ -36,22 +36,22 @@ does not matter, and the tooltip shows which ones are done.
 | Bosses killed | Damage | Crit chance | Crit damage | Hits per second |
 |---|---|---|---|---|
 | 0 | 12 | 20% | 1.8x | 0.8 |
-| 1 | 14 | 25% | 1.8x | 0.8 |
-| 2 | 16 | 30% | 1.8x | 0.8 |
-| 3 | 18 | 35% | 1.8x | 0.8 |
-| 4 | 20 | 40% | 1.8x | 0.8 |
+| 1 | 13.5 | 24% | 1.8x | 0.8 |
+| 2 | 15 | 28% | 1.8x | 0.8 |
+| 3 | 16.5 | 31% | 1.8x | 0.8 |
+| 4 | 18 | 35% | 1.8x | 0.8 |
 
 ## Wide cut
 
 A hit with the fully charged sword also hits everything else in a cone of 160° in front of you, as hard as the first mob. Each
 mob gets its own crit and effects. Your pets are safe.
 
-- It reaches as far as the sword itself, 4.5 blocks in survival and 6.5 in creative, and always at least
+- It reaches as far as the sword itself, 4.6 blocks in survival and 6.6 in creative, and always at least
   1.5 blocks past the mob you hit. So hitting the first mob of a group from far away also cuts the ones
   around it. Change this with `blocks_past_the_mob` in `settings.json`.
 - Without the full charge there is no cut and no slash: only the mob you hit gets hurt. Charging takes
   1.25 seconds and starts again with every swing, also one that hits nothing.
-- The sword also reaches 1.5 blocks further than others.
+- The sword also reaches 1.6 blocks further than others.
 - A swing that hits nothing cannot cut: Minecraft does not tell datapacks about it.
 
 ### Its look
