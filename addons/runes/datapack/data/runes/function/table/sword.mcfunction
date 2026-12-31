@@ -6,10 +6,12 @@ execute if data storage runes: item run function runes:find
 execute if data storage runes: item run scoreboard players operation #sword runes = #has runes
 execute if score #sword runes matches 0 if items block ~ ~ ~ container.10 * run function runes:table/eject {slot:10}
 
-# Weapons get a number, to notice when one is swapped for another
-execute if score #sword runes matches 1 unless data block ~ ~ ~ Items[{Slot:10b}].components."minecraft:custom_data".runes.number run function runes:table/number
-scoreboard players set #number runes 0
-execute if score #sword runes matches 1 store result score #number runes run data get block ~ ~ ~ Items[{Slot:10b}].components."minecraft:custom_data".runes.number
-execute store result score #before runes run data get entity @s data.sword
-execute unless score #number runes = #before runes run function runes:table/swap
+# Nothing but the table itself changes a weapon in this slot. So if it is not exactly the weapon
+# from the last look, it is another one, even a copy.
+data modify storage runes: now set value {}
+execute if score #sword runes matches 1 run data modify storage runes: now set from block ~ ~ ~ Items[{Slot:10b}]
+data modify storage runes: before set value {none:1b}
+data modify storage runes: before set from entity @s data.weapon
+execute store success score #other runes run data modify storage runes: before set from storage runes: now
+execute if score #other runes matches 1 run function runes:table/swap
 execute if score #sword runes matches 1 run function runes:table/collect
