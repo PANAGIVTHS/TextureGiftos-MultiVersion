@@ -8,4 +8,6 @@ tag @s add runes.ready
 function runes:table/sword
 function runes:table/wild
 $FILL
+data modify entity @s data.weapon set value {}
+execute if score #sword runes matches 1 run data modify entity @s data.weapon set from block ~ ~ ~ Items[{Slot:10b}]
 data modify entity @s data.items set from block ~ ~ ~ Items
