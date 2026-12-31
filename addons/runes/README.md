@@ -68,6 +68,9 @@ The [setup script](../../README.md#1-install) does everything. By hand: install 
 pack, and put the Tenryū datapack and `Runes_Datapack_….zip` for your version from
 [`versions`](versions) in the `datapacks` folder of your world.
 
+Install it while the world is closed or the server is stopped. If you used `/reload` instead, close
+the world and open it again: Minecraft only loads new damage types when a world is opened.
+
 For testing, with cheats: `/function runes:give` gives every rune, a wild one and a table.
 
 ## Changing it

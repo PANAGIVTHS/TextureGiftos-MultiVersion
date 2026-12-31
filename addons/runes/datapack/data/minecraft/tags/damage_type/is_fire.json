@@ -1,1 +1,8 @@
-{"values": ["runes:flame"]}
+{
+  "values": [
+    {
+      "id": "runes:flame",
+      "required": false
+    }
+  ]
+}

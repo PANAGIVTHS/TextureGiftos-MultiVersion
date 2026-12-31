@@ -1,1 +1,12 @@
-{"values": ["runes:poison", "runes:wither"]}
+{
+  "values": [
+    {
+      "id": "runes:poison",
+      "required": false
+    },
+    {
+      "id": "runes:wither",
+      "required": false
+    }
+  ]
+}
