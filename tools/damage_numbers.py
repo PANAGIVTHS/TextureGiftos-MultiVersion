@@ -48,37 +48,45 @@ def path(side, rise):
     return '\n'.join(lines)
 
 
+def look(entry):
+    """Font and marks as commands store them, and the number of marks."""
+    marks = entry.get('marks', '')
+    if entry['font'] not in FONTS or set(marks) - {'!'} or len(marks) > MOST_MARKS:
+        raise ValueError(f'settings.json: {entry} needs a font out of {sorted(FONTS)}, and up to {MOST_MARKS} "!" as marks')
+    return {'font': entry['font'], 'marks': ''.join(CLOSER + mark for mark in marks)}, len(marks)
+
+
 def commands(version):
     """What the $WORDS in the datapack stand for."""
-    tiers, lines = [], []
-    for index, tier in enumerate(SETTINGS['tiers']):
-        marks = tier.get('marks', '')
-        if set(marks) - {'!'} or len(marks) > MOST_MARKS:
-            raise ValueError(f'settings.json: marks can only be up to {MOST_MARKS} "!", not {marks!r}')
-        after = SETTINGS['tiers'][index + 1]['from'] - 1 if index + 1 < len(SETTINGS['tiers']) else ''
-        if after != '' and after < tier['from']:
-            raise ValueError('settings.json: each tier must start higher than the one before')
-        amounts = f'{tier["from"]}..{after}'
-        value = json.dumps({'size': tier['size'], 'font': tier['font'], 'marks': ''.join(CLOSER + m for m in marks)},
-                           ensure_ascii=False)
-        tiers.append(f'execute if score #amount damage_numbers matches {amounts} '
-                     f'run data modify storage damage_numbers: number set value {value}')
-        for digits in range(1, MOST_DIGITS + 1):
-            low, high = (0 if digits == 1 else 10 ** (digits - 1)), 10 ** digits - 1
-            if high < tier['from'] or after != '' and low > after:
-                continue
-            number = (digits - 1) * (MOST_MARKS + 1) + len(marks)
-            low, high = max(low, tier['from']), high if after == '' else min(high, after)
-            lines.append(f'execute if score #amount damage_numbers matches {low}..{high} run data modify '
-                         f'storage damage_numbers: number.line set value "{chr(LINE + number)}{chr(BACK + number)}"')
-    colors = SETTINGS['crit_colors']
-    if SETTINGS['color_by'] not in ('crit', 'damage') or len(colors) < 2 or set(colors) - FONTS:
-        raise ValueError(f'settings.json: color_by must be "crit" or "damage", and crit_colors some of {sorted(FONTS)}')
-    crit = [f'execute if score #crits damage_numbers matches {level}{"" if level + 1 < len(colors) else ".."} '
-            f'run data modify storage damage_numbers: number.font set value "{color}"' for level, color in enumerate(colors)]
-    return {'$CRIT_COLORS': '\n'.join(crit), '$BY_DAMAGE': int(SETTINGS['color_by'] == 'damage'),
+    if SETTINGS['color_by'] not in ('crit', 'damage'):
+        raise ValueError('settings.json: color_by must be "crit" or "damage"')
+
+    def store(condition, how, entry, **more):
+        text, marks = look(entry)
+        value = json.dumps({**more, **text}, ensure_ascii=False)
+        return [f'execute if score {condition} run data modify storage damage_numbers: number {how} value {value}',
+                f'execute if score {condition} run scoreboard players set #marks damage_numbers {marks}']
+
+    tiers, levels, lines = [], [], []
+    starts = [tier['from'] for tier in SETTINGS['tiers']]
+    if starts != sorted(set(starts)):
+        raise ValueError('settings.json: each tier must start higher than the one before')
+    for tier, end in zip(SETTINGS['tiers'], [str(start - 1) for start in starts[1:]] + ['']):
+        tiers += store(f'#amount damage_numbers matches {tier["from"]}..{end}', 'set', tier, size=tier['size'])
+    for level, entry in enumerate(SETTINGS['crit_levels']):
+        last = level + 1 == len(SETTINGS['crit_levels'])
+        levels += store(f'#crits damage_numbers matches {level}{".." if last else ""}', 'merge', entry)
+    for digits in range(1, MOST_DIGITS + 1):
+        low, high = (0 if digits == 1 else 10 ** (digits - 1)), 10 ** digits - 1
+        for marks in range(MOST_MARKS + 1):
+            number = (digits - 1) * (MOST_MARKS + 1) + marks
+            lines.append(f'execute if score #marks damage_numbers matches {marks} if score #amount damage_numbers matches '
+                         f'{low}..{high} run data modify storage damage_numbers: number.line '
+                         f'set value "{chr(LINE + number)}{chr(BACK + number)}"')
+    return {'$TIERS': '\n'.join(tiers), '$CRIT_LEVELS': '\n'.join(levels), '$LINES': '\n'.join(lines),
+            '$BY_DAMAGE': int(SETTINGS['color_by'] == 'damage'),
             '$PLAYER_ATTACK': ('#' if at_least(version, NEW_LOOT_KEYS) else '') + 'minecraft:is_player_attack',
-            '$TIERS': '\n'.join(tiers), '$LINES': '\n'.join(lines), '$S': CLOSER, '$END': END,
+            '$S': CLOSER, '$END': END,
             '$END_AGE': FLIGHT + 2, **{f'${name.upper()}': path(*shape) for name, shape in PATHS.items()}}
 
 

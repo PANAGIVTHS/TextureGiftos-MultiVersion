@@ -3,15 +3,21 @@
 Shows how much damage you do, above everything you hit. Works with every weapon, on Minecraft
 **1.21.9 and newer**, without mods.
 
-| Color | Hit |
+| Crit level | Looks like |
 |---|---|
-| white | normal |
-| gold | a crit, from hitting while you fall or from a [rune](../runes/README.md) |
-| orange | both crits at once |
+| 0, a normal hit | white |
+| 1 | gold |
+| 2 | orange |
+| 3 | red |
+| 4 | red with `!` |
+| 5 | red with `!!` |
+| 6 and more | red with `!!!` |
 
-Higher damage makes the number bigger. From 40 on it gets a `!`, from 80 `!!` and from 150 `!!!`.
+Hitting while you fall is one level, a crit from a [rune](../runes/README.md) is one level, and
+both together are level 2. Higher levels are there for later. Higher damage makes the number bigger.
 
-The color can show the damage instead: white below 6, gold below 12, orange below 20, then red.
+The look can show the damage instead: white, gold from 6, orange from 12, red from 20, `!` from 40,
+`!!` from 80 and `!!!` from 150.
 Switch it for the whole server, with cheats or as an operator:
 
 ```mcfunction
@@ -50,8 +56,8 @@ python tools/damage_numbers.py
 
 ## Use it from another datapack
 
-Tag a mob with `damage_numbers.crit` when you hurt it, and its number counts as a crit. Any
-datapack can also show its own number, up to 99999, above a mob:
+When you hurt a mob, add crit levels to its score `damage_numbers.crits`. Any datapack can also
+show its own number, up to 99999, above a mob:
 
 ```mcfunction
 execute as <mob> at @s run function damage_numbers:show {amount:4830}

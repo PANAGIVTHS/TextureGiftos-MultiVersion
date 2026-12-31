@@ -1,6 +1,14 @@
 {
   "color_by": "crit",
-  "crit_colors": ["white", "gold", "orange"],
+  "crit_levels": [
+    {"font": "white"},
+    {"font": "gold"},
+    {"font": "orange"},
+    {"font": "red"},
+    {"font": "red", "marks": "!"},
+    {"font": "red", "marks": "!!"},
+    {"font": "red", "marks": "!!!"}
+  ],
   "tiers": [
     {"from": 0, "font": "white", "size": 1.15},
     {"from": 6, "font": "gold", "size": 1.22},
