@@ -12,14 +12,14 @@ scoreboard objectives add runes.waiting dummy
 scoreboard objectives add runes.hit_at dummy
 scoreboard objectives add runes.due dummy
 scoreboard players set #2 runes 2
+scoreboard players set #4 runes 4
+scoreboard players set #5 runes 5
+scoreboard players set #6 runes 6
 scoreboard players set #10 runes 10
 scoreboard players set #16 runes 16
 scoreboard players set #20 runes 20
-scoreboard players set #40 runes 40
-scoreboard players set #80 runes 80
 scoreboard players set #100 runes 100
 scoreboard players set #1000 runes 1000
-scoreboard players set #10000 runes 10000
 $DATA
 function runes:admin/apply
 scoreboard players set #opened runes 0

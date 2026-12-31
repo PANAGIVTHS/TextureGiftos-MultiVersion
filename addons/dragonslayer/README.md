@@ -43,14 +43,14 @@ does not matter, and the tooltip shows which ones are done.
 
 ## Wide cut
 
-Every hit also hits everything else in a cone of 160° in front of you, as hard as the first mob. Each
+A hit with the fully charged sword also hits everything else in a cone of 160° in front of you, as hard as the first mob. Each
 mob gets its own crit and effects. Your pets are safe.
 
 - It reaches as far as the sword itself, 4.5 blocks in survival and 6.5 in creative, and always at least
   1.5 blocks past the mob you hit. So hitting the first mob of a group from far away also cuts the ones
   around it. Change this with `blocks_past_the_mob` in `settings.json`.
-- A swing that comes too early is weak for all of them, like with any weapon in Minecraft, and cannot
-  crit: wait about 1.25 seconds between swings for the full damage.
+- Without the full charge there is no cut and no slash: only the mob you hit gets hurt. Charging takes
+  1.25 seconds and starts again with every swing, also one that hits nothing.
 - The sword also reaches 1.5 blocks further than others.
 - A swing that hits nothing cannot cut: Minecraft does not tell datapacks about it.
 

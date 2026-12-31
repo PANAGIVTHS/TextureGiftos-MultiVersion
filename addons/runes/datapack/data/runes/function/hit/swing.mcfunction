@@ -1,0 +1,37 @@
+# Runs as a player, right after their attack hurt something
+execute unless items entity @s weapon.mainhand * run return 0
+execute store result score #now runes run time query gametime
+scoreboard players operation #wait runes = #now runes
+scoreboard players operation #wait runes -= @s runes.last
+# The other mobs of a sweep come in the same tick
+execute if score #wait runes matches 0 run return 0
+scoreboard players operation @s runes.last = #now runes
+function runes:held
+execute if score #has runes matches 0 run return 0
+function runes:stats
+# Hits that came too fast are weak in Minecraft, so they get no crit and no effect
+scoreboard players set #needed runes 1600
+scoreboard players operation #needed runes /= #rate runes
+execute if score #wait runes < #needed runes run return 0
+# Hitting while falling adds crit chance. Minecraft wants 90% of the time between two hits.
+scoreboard players set #jump runes 0
+scoreboard players set #needed runes 1800
+scoreboard players operation #needed runes /= #rate runes
+execute if score #wait runes >= #needed runes if predicate runes:in_air store result score #jump runes run data get entity @s fall_distance 100
+execute if score #jump runes matches 1.. run scoreboard players set #jump runes 1
+execute if score #jump runes matches 1 run scoreboard players operation #crit_chance runes += #jump_chance runes
+function runes:hit/owner
+# The mob that was hit: the one the player looks at, else the nearest one that flashes red. Mobs
+# that were still protected, for example from burning, do not flash.
+scoreboard players set #found runes 0
+scoreboard players set #steps runes 0
+execute at @s anchored eyes positioned ^ ^ ^0.2 run function runes:hit/aim
+execute if score #found runes matches 0 at @s as @e[distance=..12,type=!minecraft:item,nbt={HurtTime:10s},sort=nearest] run function runes:hit/check
+scoreboard players set #steps runes 0
+execute if score #found runes matches 0 at @s anchored eyes positioned ^ ^ ^0.5 run function runes:hit/look
+function runes:hit/charged
+# For other addons. Runs as the player; the mob has the tag runes.target if it is still alive.
+# #away is how far away it is, times 100, rounded up. #charged is 1 if the weapon was fully charged.
+execute at @s run function #runes:hit
+tag @e[tag=runes.target] remove runes.target
+tag @s remove runes.me

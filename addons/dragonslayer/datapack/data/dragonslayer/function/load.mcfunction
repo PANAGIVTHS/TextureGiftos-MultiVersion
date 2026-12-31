@@ -1,6 +1,4 @@
 scoreboard objectives add dragonslayer dummy
-# When a player's last cut was
-scoreboard objectives add dragonslayer.cut_at dummy
 # Per block of reach, times 10000: size of the picture, and where its middle is
 scoreboard players set #scale dragonslayer $LOOK_SCALE
 scoreboard players set #ahead dragonslayer $LOOK_AHEAD

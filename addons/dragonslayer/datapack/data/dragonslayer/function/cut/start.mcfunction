@@ -1,11 +1,6 @@
-# Runs as a player after a hit: everything else in front of them is hit too
+# Runs as a player after a hit with a fully charged sword: everything else in front of them is hit too
+execute if score #charged runes matches 0 run return 0
 execute unless items entity @s weapon.mainhand *[custom_data~{dragonslayer:{}}] run return 0
-# Minecraft protects a mob for 10 ticks after a hit. The cut keeps to that too, or clicking fast
-# would hurt the other mobs more than the first one.
-scoreboard players operation #part dragonslayer = #now runes
-scoreboard players operation #part dragonslayer -= @s dragonslayer.cut_at
-execute if score #part dragonslayer matches 0..9 run return 0
-scoreboard players operation @s dragonslayer.cut_at = #now runes
 scoreboard players set #percent runes $CUT_PERCENT
 # The cut reaches as far as the player can hit right now, times 100. That includes the sword's own
 # reach, changed base stats and creative mode.
