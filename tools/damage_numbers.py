@@ -12,8 +12,9 @@ from __future__ import annotations
 
 import json
 
-from addon import Addon, run
-from config import ROOT
+from addon import NEW_LOOT_KEYS, Addon, rename_loot_keys, run
+from config import ROOT, at_least
+from pack_files import to_json
 
 ADDON = Addon(ROOT / 'addons/damage_numbers', 'Damage_Numbers_Datapack', 'Damage numbers')
 SETTINGS = json.loads((ADDON.folder / 'settings.json').read_text(encoding='utf-8'))
@@ -22,6 +23,7 @@ SETTINGS = json.loads((ADDON.folder / 'settings.json').read_text(encoding='utf-8
 CLOSER, END = '\ue001', '\ue002'  # move the next digit closer; make room on the right
 LINE, BACK = 0xE100, 0xE200       # the cut under the number; go back to where it starts
 MOST_DIGITS, MOST_MARKS = 5, 3
+FONTS = {'white', 'gold', 'orange', 'red'}
 
 # How far each path goes to the side (blocks), and how high it rises first.
 PATHS = {'left_near': (-.8, .3), 'left_far': (-1.25, .4), 'right_near': (.8, .3), 'right_far': (1.25, .4)}
@@ -46,7 +48,7 @@ def path(side, rise):
     return '\n'.join(lines)
 
 
-def commands():
+def commands(version):
     """What the $WORDS in the datapack stand for."""
     tiers, lines = [], []
     for index, tier in enumerate(SETTINGS['tiers']):
@@ -69,13 +71,24 @@ def commands():
             low, high = max(low, tier['from']), high if after == '' else min(high, after)
             lines.append(f'execute if score #amount damage_numbers matches {low}..{high} run data modify '
                          f'storage damage_numbers: number.line set value "{chr(LINE + number)}{chr(BACK + number)}"')
-    return {'$TIERS': '\n'.join(tiers), '$LINES': '\n'.join(lines), '$S': CLOSER, '$END': END,
+    colors = SETTINGS['crit_colors']
+    if SETTINGS['color_by'] not in ('crit', 'damage') or len(colors) < 2 or set(colors) - FONTS:
+        raise ValueError(f'settings.json: color_by must be "crit" or "damage", and crit_colors some of {sorted(FONTS)}')
+    crit = [f'execute if score #crits damage_numbers matches {level}{"" if level + 1 < len(colors) else ".."} '
+            f'run data modify storage damage_numbers: number.font set value "{color}"' for level, color in enumerate(colors)]
+    return {'$CRIT_COLORS': '\n'.join(crit), '$BY_DAMAGE': int(SETTINGS['color_by'] == 'damage'),
+            '$PLAYER_ATTACK': ('#' if at_least(version, NEW_LOOT_KEYS) else '') + 'minecraft:is_player_attack',
+            '$TIERS': '\n'.join(tiers), '$LINES': '\n'.join(lines), '$S': CLOSER, '$END': END,
             '$END_AGE': FLIGHT + 2, **{f'${name.upper()}': path(*shape) for name, shape in PATHS.items()}}
 
 
 def datapack(version):
     """The finished datapack as {path: bytes}."""
-    return ADDON.datapack(version, commands())
+    files = ADDON.datapack(version, commands(version))
+    if at_least(version, NEW_LOOT_KEYS):
+        path = 'data/damage_numbers/predicate/in_air.json'
+        files[path] = to_json(rename_loot_keys(json.loads(files[path])))
+    return files
 
 
 if __name__ == '__main__':

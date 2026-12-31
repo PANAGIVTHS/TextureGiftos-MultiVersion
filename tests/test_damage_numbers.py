@@ -54,6 +54,14 @@ class DamageNumberTests(unittest.TestCase):
             for line in re.findall('[\ue100-\ue1ff][\ue200-\ue2ff]', self.source):
                 self.assertLessEqual(set(line), known)
 
+    def test_crit_colors(self):
+        colors = self.files['data/damage_numbers/function/crit_color.mcfunction'].decode()
+        for level, color in (('0', 'white'), ('1', 'gold'), ('2..', 'orange')):
+            self.assertIn(f'matches {level} run data modify storage damage_numbers: number.font set value "{color}"', colors)
+        with mock.patch.dict(damage_numbers.SETTINGS, crit_colors=['white', 'pink']), \
+                self.assertRaisesRegex(ValueError, 'crit_colors'):
+            damage_numbers.datapack('1.21.11')
+
     def test_wrong_settings_are_explained(self):
         for tiers in ([{'from': 0, 'font': 'red', 'size': 1, 'marks': '!!!!'}],
                       [{'from': 9, 'font': 'red', 'size': 1}, {'from': 3, 'font': 'red', 'size': 1}]):

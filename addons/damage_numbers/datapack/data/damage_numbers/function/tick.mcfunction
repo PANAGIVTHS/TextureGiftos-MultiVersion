@@ -7,6 +7,7 @@ execute at @a[tag=damage_numbers.hit] as @e[type=!#damage_numbers:not_alive,dist
 execute if entity @a[tag=damage_numbers.kill,limit=1] run function damage_numbers:find_dead
 tag @a remove damage_numbers.hit
 tag @a remove damage_numbers.kill
+tag @a remove damage_numbers.falling
 
 # Remember everyone's health. Mobs close to a player every tick, others every 10 ticks.
 execute at @a as @e[type=!#damage_numbers:not_alive,distance=..64,tag=!damage_numbers.ignored] unless score @s damage_numbers.health matches 0.. run function damage_numbers:meet

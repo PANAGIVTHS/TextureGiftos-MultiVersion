@@ -1,4 +1,6 @@
 {
+  "color_by": "crit",
+  "crit_colors": ["white", "gold", "orange"],
   "tiers": [
     {"from": 0, "font": "white", "size": 1.15},
     {"from": 6, "font": "gold", "size": 1.22},

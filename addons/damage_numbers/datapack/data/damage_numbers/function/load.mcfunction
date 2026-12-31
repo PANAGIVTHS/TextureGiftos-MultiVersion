@@ -8,4 +8,5 @@ scoreboard objectives add damage_numbers.age dummy
 # Everything else, such as #now and the digits
 scoreboard objectives add damage_numbers dummy
 scoreboard players set #10 damage_numbers 10
+execute unless score #by_damage damage_numbers matches 0..1 run scoreboard players set #by_damage damage_numbers $BY_DAMAGE
 execute unless data storage damage_numbers: mobs run data modify storage damage_numbers: mobs set value []
