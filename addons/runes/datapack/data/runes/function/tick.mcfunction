@@ -12,6 +12,9 @@ execute as @e[type=minecraft:item] if items entity @s contents *[custom_data~{ta
 # The sealed and the drawn sword have different base stats
 execute as @a if items entity @s weapon.mainhand *[custom_data~{tenryu:"drawn"}] unless items entity @s weapon.mainhand *[custom_data~{runes_for:"drawn"}] run function runes:refresh
 execute as @a if items entity @s weapon.mainhand *[custom_data~{tenryu:"sealed"}] unless items entity @s weapon.mainhand *[custom_data~{runes_for:"sealed"}] run function runes:refresh
+scoreboard players add #second runes 1
+execute if score #second runes matches 20.. as @a if items entity @s weapon.mainhand * run function runes:refresh_old
+execute if score #second runes matches 20.. run scoreboard players set #second runes 0
 # A wild rune that was just crafted gets its stats
 execute as @a if items entity @s container.* *[custom_data~{wild_rune:"new"}] run function runes:wild/crafted
 execute store result score #now runes run time query gametime

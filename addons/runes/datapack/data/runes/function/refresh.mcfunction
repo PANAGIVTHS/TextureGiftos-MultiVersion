@@ -1,5 +1,8 @@
-# Runs as a player: put the right damage, speed and text on the sword in the main hand
-data remove storage runes: sword
-data modify storage runes: sword set from entity @s SelectedItem.components."minecraft:custom_data"
+# Runs as a player: put the right damage, speed and text on the item in the main hand
+function runes:held
+execute if score #has runes matches 0 run return 0
 function runes:stats
+execute if data storage runes: sword.tenryu run return run function runes:refresh_tenryu with storage runes: show
 function runes:refresh_item with storage runes: show
+execute unless data storage runes: item.components."minecraft:lore" run function runes:refresh_lore with storage runes: show
+execute if data storage runes: sword.runes_lore run function runes:refresh_lore with storage runes: show

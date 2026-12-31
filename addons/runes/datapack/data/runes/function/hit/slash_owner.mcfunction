@@ -1,4 +1,5 @@
+scoreboard players set #jump runes 0
 function runes:hit/owner
-data modify storage runes: sword set value {tenryu:"drawn"}
-execute if items entity @s weapon.mainhand *[custom_data~{tenryu_sword:1b}] run data modify storage runes: sword set from entity @s SelectedItem.components."minecraft:custom_data"
+function runes:held
+execute unless data storage runes: sword.tenryu run data modify storage runes: base set from storage runes: bases.tenryu_drawn
 function runes:stats
