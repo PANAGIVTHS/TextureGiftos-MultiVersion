@@ -110,7 +110,7 @@ def words(version):
         raise ValueError(f'addons/dragonslayer/settings.json: look must be one of {", ".join(LOOKS)}')
     size = 1 / (LOOK_EDGE * math.cos(LOOK_ANGLE))  # leaning makes it look shorter
     return {
-        '$CUT_PERCENT': cut['percent_of_hit'], '$CUT_SIDE': f'{90 - cut["angle_degrees"] / 2:g}',
+        '$CUT_PERCENT': cut['percent_of_hit'], '$CUT_PAST': round(cut['blocks_past_the_mob'] * 100), '$CUT_SIDE': f'{90 - cut["angle_degrees"] / 2:g}',
         '$LOOK_TILT': f'{{left_rotation:{LOOK_TILT},right_rotation:[0f,0f,0f,1f],'
                       'scale:[$(scale)f,$(scale)f,$(scale)f],'
                       'translation:[0f,0f,0f]}',

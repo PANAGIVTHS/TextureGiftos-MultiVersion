@@ -19,6 +19,7 @@ from pack_files import to_json
 
 ADDON = Addon(ROOT / 'addons/runes', 'Runes_Datapack', 'Runes')
 SETTINGS = json.loads((ADDON.folder / 'settings.json').read_text(encoding='utf-8'))
+AWAY_STEPS = range(4, 25)  # half blocks: up to 2 blocks away, 2.5, 3 ... 11.5, and further
 ENTITY_TYPE = '26.2'  # entity predicates call it "minecraft:entity_type" instead of "type"
 
 STATS = {'damage': 'Damage', 'crit_chance': 'Crit Chance', 'crit_damage': 'Crit Damage',
@@ -161,6 +162,21 @@ def killed(version, monsters):
     entity = 'minecraft:entity_type' if at_least(version, ENTITY_TYPE) else 'type'
     condition = {'condition': 'minecraft:entity_properties', 'entity': 'this', 'predicate': {entity: monsters}}
     return rename_loot_keys(condition) if at_least(version, NEW_LOOT_KEYS) else [condition]
+
+
+def attack_criteria(version):
+    """One for each half block between the player and the mob. A hit always fits exactly one of them."""
+    distance = 'minecraft:distance' if at_least(version, ENTITY_TYPE) else 'distance'
+    criteria = {}
+    for step in AWAY_STEPS:
+        absolute = {**({'min': (step - 1) / 2} if step != AWAY_STEPS[0] else {}),
+                    **({'max': step / 2} if step != AWAY_STEPS[-1] else {})}
+        entity = {'condition': 'minecraft:entity_properties', 'entity': 'this', 'predicate': {distance: {'absolute': absolute}}}
+        criteria[f'away_{step * 50}'] = {'trigger': 'minecraft:player_hurt_entity', 'conditions': {
+            'entity': rename_loot_keys(entity) if at_least(version, NEW_LOOT_KEYS) else [entity],
+            'damage': {'type': {'tags': [{'id': ('#' if at_least(version, NEW_LOOT_KEYS) else '')
+                                          + 'minecraft:is_player_attack', 'expected': True}]}}}}
+    return criteria
 
 
 def words(version):
@@ -318,7 +334,10 @@ def words(version):
                              function('set_components', 'components:' + snbt({**NO_EGG, 'minecraft:max_stack_size': stack}))])
         return f'$execute if items $(where) *[custom_data~{{rune:{{id:"{key}"}}}}] run return run item modify $(where) [{modifier}]'
     return {
-        '$PLAYER_ATTACK': ('#' if at_least(version, NEW_LOOT_KEYS) else '') + 'minecraft:is_player_attack',
+        '$ATTACK_CRITERIA': json.dumps(attack_criteria(version)), '$ATTACK_NAMES': json.dumps(list(attack_criteria(version))),
+        '$ATTACK_AWAY': '\n'.join(f'execute if entity @s[advancements={{runes:attack={{{name}=true}}}}] run '
+                                  f'scoreboard players set #away runes {name.split("_")[1]}'
+                                  for name in attack_criteria(version)),
         '$MONSTER': json.dumps(killed(version, '#runes:monsters')), '$DROP_CHANCE': SETTINGS['drop_chance_percent'],
         '$EFFECT_SCORES': '\n'.join(f'scoreboard objectives add runes.{e} dummy\nscoreboard objectives add runes.{e}_damage dummy\n'
                                     f'scoreboard objectives add runes.{e}_waiting dummy'

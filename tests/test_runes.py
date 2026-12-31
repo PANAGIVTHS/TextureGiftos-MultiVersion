@@ -23,6 +23,17 @@ class RuneTests(unittest.TestCase):
                          for path, data in cls.files.items() if path.endswith('.mcfunction')}
         cls.source = '\n'.join(cls.functions.values())
 
+    def test_every_distance_of_a_hit_is_noticed(self):
+        for version in ('1.21.9', '26.2', '26.4.1'):
+            attack = json.loads(runes.datapack(version)['data/runes/advancement/attack.json'])
+            self.assertEqual(attack['requirements'], [list(attack['criteria'])])  # any one is enough
+            ranges = [re.search(r'"absolute": (\{.*?\})', json.dumps(it))[1] for it in attack['criteria'].values()]
+            ranges = [json.loads(it) for it in ranges]
+            self.assertNotIn('min', ranges[0])
+            self.assertNotIn('max', ranges[-1])
+            for near, far in zip(ranges, ranges[1:]):
+                self.assertEqual(near['max'], far['min'])
+
     def test_committed_zips_are_up_to_date(self):
         for version in DATA_FORMATS:
             target = runes.ADDON.zip_path(version)
