@@ -43,8 +43,8 @@ does not matter, and the tooltip shows which ones are done.
 
 ## Wide cut
 
-A full swing that hits something also hits everything else in a cone of 160° in front of you, up to
-4.5 blocks away, as hard as the first one. Each mob gets its own crit and effects. Your pets are safe.
+A full swing that hits something also hits everything else in a cone of 160° in front of you, as hard
+as the first one. It reaches exactly as far as the sword itself: 4.5 blocks in survival, 6.5 in creative. Each mob gets its own crit and effects. Your pets are safe.
 The sword also reaches 1.5 blocks further than others. A swing that hits nothing cannot cut: Minecraft
 does not tell datapacks about it.
 

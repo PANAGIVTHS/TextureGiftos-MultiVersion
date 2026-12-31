@@ -12,6 +12,7 @@ dragonslayer_0, dragonslayer_1 and so on. It needs the runes addon.
 from __future__ import annotations
 
 import json
+import math
 
 import runes
 from addon import NEW_LOOT_KEYS, Addon, rename_loot_keys, run
@@ -26,8 +27,10 @@ SWORD = 'minecraft:netherite_axe'
 LOOKS = sorted({file.stem.removeprefix('cut_').rstrip('0123456789')
                 for file in (ADDON.folder / 'resourcepack/assets/dragonslayer/items').glob('cut_*.json')})
 LOOK_FRAMES = 7
-# The pictures are drawn for a range of 4.5 blocks. They lean like a real swing: up ahead, down to the right.
-LOOK_RANGE, LOOK_TILT = 4.5, '[-0.2228f,0.0111f,0.0487f,0.9737f]'
+# The pictures show 10 x 6 blocks from above. The outer edge of the cut is 4.42 blocks from the player,
+# the middle of the picture 2.5. They lean like a real swing: up ahead, down to the right.
+LOOK_EDGE, LOOK_MIDDLE, LOOK_ANGLE = 4.42, 2.5, 0.45
+LOOK_TILT = '[-0.2228f,0.0111f,0.0487f,0.9737f]'
 # Recipes only look at the kind of item, see BASE_ITEMS in tenryu.py and WILD_ITEM in runes.py
 BASE_ITEMS = {'heap': 'minecraft:ravager_spawn_egg', 'hilt': 'minecraft:hoglin_spawn_egg'}
 INGREDIENTS = {**BASE_ITEMS, 'echothyst': TENRYU_ITEMS['crystal']}
@@ -105,14 +108,14 @@ def words(version):
         raise ValueError('addons/dragonslayer/settings.json: angle_degrees must be from 10 to 180')
     if cut['look'] not in LOOKS:
         raise ValueError(f'addons/dragonslayer/settings.json: look must be one of {", ".join(LOOKS)}')
-    size = cut['range_blocks'] / LOOK_RANGE
-    scale = f'{size * 10 / 3:.4f}f'
+    size = 1 / (LOOK_EDGE * math.cos(LOOK_ANGLE))  # leaning makes it look shorter
     return {
-        '$CUT_PERCENT': cut['percent_of_hit'], '$CUT_RANGE': cut['range_blocks'],
-        '$CUT_SIDE': f'{90 - cut["angle_degrees"] / 2:g}',
-        '$LOOK_TILT': f'{{left_rotation:{LOOK_TILT},right_rotation:[0f,0f,0f,1f],scale:[{scale},{scale},{scale}],'
+        '$CUT_PERCENT': cut['percent_of_hit'], '$CUT_SIDE': f'{90 - cut["angle_degrees"] / 2:g}',
+        '$LOOK_TILT': f'{{left_rotation:{LOOK_TILT},right_rotation:[0f,0f,0f,1f],'
+                      'scale:[$(scale)f,$(scale)f,$(scale)f],'
                       'translation:[0f,0f,0f]}',
-        '$LOOK_AHEAD': f'{size * 2.45:.2f}', '$LOOK_UP': '1.15', '$LOOK_FRAMES': LOOK_FRAMES,
+        '$LOOK_SCALE': round(size * 10 / 3 * 10000),
+        '$LOOK_AHEAD': round(size * LOOK_MIDDLE * math.cos(LOOK_ANGLE) * 10000), '$LOOK_FRAMES': LOOK_FRAMES,
         '$LOOKS': runes.snbt({name: True for name in LOOKS}), '$LOOK_NAMES': ', '.join(LOOKS), '$DEFAULT_LOOK': cut['look'],
         '$REMEMBER': f'{{{kind}:"minecraft:set_custom_data",tag:{{dragonslayer:{{$(id):1b}}}}}}',
         '$LORE': runes.snbt(story(SETTINGS['lore'])), '$FINISHED_LORE': runes.snbt(story(SETTINGS['finished_lore'])),

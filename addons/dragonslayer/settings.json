@@ -9,7 +9,7 @@
     "minecraft:wither": "Wither",
     "minecraft:ender_dragon": "Ender Dragon"
   },
-  "wide_cut": {"range_blocks": 4.5, "angle_degrees": 160, "percent_of_hit": 100, "look": "steel"},
+  "wide_cut": {"angle_degrees": 160, "percent_of_hit": 100, "look": "steel"},
   "materials": {
     "heap": {
       "name": "Heap of Iron",
