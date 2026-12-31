@@ -41,6 +41,12 @@ does not matter, and the tooltip shows which ones are done.
 | 3 | 16.5 | 31% | 1.8x | 0.8 |
 | 4 | 18 | 35% | 1.8x | 0.8 |
 
+## Its tooltip
+
+An eclipse over the sword. With every boss the sun closes a bit more, one of the four small suns below
+lights up and the blade gets bloodier. Damage, crit chance and speed include the runes. Swords made before
+this tooltip existed get it as soon as you hold them. Enchantments work but are not shown in it.
+
 ## Wide cut
 
 A hit with the fully charged sword also hits everything else in a cone of 160° in front of you, as hard as the first mob. Each
@@ -71,7 +77,10 @@ The sword counts as an axe for Minecraft, so right-clicking a log strips it.
 
 ## Changing it
 
-- Names, lore, recipes, bosses and the wide cut: `settings.json` here, then `python tools/dragonslayer.py`.
+- Names, lore, recipes and the wide cut: `settings.json` here, then `python tools/dragonslayer.py`. The four
+  bosses have pictures in the tooltip, so others need new art.
+- The tooltip art is in `resourcepack/`. After changing it, run `python tools/build_pack.py`. When you change
+  its text, raise `TOOLTIP_VERSION` in `tools/dragonslayer.py` so that existing swords get it too.
 - Stats: `dragonslayer_0` to `dragonslayer_4` in `addons/runes/settings.json`, then
   `python tools/runes.py` and `python tools/dragonslayer.py`. To try something in the game first:
   `/function runes:base {weapon:"dragonslayer_4",stat:"damage",value:25}`

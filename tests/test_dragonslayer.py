@@ -64,6 +64,42 @@ class DragonslayerTests(unittest.TestCase):
                 self.assertRaisesRegex(ValueError, 'look must be one of ink, steel'):
             dragonslayer.datapack('1.21.11')
 
+    def test_tooltip_has_its_art(self):
+        pack = collect('1.21.11')
+        for level in range(5):
+            for part in ('background', 'frame'):
+                path = f'assets/dragonslayer/textures/gui/sprites/tooltip/kills_{level}_{part}.png'
+                self.assertIn(path, pack)
+                scaling = json.loads(pack[f'{path}.mcmeta'])['gui']['scaling']
+                # Text starts 12 pixels from the edge; the name has 2 more below it
+                self.assertEqual((scaling['width'], scaling['height']),
+                                 (dragonslayer.TOOLTIP_WIDTH + 24, 10 * dragonslayer.TOOLTIP_LINES + 34))
+        for font in set(re.findall(r'"font": ?"dragonslayer:(\w+)"', b'\n'.join(self.files.values()).decode())):
+            self.assertIn(f'assets/dragonslayer/font/{font}.json', pack)
+
+    def test_tooltip_text_fits_its_frame(self):
+        def width(part):
+            if part['font'] == 'dragonslayer:tooltip':
+                return dragonslayer.PICTURE_WIDTH
+            return sum(1 << ord(c) - 0xE100 for c in part['text'])
+        lines = [line for level in range(5) for line in dragonslayer.lore(level)[1:]]
+        lines += [dragonslayer.boss_line(row, killed) for row in (0, 1) for killed in ((True, False), (True, True))]
+        for line in lines:
+            total = sum(width(part) if part.get('font') in ('dragonslayer:tooltip', 'tenryu:tooltip')
+                        else tenryu.text_width(part['text'], part['bold']) for part in line.get('extra', []))
+            self.assertLessEqual(total, tenryu.LONGEST_LINE, line)
+        for digits, decimal, crit in ((1, False, 1), (2, False, 2), (2, True, 3), (3, False, 3)):
+            before, between = dragonslayer.stats_layout(digits, decimal, crit)
+            shown = '8' * digits + '.8' * decimal + ' Damage' + '8' * crit + '% Crit0.8 Speed'
+            self.assertLessEqual(before + 2 * between + tenryu.text_width(shown), tenryu.LONGEST_LINE + 2)
+
+    def test_other_bosses_need_pictures(self):
+        bosses = {'minecraft:ghast': 'Ghast', 'minecraft:warden': 'Warden', 'minecraft:wither': 'Wither',
+                  'minecraft:ender_dragon': 'Ender Dragon'}
+        with mock.patch.dict(dragonslayer.SETTINGS, must_kill=bosses), \
+                self.assertRaisesRegex(ValueError, 'pictures for these bosses only'):
+            dragonslayer.datapack('1.21.11')
+
     def test_missing_level_is_explained(self):
         with mock.patch.dict(dragonslayer.SETTINGS['must_kill'], {'minecraft:ghast': 'Ghast'}), \
                 self.assertRaisesRegex(ValueError, 'needs dragonslayer_5'):
