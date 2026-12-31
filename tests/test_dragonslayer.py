@@ -43,8 +43,23 @@ class DragonslayerTests(unittest.TestCase):
                 if '$(' in line and not line.startswith('#'):
                     self.assertTrue(line.startswith('$'), f'{name}: {line[:80]}')
 
+    def test_it_can_be_enchanted_like_a_sword(self):
+        def tags(version):
+            return {path.split('/')[-1][:-len('.json')]: json.loads(data)['values']
+                    for path, data in dragonslayer.datapack(version).items() if '/enchantable/' in path}
+        for version, melee in (('1.21.10', 'sword'), ('1.21.11', 'melee_weapon'), ('26.4.1', 'melee_weapon')):
+            self.assertEqual(set(tags(version)), {melee, 'fire_aspect', 'sharp_weapon', 'weapon', 'durability', 'vanishing'})
+            for values in tags(version).values():
+                self.assertEqual(values, [dragonslayer.SWORD])
+        # No sword: Minecraft would show its own sweep. No axe: normal axes must stay as they are
+        self.assertNotRegex(dragonslayer.SWORD, '_(sword|axe)$')
+
+    def test_older_swords_become_the_new_item(self):
+        self.assertIn(f'item:"{dragonslayer.SWORD}"', self.functions['write'])
+        self.assertIn(f'dragonslayer_tooltip:{dragonslayer.TOOLTIP_VERSION}', self.functions['tick'])
+
     def test_no_two_ingredients_share_an_item(self):
-        used = [*dragonslayer.BASE_ITEMS.values(), *tenryu.BASE_ITEMS.values(), runes.WILD_ITEM, runes.DUST_ITEM,
+        used = [dragonslayer.SWORD, *dragonslayer.BASE_ITEMS.values(), *tenryu.BASE_ITEMS.values(), runes.WILD_ITEM, runes.DUST_ITEM,
                 *(rune['base_item'] for rune in runes.SETTINGS['runes'].values())]
         self.assertEqual(len(used), len(set(used)))
 

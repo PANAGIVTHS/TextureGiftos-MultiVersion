@@ -11,6 +11,7 @@ scoreboard players operation #part dragonslayer = #away runes
 scoreboard players add #part dragonslayer $CUT_PAST
 scoreboard players operation #range dragonslayer > #part dragonslayer
 execute store result storage dragonslayer: cut.range double 0.01 run scoreboard players get #range dragonslayer
+function dragonslayer:cut/enchantments
 execute rotated ~ 0 as @e[distance=..20,type=!#dragonslayer:not_hit,tag=!runes.me,tag=!runes.target] run function dragonslayer:cut/inside with storage dragonslayer: cut
 # The size and place of the picture, so that its outer edge is at the end of the reach
 scoreboard players operation #part dragonslayer = #range dragonslayer
