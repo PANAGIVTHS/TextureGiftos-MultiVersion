@@ -5,8 +5,12 @@ scoreboard objectives add runes.last dummy
 # Links an effect to the player who caused it
 scoreboard objectives add runes.id dummy
 scoreboard objectives add runes.owner dummy
-# Ticks left of each effect, and its damage per second times 100
+# Ticks left of each effect, its damage per second times 100, and damage that waits to be done
 $EFFECT_SCORES
+scoreboard objectives add runes.waiting dummy
+# When a mob was last hit by the sword, and when waiting damage is done
+scoreboard objectives add runes.hit_at dummy
+scoreboard objectives add runes.due dummy
 scoreboard players set #2 runes 2
 scoreboard players set #10 runes 10
 scoreboard players set #16 runes 16

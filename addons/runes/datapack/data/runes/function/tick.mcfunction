@@ -14,4 +14,6 @@ execute as @a if items entity @s weapon.mainhand *[custom_data~{tenryu:"drawn"}]
 execute as @a if items entity @s weapon.mainhand *[custom_data~{tenryu:"sealed"}] unless items entity @s weapon.mainhand *[custom_data~{runes_for:"sealed"}] run function runes:refresh
 # A wild rune that was just crafted gets its stats
 execute as @a if items entity @s container.* *[custom_data~{wild_rune:"new"}] run function runes:wild/crafted
+execute store result score #now runes run time query gametime
 $EFFECT_TICKS
+execute as @e[scores={runes.waiting=1..}] run function runes:effect/wait

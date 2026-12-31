@@ -196,10 +196,17 @@ def words(version):
     return {
         '$PLAYER_ATTACK': ('#' if at_least(version, NEW_LOOT_KEYS) else '') + 'minecraft:is_player_attack',
         '$MONSTER': json.dumps(monster), '$DROP_CHANCE': SETTINGS['drop_chance_percent'],
-        '$EFFECT_SCORES': '\n'.join(f'scoreboard objectives add runes.{e} dummy\nscoreboard objectives add runes.{e}_damage dummy'
+        '$EFFECT_SCORES': '\n'.join(f'scoreboard objectives add runes.{e} dummy\nscoreboard objectives add runes.{e}_damage dummy\n'
+                                    f'scoreboard objectives add runes.{e}_waiting dummy'
                                     for e in EFFECTS),
         '$DATA': '\n'.join(constants), '$GIVE_ALL': '\n'.join(f'loot give @s loot runes:{key}' for key in SETTINGS['runes']),
         '$EFFECT_TICKS': '\n'.join(ticks), '$PICK_EFFECT': '\n'.join(pick),
+        '$DELIVER': '\n'.join(
+            f'execute if score @s runes.{e}_waiting matches 1.. store result storage runes: hit.amount double 0.01 '
+            f'run scoreboard players get @s runes.{e}_waiting\n'
+            f'execute if score @s runes.{e}_waiting matches 1.. run data modify storage runes: hit.name set value "{e}"\n'
+            f'execute if score @s runes.{e}_waiting matches 1.. run function runes:effect/hurt with storage runes: hit\n'
+            f'scoreboard players set @s runes.{e}_waiting 0' for e in EFFECTS),
         '$BASE_STATS': '\n'.join(base), '$SUMS': '\n'.join(sums), '$APPLY': '\n'.join(apply),
         '$SPACE_ONE': space(1), '$SPACE_TWO': space(2), '$SWORD_MODIFIER': sword_modifier,
         '$TITLE': snbt({'text': '\ue001\ue000', 'font': 'runes:screen', 'color': 'white', 'shadow_color': 0}),
