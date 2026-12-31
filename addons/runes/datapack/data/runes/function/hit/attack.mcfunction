@@ -17,4 +17,8 @@ execute if score #wait runes < #needed runes run return 0
 function runes:hit/owner
 scoreboard players set #found runes 0
 execute at @s as @e[distance=..9,type=!minecraft:item,nbt={HurtTime:10s},sort=nearest] run function runes:hit/check
+# A mob that was still protected, for example from burning, does not flash red. Then it is the one
+# in front of the player.
+scoreboard players set #steps runes 0
+execute if score #found runes matches 0 at @s anchored eyes positioned ^ ^ ^0.5 run function runes:hit/look
 tag @s remove runes.me

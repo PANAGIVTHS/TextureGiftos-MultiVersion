@@ -59,6 +59,7 @@ Every monster you kill has a 5% chance to give you a rune.
 - The status chance decides if a hit burns, poisons or withers. The sword needs a rune for it; with
   several, each hit picks one.
 - Burning does 100% of the hit over 4 seconds, poison 125% over 5, withering 150% over 6.
+- Effects never weaken your hits: while you fight, their damage lands together with your hits.
 - The Hollow Crescent hits as hard as a normal hit, with crits and effects.
 - The strongest possible hit is 41.
 
