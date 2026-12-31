@@ -35,11 +35,14 @@ class DamageNumberTests(unittest.TestCase):
 
     def test_every_amount_has_one_tier_and_one_line(self):
         number = self.files['data/damage_numbers/function/number.mcfunction'].decode()
-        for command in ('number set value', 'number.line set value'):
-            ranges = [(int(a), int(b or 99999)) for a, b in
-                      re.findall(r'matches (\d+)\.\.(\d*) run data modify storage damage_numbers: ' + command, number)]
-            for amount in (0, 5, 6, 9, 10, 19, 20, 39, 40, 99, 100, 149, 150, 999, 1000, 9999, 10000, 99999):
-                self.assertEqual(sum(a <= amount <= b for a, b in ranges), 1, f'{command} {amount}')
+        tiers = re.findall(r'if score #amount damage_numbers matches (\d+)\.\.(\d*) run data modify storage damage_numbers: '
+                           'number set', number)
+        lines = re.findall(r'#marks damage_numbers matches (\d) if score #amount damage_numbers matches (\d+)\.\.(\d+) '
+                           r'run data modify storage damage_numbers: number\.line', number)
+        for amount in (0, 5, 6, 9, 10, 19, 20, 39, 40, 99, 100, 149, 150, 999, 1000, 9999, 10000, 99999):
+            self.assertEqual(sum(int(a) <= amount <= int(b or 99999) for a, b in tiers), 1, amount)
+            for marks in '0123':
+                self.assertEqual(sum(m == marks and int(a) <= amount <= int(b) for m, a, b in lines), 1, amount)
 
     def test_fonts_have_every_character_and_follow_the_rules_of_the_game(self):
         for tier in damage_numbers.SETTINGS['tiers']:
@@ -53,6 +56,14 @@ class DamageNumberTests(unittest.TestCase):
             self.assertLessEqual({*'0123456789!', damage_numbers.CLOSER, damage_numbers.END}, known)
             for line in re.findall('[\ue100-\ue1ff][\ue200-\ue2ff]', self.source):
                 self.assertLessEqual(set(line), known)
+
+    def test_crit_levels(self):
+        levels = self.files['data/damage_numbers/function/crit_color.mcfunction'].decode()
+        for level, font, marks in (('0', 'white', 0), ('1', 'gold', 0), ('2', 'orange', 0), ('3', 'red', 0),
+                                   ('4', 'red', 1), ('5', 'red', 2), ('6..', 'red', 3)):
+            text = json.dumps({'font': font, 'marks': (damage_numbers.CLOSER + '!') * marks}, ensure_ascii=False)
+            self.assertIn(f'matches {level} run data modify storage damage_numbers: number merge value {text}', levels)
+            self.assertIn(f'matches {level} run scoreboard players set #marks damage_numbers {marks}', levels)
 
     def test_wrong_settings_are_explained(self):
         for tiers in ([{'from': 0, 'font': 'red', 'size': 1, 'marks': '!!!!'}],

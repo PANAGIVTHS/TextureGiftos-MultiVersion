@@ -1,6 +1,7 @@
 # Put #amount above the mob that runs this
 execute if score #amount damage_numbers matches 100000.. run scoreboard players set #amount damage_numbers 99999
 $TIERS
+execute unless score #by_damage damage_numbers matches 1 run function damage_numbers:crit_color
 execute store result storage damage_numbers: number.x double 0.01 run random value -12..12
 execute store result score #path damage_numbers run random value 0..3
 execute if score #path damage_numbers matches 0 run data modify storage damage_numbers: number.path set value "left_near"
