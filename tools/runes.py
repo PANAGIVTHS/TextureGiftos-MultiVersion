@@ -30,6 +30,7 @@ BASE = {'damage': ('damage', 100), 'crit_chance': ('crit_chance', 10), 'crit_dam
 # Crit levels, with the colors of the damage numbers
 TIERS = [('Normal', '#FFFFFF'), ('Gold', '#FFD84A'), ('Orange', '#FF9A3D'), ('Red', '#FF5A4A'),
          ('Red !', '#FF5A4A'), ('Red !!', '#FF5A4A'), ('Red !!!', '#FF5A4A')]
+OPTIONAL = {'jump_crit_chance': ('jump_crit_chance', 10)}  # otherwise the one for all weapons counts
 COLORS = {'common': '#F0C9A0', 'uncommon': '#E8F1F7', 'rare': '#FFE28A', 'wild': '#E6CCFF'}
 GOOD, BAD = '#D8E2E8', '#FF8A8A'
 
@@ -64,9 +65,9 @@ TABLE = {'minecraft:custom_data': {'rune_table': True}, 'minecraft:item_name': {
 
 
 def base_stats(where, stats):
-    if set(stats) != set(BASE):
+    if set(stats) - set(OPTIONAL) != set(BASE):
         raise ValueError(f'settings.json: {where} needs exactly these stats: {", ".join(BASE)}')
-    return {name: round(stats[key] * factor) for key, (name, factor) in BASE.items()}
+    return {name: round(stats[key] * factor) for key, (name, factor) in {**BASE, **OPTIONAL}.items() if key in stats}
 
 
 def weapons():
@@ -163,7 +164,7 @@ def words(version):
                   f'data modify storage runes: levels set value {snbt([{}, *levels])}',
                   f'data modify storage runes: any_other_item set value {snbt(base_stats("any_other_item", SETTINGS["any_other_item"]))}',
                   # Admin commands: factor of each stat, times 10 to round
-                  f'data modify storage runes: units set value {snbt({key: factor * 10 for key, (_, factor) in BASE.items()})}',
+                  f'data modify storage runes: units set value {snbt({key: factor * 10 for key, (_, factor) in {**BASE, **OPTIONAL}.items()})}',
                   f'data modify storage runes: stats set value {snbt(pool)}',
                   f'data modify storage runes: names set value {snbt({"a": names[0], "b": names[1]})}']
 
@@ -231,8 +232,12 @@ def words(version):
         sheet.append(['', text(f'$({tier}_name): ', f'$({tier}_color)'),
                       text(f'$({tier}_shown).$({tier}_shown_tenth)', 'white'),
                       text(f' in $({tier}_chance_shown)% of hits', '#8FA6AD')])
+    sheet.append(text('Falling: +$(jump)% crit chance', '#8FA6AD'))
+    info += ['scoreboard players operation #part runes = #jump_chance runes',
+             'scoreboard players operation #part runes /= #10 runes',
+             'execute store result storage runes: show.jump int 1 run scoreboard players get #part runes']
     lore = snbt([entry for entry, (name, *_) in zip(sheet, shown) if name in ('crit_chance', 'crit_damage', 'status_chance')])
-    tell = snbt([part for entry in sheet for part in (*entry[1:], '\n')][:-1])
+    tell = snbt([part for entry in sheet for part in (*(entry[1:] if isinstance(entry, list) else [entry]), '\n')][:-1])
     own = {'socketed': False, 'wild_slot': False, 'fresh': False}
 
     def in_inventory(match, modifier):
@@ -267,7 +272,7 @@ def words(version):
         '$LORE_MODIFIER': '[' + function('set_lore', f'mode:"replace_all",lore:{lore}') + ','
                           + function('set_custom_data', 'tag:{runes_lore:1b}') + ']',
         '$HELD_MODIFIER': function('set_custom_data', 'tag:{runes_rev:0,stats:{$(stat):$(value)}}'),
-        '$TELL_STATS': '$tellraw @s ' + tell, '$STAT_NAMES': ', '.join(BASE), '$LAST_LEVEL': len(levels),
+        '$TELL_STATS': '$tellraw @s ' + tell, '$JUMP': round(SETTINGS['jump_crit_chance'] * 10), '$STAT_NAMES': ', '.join([*BASE, *OPTIONAL]), '$LAST_LEVEL': len(levels),
         '$TITLE': snbt({'text': '\ue001\ue000', 'font': 'runes:screen', 'color': 'white', 'shadow_color': 0}),
         '$CLEAR_SOCKETS': '\n'.join(f'item replace block ~ ~ ~ container.{slot} with minecraft:air' for slot in SOCKETS),
         '$READ_SOCKETS': '\n'.join(f'function runes:table/socket {{slot:{slot}}}' for slot in SOCKETS),
@@ -307,7 +312,7 @@ def datapack(version):
     files[f'{folder}table.json'] = to_json(loot_table('minecraft:barrel', TABLE))
     files[f'{folder}drop.json'] = to_json(drops())
     if at_least(version, NEW_LOOT_KEYS):
-        for path in [p for p in files if p.startswith(folder)]:
+        for path in [p for p in files if p.startswith((folder, 'data/runes/predicate/'))]:
             files[path] = to_json(rename_loot_keys(json.loads(files[path])))
     recipes = {
         'table': (['ALA', 'LBL', 'ALA'], {'A': 'minecraft:amethyst_shard', 'L': 'minecraft:lapis_lazuli', 'B': 'minecraft:barrel'},

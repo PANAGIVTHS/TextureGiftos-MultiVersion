@@ -14,6 +14,13 @@ function runes:stats
 scoreboard players set #needed runes 1600
 scoreboard players operation #needed runes /= #rate runes
 execute if score #wait runes < #needed runes run return 0
+# Hitting while falling adds crit chance. Minecraft wants 90% of the time between two hits.
+scoreboard players set #jump runes 0
+scoreboard players set #needed runes 1800
+scoreboard players operation #needed runes /= #rate runes
+execute if score #wait runes >= #needed runes if predicate runes:in_air store result score #jump runes run data get entity @s fall_distance 100
+execute if score #jump runes matches 1.. run scoreboard players set #jump runes 1
+execute if score #jump runes matches 1 run scoreboard players operation #crit_chance runes += #jump_chance runes
 function runes:hit/owner
 scoreboard players set #found runes 0
 execute at @s as @e[distance=..9,type=!minecraft:item,nbt={HurtTime:10s},sort=nearest] run function runes:hit/check

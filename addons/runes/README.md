@@ -62,14 +62,15 @@ Every monster you kill has a 5% chance to give you a rune.
   and 3x crit damage a normal hit does 10, gold 30, orange 50, red 70 and red `!` 90.
 - Runes add percentages to the base stats. The **i** in the table shows both levels your weapon can
   hit with, their damage and how often they come.
-- Minecraft's own crit from hitting while falling still adds half of the damage, but no level.
+- Hitting while you fall adds 100% crit chance, after the runes. So the hit is one level higher. Like
+  Minecraft's own crits, this does not work while sprinting.
 - Hits that come too fast after the last one do not crit and have no effect.
 - The status chance decides if a hit burns, poisons or withers. The weapon needs a rune for it; with
   several, each hit picks one.
 - Burning does 100% of the hit over 4 seconds, poison 125% over 5, withering 150% over 6.
 - Effects never weaken your hits: while you fight, their damage lands together with your hits.
 - The Hollow Crescent hits as hard as a normal hit, with crits and effects.
-- With the normal base stats the strongest possible hit is 41.
+- With the normal base stats the strongest possible hit is 41, or 70 while falling.
 
 ## Admin commands
 
@@ -80,17 +81,19 @@ They need cheats or an operator, work at once and are saved with the world.
 | `/function runes:base {weapon:"tenryu_drawn",stat:"damage",value:12}` | Changes a base stat of a weapon for the whole server |
 | `/function runes:base_held {stat:"crit_chance",value:250}` | Changes a base stat of only the item in your hand, even a stick |
 | `/function runes:tenryu_level {level:3}` | Ready-made base stats for Tenryū, from 1 to 6 |
+| `/function runes:jump_crit {chance:100}` | Changes how much crit chance falling hits add, for all weapons |
 | `/function runes:stats_held` | Shows all stats of the item in your hand |
 | `/function runes:base_reset {weapon:"tenryu_drawn"}` | Back to normal for one weapon |
 | `/function runes:base_reset_all` | Back to normal for all weapons |
 
 - **Weapons:** `tenryu_drawn`, `tenryu_sealed`, or an item such as `minecraft:netherite_sword`. Any other
   item works too and becomes a weapon for the rune table.
-- **Stats:** `damage`, `crit_chance`, `crit_damage`, `status_chance`, `attacks_per_second`.
+- **Stats:** `damage`, `crit_chance`, `crit_damage`, `status_chance`, `attacks_per_second`, and `jump_crit_chance` for a weapon that
+  should differ from the others.
 
 ### Tenryū's levels
 
-Drawn, without runes and with the strongest runes:
+Drawn, without runes and with the strongest runes, on the ground. Falling hits are one level higher.
 
 | Level | Damage | Crit chance | Crit damage | Colors without runes | Colors with runes | Hardest hit with runes |
 |---|---|---|---|---|---|---|

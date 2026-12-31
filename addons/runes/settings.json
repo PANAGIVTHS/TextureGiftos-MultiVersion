@@ -1,6 +1,7 @@
 {
   "drop_chance_percent": 5,
   "drop_weights": {"common": 60, "uncommon": 30, "rare": 10},
+  "jump_crit_chance": 100,
   "reroll_cost": 8,
   "weapons": {
     "minecraft:wooden_sword": {"damage": 4, "crit_chance": 10, "crit_damage": 1.5, "status_chance": 10, "attacks_per_second": 1.6},

@@ -14,7 +14,8 @@ Shows how much damage you do, above everything you hit. Works with every weapon,
 | 6 and more | red with `!!!` |
 
 With the [runes](../runes/README.md) addon, weapons with stats get their level from their crit chance,
-like in Warframe. For everything else, Minecraft's own crit from hitting while you fall is level 1.
+like in Warframe, plus one for hitting while you fall. For everything else, Minecraft's own crit from
+hitting while you fall is level 1.
 Higher damage makes the number bigger.
 
 The look can show the damage instead: white, gold from 6, orange from 12, red from 20, `!` from 40,

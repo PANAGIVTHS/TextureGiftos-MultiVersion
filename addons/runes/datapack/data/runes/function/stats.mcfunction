@@ -1,6 +1,9 @@
 # From `runes: base` and the runes in `runes: sword` to the real stats. Damage and crit damage are
 # times 100, chances are out of 1000.
 $BASE_STATS
+# Crit chance added while falling: the same for all weapons, unless this one has its own
+execute store result score #jump_chance runes run data get storage runes: jump_crit_chance
+execute if data storage runes: base.jump_crit_chance store result score #jump_chance runes run data get storage runes: base.jump_crit_chance
 $SUMS
 $APPLY
 # What the tooltip shows
