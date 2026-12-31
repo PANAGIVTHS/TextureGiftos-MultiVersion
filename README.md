@@ -9,7 +9,7 @@ Works on every version from **1.20.1 to 26.4.1**.
 - [Tenryū’s Shriek in survival](#tenryūs-shriek-in-survival): craft it and use its powers
 - [Damage numbers](addons/damage_numbers/README.md): see how much damage you do
 - [Health bars](addons/health_bars/README.md): see how much health a mob has left
-- [Runes](addons/runes/README.md): find runes and put them into Tenryū’s Shriek
+- [Runes](addons/runes/README.md): stats for weapons, and runes that make them stronger
 - [If something does not work](#if-something-does-not-work)
 - [How the project works](#how-the-project-works): for changing the tools
 

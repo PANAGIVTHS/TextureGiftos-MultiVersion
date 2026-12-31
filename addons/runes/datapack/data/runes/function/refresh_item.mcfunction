@@ -1,1 +1,1 @@
-$item modify entity @s weapon.mainhand $SWORD_MODIFIER
+$item modify entity @s weapon.mainhand $ITEM_MODIFIER

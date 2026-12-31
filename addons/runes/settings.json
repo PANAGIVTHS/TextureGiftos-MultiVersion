@@ -3,9 +3,49 @@
   "drop_weights": {"common": 60, "uncommon": 30, "rare": 10},
   "reroll_cost": 8,
   "weapons": {
-    "drawn": {"damage": 8, "crit_chance": 40, "crit_damage": 2.2, "status_chance": 26, "attacks_per_second": 1.6},
-    "sealed": {"damage": 5, "crit_chance": 28, "crit_damage": 2.2, "status_chance": 16, "attacks_per_second": 1.6}
+    "minecraft:wooden_sword": {"damage": 4, "crit_chance": 10, "crit_damage": 1.5, "status_chance": 10, "attacks_per_second": 1.6},
+    "minecraft:stone_sword": {"damage": 5, "crit_chance": 10, "crit_damage": 1.5, "status_chance": 10, "attacks_per_second": 1.6},
+    "minecraft:copper_sword": {"damage": 5, "crit_chance": 10, "crit_damage": 1.5, "status_chance": 10, "attacks_per_second": 1.6},
+    "minecraft:iron_sword": {"damage": 6, "crit_chance": 10, "crit_damage": 1.5, "status_chance": 10, "attacks_per_second": 1.6},
+    "minecraft:golden_sword": {"damage": 4, "crit_chance": 10, "crit_damage": 1.5, "status_chance": 10, "attacks_per_second": 1.6},
+    "minecraft:diamond_sword": {"damage": 7, "crit_chance": 10, "crit_damage": 1.5, "status_chance": 10, "attacks_per_second": 1.6},
+    "minecraft:netherite_sword": {"damage": 8, "crit_chance": 10, "crit_damage": 1.5, "status_chance": 10, "attacks_per_second": 1.6},
+    "minecraft:wooden_axe": {"damage": 7, "crit_chance": 10, "crit_damage": 1.5, "status_chance": 10, "attacks_per_second": 0.8},
+    "minecraft:stone_axe": {"damage": 9, "crit_chance": 10, "crit_damage": 1.5, "status_chance": 10, "attacks_per_second": 0.8},
+    "minecraft:copper_axe": {"damage": 9, "crit_chance": 10, "crit_damage": 1.5, "status_chance": 10, "attacks_per_second": 0.8},
+    "minecraft:iron_axe": {"damage": 9, "crit_chance": 10, "crit_damage": 1.5, "status_chance": 10, "attacks_per_second": 0.9},
+    "minecraft:golden_axe": {"damage": 7, "crit_chance": 10, "crit_damage": 1.5, "status_chance": 10, "attacks_per_second": 1.0},
+    "minecraft:diamond_axe": {"damage": 9, "crit_chance": 10, "crit_damage": 1.5, "status_chance": 10, "attacks_per_second": 1.0},
+    "minecraft:netherite_axe": {"damage": 10, "crit_chance": 10, "crit_damage": 1.5, "status_chance": 10, "attacks_per_second": 1.0}
   },
+  "any_other_item": {"damage": 4, "crit_chance": 10, "crit_damage": 1.5, "status_chance": 10, "attacks_per_second": 1.6},
+  "tenryu_levels": [
+    {
+      "drawn": {"damage": 8, "crit_chance": 40, "crit_damage": 2.2, "status_chance": 26, "attacks_per_second": 1.6},
+      "sealed": {"damage": 5, "crit_chance": 28, "crit_damage": 2.2, "status_chance": 16, "attacks_per_second": 1.6}
+    },
+    {
+      "drawn": {"damage": 9, "crit_chance": 75, "crit_damage": 2.2, "status_chance": 30, "attacks_per_second": 1.6},
+      "sealed": {"damage": 6, "crit_chance": 50, "crit_damage": 2.2, "status_chance": 18, "attacks_per_second": 1.6}
+    },
+    {
+      "drawn": {"damage": 10, "crit_chance": 130, "crit_damage": 2.3, "status_chance": 35, "attacks_per_second": 1.65},
+      "sealed": {"damage": 7, "crit_chance": 85, "crit_damage": 2.3, "status_chance": 21, "attacks_per_second": 1.65}
+    },
+    {
+      "drawn": {"damage": 11, "crit_chance": 190, "crit_damage": 2.3, "status_chance": 40, "attacks_per_second": 1.65},
+      "sealed": {"damage": 7, "crit_chance": 125, "crit_damage": 2.3, "status_chance": 24, "attacks_per_second": 1.65}
+    },
+    {
+      "drawn": {"damage": 12, "crit_chance": 245, "crit_damage": 2.4, "status_chance": 45, "attacks_per_second": 1.7},
+      "sealed": {"damage": 8, "crit_chance": 160, "crit_damage": 2.4, "status_chance": 27, "attacks_per_second": 1.7}
+    },
+    {
+      "drawn": {"damage": 13, "crit_chance": 300, "crit_damage": 2.4, "status_chance": 50, "attacks_per_second": 1.7},
+      "sealed": {"damage": 9, "crit_chance": 200, "crit_damage": 2.4, "status_chance": 30, "attacks_per_second": 1.7}
+    }
+  ],
+  "tenryu_level": 1,
   "effects": {
     "flame": {"percent_of_hit": 100, "seconds": 4},
     "poison": {"percent_of_hit": 125, "seconds": 5},
@@ -30,11 +70,7 @@
   "wild_rune": {
     "bad_stat_chance_percent": 50,
     "bonus_with_bad_stat_percent": 25,
-    "ranges": {
-      "damage": [8, 16], "crit_chance": [12, 24], "crit_damage": [8, 16],
-      "attack_speed": [6, 12], "status_chance": [20, 40], "status_damage": [15, 30]
-    },
-    "names": [["Vex", "Mir", "Kor", "Zal", "Thur", "Ery", "Osk", "Lum", "Drav", "Nyx"],
-              ["o", "ath", "en", "is", "ar", "um", "eth", "ix"]]
+    "ranges": {"damage": [8, 16], "crit_chance": [12, 24], "crit_damage": [8, 16], "attack_speed": [6, 12], "status_chance": [20, 40], "status_damage": [15, 30]},
+    "names": [["Vex", "Mir", "Kor", "Zal", "Thur", "Ery", "Osk", "Lum", "Drav", "Nyx"], ["o", "ath", "en", "is", "ar", "um", "eth", "ix"]]
   }
 }

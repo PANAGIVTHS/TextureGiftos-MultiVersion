@@ -1,5 +1,6 @@
 """Tests for the runes datapack. Run: python -m unittest discover -s tests"""
 import json
+import math
 import re
 import sys
 import unittest
@@ -47,13 +48,30 @@ class RuneTests(unittest.TestCase):
     def test_strongest_hit_is_about_40(self):
         """A crit with the best 7 runes and a perfect wild rune."""
         settings, wild = runes.SETTINGS, runes.SETTINGS['wild_rune']
-        weapon, bonus = settings['weapons']['drawn'], 1 + wild['bonus_with_bad_stat_percent'] / 100
+        weapon, bonus = settings['tenryu_levels'][0]['drawn'], 1 + wild['bonus_with_bad_stat_percent'] / 100
 
         def best(total, stat):
             return max((*total, sum(sorted(r.get(stat, 0) for r in settings['runes'].values())[-7:])))
         damage = weapon['damage'] * (1 + (best([], 'damage') + wild['ranges']['damage'][1] * bonus) / 100)
         crit = weapon['crit_damage'] * (1 + (best([], 'crit_damage') + wild['ranges']['crit_damage'][1] * bonus) / 100)
         self.assertAlmostEqual(damage * crit, 40, delta=3)
+
+    def test_tenryu_levels_reach_every_crit_level(self):
+        """With the best crit runes, level by level: gold up to red with !!!"""
+        reached = [math.ceil(level['drawn']['crit_chance'] * 1.77 / 100) for level in runes.SETTINGS['tenryu_levels']]
+        self.assertEqual(reached, [1, 2, 3, 4, 5, 6])
+
+    def test_wrong_base_stats_are_explained(self):
+        with mock.patch.dict(runes.SETTINGS['weapons'], stick={'damage': 5}), \
+                self.assertRaisesRegex(ValueError, 'settings.json: stick needs'):
+            runes.datapack('1.21.11')
+
+    def test_macro_lines_are_marked(self):
+        """A line with $(...) must start with $, or the game does not fill it in."""
+        for name, source in self.functions.items():
+            for line in source.splitlines():
+                if '$(' in line and not line.startswith('#'):
+                    self.assertTrue(line.startswith('$'), f'{name}: {line[:80]}')
 
     def test_wrong_runes_are_explained(self):
         with mock.patch.dict(runes.SETTINGS['runes'], bad={'name': 'Bad', 'rarity': 'rare', 'dammage': 5}), \

@@ -18,6 +18,7 @@ scoreboard players set #20 runes 20
 scoreboard players set #100 runes 100
 scoreboard players set #1000 runes 1000
 $DATA
+function runes:admin/apply
 scoreboard players set #opened runes 0
 execute store result score #opened runes run function runes:opened
 execute if score #opened runes matches 0 run tellraw @a {"text":"Runes: close this world and open it again (or restart the server) to finish the installation.","color":"gold"}

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the runes datapack: runes with stats that go into Tenryū's Shriek at a rune table.
+"""Build the runes datapack: stats for weapons, and runes that go into them at a rune table.
 
   python tools/runes.py                     build every version
   python tools/runes.py --version 1.21.11   build one version (repeatable)
@@ -24,6 +24,9 @@ ENTITY_TYPE = '26.2'  # entity predicates call it "minecraft:entity_type" instea
 STATS = {'damage': 'Damage', 'crit_chance': 'Crit Chance', 'crit_damage': 'Crit Damage',
          'attack_speed': 'Attack Speed', 'status_chance': 'Status Chance', 'status_damage': 'Status Damage'}
 EFFECTS = {'flame': 'Hits can burn', 'poison': 'Hits can poison', 'wither': 'Hits can wither'}
+# Stored as whole numbers: setting -> (name in the datapack, factor)
+BASE = {'damage': ('damage', 100), 'crit_chance': ('crit_chance', 10), 'crit_damage': ('crit_damage', 100),
+        'status_chance': ('status_chance', 10), 'attacks_per_second': ('attacks_per_second', 100)}
 COLORS = {'common': '#F0C9A0', 'uncommon': '#E8F1F7', 'rare': '#FFE28A', 'wild': '#E6CCFF'}
 GOOD, BAD = '#D8E2E8', '#FF8A8A'
 
@@ -54,7 +57,24 @@ BLANK_WILD = {'minecraft:custom_data': {'wild_rune': 'new'}, 'minecraft:item_mod
               'minecraft:tooltip_style': 'runes:wild', 'minecraft:custom_name': text('Wild Rune', COLORS['wild']),
               'minecraft:lore': ['', text('Random stats', GOOD)]}
 TABLE = {'minecraft:custom_data': {'rune_table': True}, 'minecraft:item_name': {'text': 'Rune Table'},
-         'minecraft:lore': [text('Put runes into your sword', '#8FA6AD')]}
+         'minecraft:lore': [text('Put runes into your weapon', '#8FA6AD')]}
+
+
+def base_stats(where, stats):
+    if set(stats) != set(BASE):
+        raise ValueError(f'settings.json: {where} needs exactly these stats: {", ".join(BASE)}')
+    return {name: round(stats[key] * factor) for key, (name, factor) in BASE.items()}
+
+
+def weapons():
+    """Base stats of every weapon, and of Tenryū at each level."""
+    levels = [{state: base_stats(f'tenryu level {number}', stats) for state, stats in level.items()}
+              for number, level in enumerate(SETTINGS['tenryu_levels'], 1)]
+    if not 1 <= SETTINGS['tenryu_level'] <= len(levels):
+        raise ValueError(f'settings.json: tenryu_level must be from 1 to {len(levels)}')
+    normal = {name: base_stats(name, stats) for name, stats in SETTINGS['weapons'].items()}
+    normal.update({f'tenryu_{state}': stats for state, stats in levels[SETTINGS['tenryu_level'] - 1].items()})
+    return normal, levels
 
 
 def loot_table(item, components):
@@ -96,12 +116,9 @@ def words(version):
     def score(name, value):
         return f'scoreboard players set #{name} runes {value}'
 
-    base = []
-    for state, weapon in SETTINGS['weapons'].items():
-        for name, value in (('damage', weapon['damage'] * 100), ('crit_chance', weapon['crit_chance'] * 10),
-                            ('crit_damage', weapon['crit_damage'] * 100), ('status_chance', weapon['status_chance'] * 10),
-                            ('rate_base', weapon['attacks_per_second'] * 100)):
-            base.append(f'execute if data storage runes: sword{{tenryu:"{state}"}} run {score(name, round(value))}')
+    base = [f'execute store result score #{name} runes run data get storage runes: base.{field}'
+            for name, field in (('damage', 'damage'), ('crit_chance', 'crit_chance'), ('crit_damage', 'crit_damage'),
+                                ('status_chance', 'status_chance'), ('rate_base', 'attacks_per_second'))]
     base += [score('speed', 100), score('status_damage', 100)]
 
     everything = [*STATS, *EFFECTS]
@@ -129,14 +146,20 @@ def words(version):
         ticks += [f'execute at @e[scores={{runes.{effect}=1..}}] run particle minecraft:{particle[effect]}',
                   f'execute as @e[scores={{runes.{effect}=1..}}] run function runes:effect/tick {{name:"{effect}"}}']
 
-    constants = [score('rate_base', 160), score('with_bad', 100 + SETTINGS['wild_rune']['bonus_with_bad_stat_percent'])]
+    normal, levels = weapons()
+    constants = [score('with_bad', 100 + SETTINGS['wild_rune']['bonus_with_bad_stat_percent'])]
     for effect, spec in SETTINGS['effects'].items():
         constants += [score(f'{effect}_share', spec['percent_of_hit']), score(f'{effect}_seconds', spec['seconds']),
                       score(f'{effect}_ticks', spec['seconds'] * 20)]
     names = SETTINGS['wild_rune']['names']
     pool = [{'stat': stat, 'label': STATS[stat], 'low': low, 'high': high}
             for stat, (low, high) in SETTINGS['wild_rune']['ranges'].items()]
-    constants += [f'data modify storage runes: stats set value {snbt(pool)}',
+    constants += [f'data modify storage runes: normal set value {snbt(normal)}',
+                  f'data modify storage runes: levels set value {snbt([{}, *levels])}',
+                  f'data modify storage runes: any_other_item set value {snbt(base_stats("any_other_item", SETTINGS["any_other_item"]))}',
+                  # Admin commands: factor of each stat, times 10 to round
+                  f'data modify storage runes: units set value {snbt({key: factor * 10 for key, (_, factor) in BASE.items()})}',
+                  f'data modify storage runes: stats set value {snbt(pool)}',
                   f'data modify storage runes: names set value {snbt({"a": names[0], "b": names[1]})}']
 
     # The line with damage and speed in Tenryū's tooltip. Its font makes spaces of an exact width.
@@ -150,18 +173,21 @@ def words(version):
         return (f'{{type:"minecraft:{name}",id:"minecraft:base_{name}",amount:{amount}d,'
                 'operation:"add_value",slot:"mainhand"}')
     modifiers = attribute('attack_damage', '$(damage_bonus)') + ',' + attribute('attack_speed', '$(speed_bonus)')
-    sword_modifier = ('[' + f'{{{kind}:"minecraft:set_components",components:{{"minecraft:attribute_modifiers":[{modifiers}]}}}},'
-                      + f'{{{kind}:"minecraft:set_custom_data",tag:{{runes_for:"$(state)"}}}},'
-                      + f'{{{kind}:"minecraft:set_lore",mode:"replace_section",offset:{tenryu.STATS_LINE},size:1,'
-                      + f'lore:[{snbt(line)}]}}]')
+    def function(name, rest):
+        return f'{{{kind}:"minecraft:{name}",{rest}}}'
+    numbers = (function('set_components', f'components:{{"minecraft:attribute_modifiers":[{modifiers}]}}') + ','
+               + function('set_custom_data', 'tag:{runes_for:"$(state)",runes_rev:$(rev)}'))
+    tenryu_modifier = '[' + numbers + ',' + function(
+        'set_lore', f'mode:"replace_section",offset:{tenryu.STATS_LINE},size:1,lore:[{snbt(line)}]') + ']'
 
     # Commands cannot round, so each number is written as a whole part and one decimal
     shown = (('damage', 'Damage', 10, ''), ('crit_chance', 'Crit chance', 1, '%'), ('crit_damage', 'Crit damage', 10, 'x'),
              ('status_chance', 'Status chance', 1, '%'), ('status_damage', 'Status damage', None, '%'),
              ('rate_shown', 'Hits per second', 10, ''), ('best', 'Hardest hit', 10, ''))
-    info = ['scoreboard players operation #best runes = #damage runes',
-            'scoreboard players operation #best runes *= #crit_damage runes',
-            'scoreboard players operation #best runes /= #100 runes',
+    info = ['# The hardest hit has the highest crit level that can happen',
+            'scoreboard players operation #level runes = #crit_chance runes',
+            'scoreboard players add #level runes 999', 'scoreboard players operation #level runes /= #1000 runes',
+            'function runes:hit/strength', 'scoreboard players operation #best runes = #hit runes',
             'scoreboard players operation #rate_shown runes = #speed runes',
             'scoreboard players operation #rate_shown runes *= #rate_base runes',
             'scoreboard players operation #rate_shown runes /= #100 runes']
@@ -170,15 +196,17 @@ def words(version):
         info.append(f'scoreboard players operation #part runes = #{name} runes')
         if divide == 10:
             info.append('scoreboard players operation #part runes /= #10 runes')
-        value = f'$({name})'
+        value = f'$({name}_shown)'
         if divide:
             info += ['scoreboard players operation #tenth runes = #part runes',
                      'scoreboard players operation #tenth runes %= #10 runes',
-                     f'execute store result storage runes: info.{name}_tenth int 1 run scoreboard players get #tenth runes',
+                     f'execute store result storage runes: show.{name}_shown_tenth int 1 run scoreboard players get #tenth runes',
                      'scoreboard players operation #part runes /= #10 runes']
-            value += f'.$({name}_tenth)'
-        info.append(f'execute store result storage runes: info.{name} int 1 run scoreboard players get #part runes')
+            value += f'.$({name}_shown_tenth)'
+        info.append(f'execute store result storage runes: show.{name}_shown int 1 run scoreboard players get #part runes')
         sheet.append(['', text(f'{label}: ', '#8FA6AD'), text(value + unit, 'white')])
+    lore = snbt([entry for entry, (name, *_) in zip(sheet, shown) if name in ('crit_chance', 'crit_damage', 'status_chance')])
+    tell = snbt([part for entry in sheet for part in (*entry[1:], '\n')][:-1])
     own = {'socketed': False, 'wild_slot': False, 'fresh': False}
 
     def in_inventory(match, modifier):
@@ -208,7 +236,12 @@ def words(version):
             f'execute if score @s runes.{e}_waiting matches 1.. run function runes:effect/hurt with storage runes: hit\n'
             f'scoreboard players set @s runes.{e}_waiting 0' for e in EFFECTS),
         '$BASE_STATS': '\n'.join(base), '$SUMS': '\n'.join(sums), '$APPLY': '\n'.join(apply),
-        '$SPACE_ONE': space(1), '$SPACE_TWO': space(2), '$SWORD_MODIFIER': sword_modifier,
+        '$SPACE_ONE': space(1), '$SPACE_TWO': space(2), '$TENRYU_MODIFIER': tenryu_modifier,
+        '$ITEM_MODIFIER': '[' + numbers + ']',
+        '$LORE_MODIFIER': '[' + function('set_lore', f'mode:"replace_all",lore:{lore}') + ','
+                          + function('set_custom_data', 'tag:{runes_lore:1b}') + ']',
+        '$HELD_MODIFIER': function('set_custom_data', 'tag:{runes_rev:0,stats:{$(stat):$(value)}}'),
+        '$TELL_STATS': '$tellraw @s ' + tell, '$STAT_NAMES': ', '.join(BASE), '$LAST_LEVEL': len(levels),
         '$TITLE': snbt({'text': '\ue001\ue000', 'font': 'runes:screen', 'color': 'white', 'shadow_color': 0}),
         '$CLEAR_SOCKETS': '\n'.join(f'item replace block ~ ~ ~ container.{slot} with minecraft:air' for slot in SOCKETS),
         '$READ_SOCKETS': '\n'.join(f'function runes:table/socket {{slot:{slot}}}' for slot in SOCKETS),
@@ -231,8 +264,8 @@ def words(version):
         '$BUTTON': part('reroll', f'custom_name={snbt(text("Reroll", COLORS["wild"]))}',
                         f'lore={snbt([text(f"Costs {cost} amethyst shards", "#8FA6AD"), text("Then take the old or the new one", "#8FA6AD")])}',
                         'tooltip_style="runes:wild"'),
-        '$INFO_ITEM': part('info', f'custom_name={snbt(text("Your sword", "#F2DFB0"))}', f'lore={snbt(sheet)}'),
-        '$INFO': '\n'.join(info), '$COST': cost, '$COST_MINUS_ONE': cost - 1,
+        '$INFO_ITEM': part('info', f'custom_name={snbt(text("Your weapon", "#F2DFB0"))}', f'lore={snbt(sheet)}'),
+        '$TEXTS': '\n'.join(info), '$COST': cost, '$COST_MINUS_ONE': cost - 1,
         '$BAD_CHANCE': SETTINGS['wild_rune']['bad_stat_chance_percent'],
         '$NAMES_A': len(names[0]) - 1, '$NAMES_B': len(names[1]) - 1, '$WILD_ITEM': wild,
     }

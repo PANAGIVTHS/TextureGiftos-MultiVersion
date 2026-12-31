@@ -1,7 +1,8 @@
 # Runes
 
-Runes make Tenryū’s Shriek stronger. You find them by killing monsters and put them into the sword
-at a rune table. For Minecraft **1.21.9 and newer**, without mods. Needs the
+Weapons have stats such as crit chance, and runes make them stronger. You find runes by killing
+monsters and put them into a weapon at a rune table. This works with Tenryū’s Shriek, every sword and
+every axe. For Minecraft **1.21.9 and newer**, without mods. Needs the
 [Tenryū addon](../tenryu/README.md).
 
 ## Rune table
@@ -9,10 +10,10 @@ at a rune table. For Minecraft **1.21.9 and newer**, without mods. Needs the
 Craft it from 4 amethyst shards (A), 4 lapis lazuli (L) and a barrel (B): `ALA` `LBL` `ALA`.
 Place it and open it.
 
-- Put the sword in the slot on the left, and up to 8 runes in the slots in the middle.
+- Put the weapon in the slot on the left, and up to 8 runes in the slots in the middle.
   Shift-click works.
-- The **i** under the sword shows all its stats.
-- Take a rune out again whenever you like. The runes stay in the sword when you take the sword.
+- The **i** under the weapon shows all its stats.
+- Take a rune out again whenever you like. The runes stay in the weapon when you take the weapon.
 - Each kind of rune fits only once, and only one wild rune.
 
 ## Finding runes
@@ -44,24 +45,64 @@ Every monster you kill has a 5% chance to give you a rune.
   amethyst shards from your inventory. The new version appears in the upper slot. Take the one you
   want, and the other one is gone.
 
-## How the sword works with this addon
+## Stats
 
-| Stat | Sealed | Drawn |
-|---|---|---|
-| Damage | 5 | 8 |
-| Crit chance | 28% | 40% |
-| Crit damage | 2.2x | 2.2x |
-| Status chance | 16% | 26% |
-| Hits per second | 1.6 | 1.6 |
+| Base stat | Tenryū sealed | Tenryū drawn | Swords and axes |
+|---|---|---|---|
+| Damage | 5 | 8 | as in Minecraft |
+| Crit chance | 28% | 40% | 10% |
+| Crit damage | 2.2x | 2.2x | 1.5x |
+| Status chance | 16% | 26% | 10% |
+| Hits per second | 1.6 | 1.6 | as in Minecraft |
 
-- A crit multiplies the hit by the crit damage. Hits that come too fast after the last one do not
-  crit and have no effect.
-- The status chance decides if a hit burns, poisons or withers. The sword needs a rune for it; with
+- Every 100% of crit chance is a sure crit level, and the rest is the chance for one more: with 230%
+  a hit has level 2 and in 30% of cases level 3. The [damage numbers](../damage_numbers/README.md)
+  show the level.
+- Damage of a hit: `damage x (1 + level x (crit damage - 1))`. Runes add percentages to the base stats.
+- Hits that come too fast after the last one do not crit and have no effect.
+- The status chance decides if a hit burns, poisons or withers. The weapon needs a rune for it; with
   several, each hit picks one.
 - Burning does 100% of the hit over 4 seconds, poison 125% over 5, withering 150% over 6.
 - Effects never weaken your hits: while you fight, their damage lands together with your hits.
 - The Hollow Crescent hits as hard as a normal hit, with crits and effects.
-- The strongest possible hit is 41.
+- With the normal base stats the strongest possible hit is 41.
+
+## Admin commands
+
+They need cheats or an operator, work at once and are saved with the world.
+
+| Command | What it does |
+|---|---|
+| `/function runes:base {weapon:"tenryu_drawn",stat:"damage",value:12}` | Changes a base stat of a weapon for the whole server |
+| `/function runes:base_held {stat:"crit_chance",value:250}` | Changes a base stat of only the item in your hand, even a stick |
+| `/function runes:tenryu_level {level:3}` | Ready-made base stats for Tenryū, from 1 to 6 |
+| `/function runes:stats_held` | Shows all stats of the item in your hand |
+| `/function runes:base_reset {weapon:"tenryu_drawn"}` | Back to normal for one weapon |
+| `/function runes:base_reset_all` | Back to normal for all weapons |
+
+- **Weapons:** `tenryu_drawn`, `tenryu_sealed`, or an item such as `minecraft:netherite_sword`. Any other
+  item works too and becomes a weapon for the rune table.
+- **Stats:** `damage`, `crit_chance`, `crit_damage`, `status_chance`, `attacks_per_second`.
+
+### Tenryū's levels
+
+Drawn, without runes and with the strongest runes:
+
+| Level | Damage | Crit chance | Crit damage | Colors without runes | Colors with runes | Hardest hit with runes |
+|---|---|---|---|---|---|---|
+| 1 (normal) | 8 | 40% | 2.2x | white, gold | white, gold | 41 |
+| 2 | 9 | 75% | 2.2x | white, gold | gold, orange | 79 |
+| 3 | 10 | 130% | 2.3x | gold, orange | orange, red | 131 |
+| 4 | 11 | 190% | 2.3x | gold, orange | red, red `!` | 187 |
+| 5 | 12 | 245% | 2.4x | orange, red | red `!`, red `!!` | 265 |
+| 6 | 13 | 300% | 2.4x | red | red `!!`, red `!!!` | 340 |
+
+To keep a level for new worlds, set `tenryu_level` in `settings.json`.
+
+## Weapons of other addons
+
+Give the item the custom data `{weapon:"my_weapon"}` and add `my_weapon` to `weapons` in
+`settings.json`. Or put the stats on the item itself with `/function runes:base_held`.
 
 ## Install
 
