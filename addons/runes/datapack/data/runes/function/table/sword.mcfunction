@@ -14,4 +14,5 @@ data modify storage runes: before set value {none:1b}
 data modify storage runes: before set from entity @s data.weapon
 execute store success score #other runes run data modify storage runes: before set from storage runes: now
 execute if score #other runes matches 1 run function runes:table/swap
+function runes:old/table
 execute if score #sword runes matches 1 run function runes:table/collect

@@ -35,7 +35,9 @@ class RuneTests(unittest.TestCase):
             self.assertIn(name, self.functions)
         for name in set(re.findall(r'loot runes:(\w+)', self.source)):
             self.assertIn(f'data/runes/loot_table/{name}.json', self.files)
-        for name in set(re.findall(r'only runes:(\w+)', self.source)):
+        for name in set(re.findall(r'loot:"(\w+)"', self.source)):
+            self.assertIn(f'data/runes/loot_table/{name}.json', self.files)
+        for name in set(re.findall(r'only runes:([\w/]+)', self.source)):
             self.assertIn(f'data/runes/advancement/{name}.json', self.files)
 
     def test_every_rune_has_its_looks(self):
@@ -55,6 +57,22 @@ class RuneTests(unittest.TestCase):
         damage = weapon['damage'] * (1 + (best([], 'damage') + wild['ranges']['damage'][1] * bonus) / 100)
         crit = weapon['crit_damage'] * (1 + (best([], 'crit_damage') + wild['ranges']['crit_damage'][1] * bonus) / 100)
         self.assertAlmostEqual(damage * crit, 40, delta=3)
+
+    def test_recipes_never_make_dust_or_runes_from_nothing(self):
+        dust = runes.SETTINGS['dust']
+        for rarity, cost in dust['for_crafting'].items():
+            self.assertGreater(cost, dust['from_breaking'][rarity])
+
+    def test_two_runes_never_share_an_item(self):
+        first, second = list(runes.SETTINGS['runes'].values())[:2]
+        with mock.patch.dict(second, base_item=first['base_item']), \
+                self.assertRaisesRegex(ValueError, 'base_item that nothing else uses'):
+            runes.datapack('1.21.11')
+
+    def test_unknown_drops_are_explained(self):
+        with mock.patch.dict(runes.SETTINGS['monsters'], {'minecraft:pig': {'chance_percent': 5, 'gives': 'embr'}}), \
+                self.assertRaisesRegex(ValueError, "minecraft:pig gives 'embr'"):
+            runes.datapack('1.21.11')
 
     def test_tenryu_levels_reach_every_crit_level(self):
         """With the best crit runes, level by level: gold up to red with !!!"""

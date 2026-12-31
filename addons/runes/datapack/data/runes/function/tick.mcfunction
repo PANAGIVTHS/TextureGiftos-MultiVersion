@@ -15,6 +15,7 @@ execute as @a if items entity @s weapon.mainhand *[custom_data~{tenryu:"sealed"}
 scoreboard players add #second runes 1
 execute if score #second runes matches 20.. as @a if items entity @s weapon.mainhand * run function runes:refresh_old
 execute if score #second runes matches 20.. run scoreboard players set #second runes 0
+execute as @a if items entity @s container.* minecraft:paper[custom_data~{rune:{}}] run function runes:old/player
 # A wild rune that was just crafted gets its stats
 execute as @a if items entity @s container.* *[custom_data~{wild_rune:"new"}] run function runes:wild/crafted
 execute store result score #now runes run time query gametime
