@@ -43,12 +43,25 @@ does not matter, and the tooltip shows which ones are done.
 
 ## Wide cut
 
-A full swing that hits something also hits everything else in front of you, up to 4.5 blocks away and
-to both sides, as hard as the first one. Each mob gets its own crit and effects. Your pets are safe.
+A full swing that hits something also hits everything else in a cone of 160° in front of you, up to
+4.5 blocks away, as hard as the first one. Each mob gets its own crit and effects. Your pets are safe.
 The sword also reaches 1.5 blocks further than others. A swing that hits nothing cannot cut: Minecraft
 does not tell datapacks about it.
 
+### Its look
+
+There are two: `steel`, a light grey slash, and `ink`, a black and white brush stroke. Switch for the
+whole server with cheats, or change `look` in `settings.json`:
+
+```mcfunction
+/function dragonslayer:look {name:"ink"}
+```
+
+To add one, put 7 pictures named `cut_NAME0` to `cut_NAME6` into `resourcepack/`, like the others.
+
 With cheats on, `/function dragonslayer:give` gives you everything.
+
+The sword counts as an axe for Minecraft, so right-clicking a log strips it.
 
 ## Changing it
 

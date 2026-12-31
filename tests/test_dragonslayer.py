@@ -54,6 +54,16 @@ class DragonslayerTests(unittest.TestCase):
             self.assertIn(f'minecraft:{boss}', json.dumps(advancement))
             self.assertIn(f'id:"{boss}"', self.functions[f'kill/{boss}'])
 
+    def test_every_look_has_all_its_pictures(self):
+        pack = collect('1.21.11')
+        self.assertEqual(dragonslayer.LOOKS, ['ink', 'steel'])
+        for look in dragonslayer.LOOKS:
+            for frame in range(dragonslayer.LOOK_FRAMES):
+                self.assertIn(f'assets/dragonslayer/items/cut_{look}{frame}.json', pack)
+        with mock.patch.dict(dragonslayer.SETTINGS['wide_cut'], look='ikn'), \
+                self.assertRaisesRegex(ValueError, 'look must be one of ink, steel'):
+            dragonslayer.datapack('1.21.11')
+
     def test_missing_level_is_explained(self):
         with mock.patch.dict(dragonslayer.SETTINGS['must_kill'], {'minecraft:ghast': 'Ghast'}), \
                 self.assertRaisesRegex(ValueError, 'needs dragonslayer_5'):

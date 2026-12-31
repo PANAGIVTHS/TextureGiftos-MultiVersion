@@ -244,7 +244,7 @@ Edit `assets/` and `pack.json`. The tools turn them into one ZIP per Minecraft v
 | `addons/tenryu/` | Tenryū’s Shriek for survival: extra art for the pack, and a separate datapack with its own guide |
 | `addons/damage_numbers/` | Damage numbers: digits for the pack, and a separate datapack with its own guide |
 | `addons/health_bars/` | Health bars: art for the pack, and a separate datapack with its own guide |
-| `addons/dragonslayer/` | The Dragonslayer for survival: a separate datapack with its own guide |
+| `addons/dragonslayer/` | The Dragonslayer for survival: art for the pack, and a separate datapack with its own guide |
 | `addons/runes/` | Runes and the rune table: art for the pack, and a separate datapack with its own guide |
 | `tools/setup.py` | Installs the packs for one world |
 | `versions/` | The finished packs. Generated, so never edit them |
