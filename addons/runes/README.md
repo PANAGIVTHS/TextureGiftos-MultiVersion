@@ -1,7 +1,7 @@
 # Runes
 
-Weapons have stats such as crit chance, and runes make them stronger. You find runes by killing
-monsters and put them into a weapon at a rune table. This works with Tenryū’s Shriek, every sword and
+Weapons have stats such as crit chance, and runes make them stronger. You find or craft runes and put
+them into a weapon at a rune table. This works with Tenryū’s Shriek, every sword and
 every axe. For Minecraft **1.21.9 and newer**, without mods. Needs the
 [Tenryū addon](../tenryu/README.md).
 
@@ -16,26 +16,46 @@ Place it and open it.
 - Take a rune out again whenever you like. The runes stay in the weapon when you take the weapon.
 - Each kind of rune fits only once, and only one wild rune.
 
-## Finding runes
+## Getting runes
 
-Every monster you kill has a 5% chance to give you a rune.
+**Find them.** They go straight into your inventory.
 
-| Rune | Rarity | Effect |
+| Where | Chance | Rune |
 |---|---|---|
-| Heavy Edge | Common | +10% damage |
-| Hawk Eye | Uncommon | +25% crit chance |
-| Quick Hands | Uncommon | +10% attack speed |
-| Open Wound | Uncommon | +50% status chance |
-| Deep Wound | Uncommon | +25% status damage |
-| Reckless | Rare | +20% damage, -10% attack speed |
-| Deep Cut | Rare | +12% crit damage |
-| Sharp Focus | Rare | +10% crit chance, +8% crit damage |
-| Glass Edge | Rare | +16% crit damage, -20% status chance |
-| Light Grip | Rare | +5% attack speed, +12% crit chance |
-| Wild Swing | Rare | +15% attack speed, -15% crit chance |
-| Ember | Rare | Hits can burn, +30% status chance |
-| Venom | Rare | Hits can poison, +30% status chance |
-| Wither | Rare | Hits can wither, +30% status chance |
+| Any monster you kill | 5% | any: 30% common, 50% uncommon, 20% rare |
+| Blaze, cave spider, wither skeleton | 5% more | Ember, Venom, Wither |
+| Warden, elder guardian, wither, ender dragon | always | a rare one |
+| Chest in an ancient city | 25% | a rare one |
+| Chest in a nether fortress, end city or trial chamber | 15% | any |
+
+Only the first player to open a chest can find a rune in it.
+
+**Craft them.** All recipes are for a normal crafting table, and the recipe book shows them once you
+have the first rune or dust.
+
+- **Break** a rune you do not need: put it alone into the crafting table. You get Rune Dust: 1 for a
+  common rune, 2 for an uncommon one, 3 for a rare or wild one.
+- **Make** the rune you want from dust and the item that fits it: 4 dust for a common rune, 6 for an
+  uncommon one, 8 for a rare one. The order does not matter.
+- **Copy** a rune like a smithing template: `DRD` `DFD` `DDD` with 7 diamonds (D), the rune (R) and
+  the item that fits it (F). You get 2 runes. Wild runes cannot be copied.
+
+| Rune | Rarity | Effect | Fitting item |
+|---|---|---|---|
+| Heavy Edge | Common | +10% damage | Iron block |
+| Hawk Eye | Uncommon | +25% crit chance | Spyglass |
+| Quick Hands | Uncommon | +10% attack speed | Sugar |
+| Open Wound | Uncommon | +50% status chance | Cactus |
+| Deep Wound | Uncommon | +25% status damage | Fermented spider eye |
+| Reckless | Rare | +20% damage, -10% attack speed | Tnt |
+| Deep Cut | Rare | +12% crit damage | Diamond |
+| Sharp Focus | Rare | +10% crit chance, +8% crit damage | Ender eye |
+| Glass Edge | Rare | +16% crit damage, -20% status chance | Tinted glass |
+| Light Grip | Rare | +5% attack speed, +12% crit chance | Feather |
+| Wild Swing | Rare | +15% attack speed, -15% crit chance | Wind charge |
+| Ember | Rare | Hits can burn, +30% status chance | Blaze rod |
+| Venom | Rare | Hits can poison, +30% status chance | Poisonous potato |
+| Wither | Rare | Hits can wither, +30% status chance | Wither skeleton skull |
 
 ## Wild runes
 
@@ -124,8 +144,10 @@ For testing, with cheats: `/function runes:give` gives every rune, a wild one an
 
 ## Changing it
 
-All numbers and runes are in `settings.json`. You can add a rune there; it also needs a model with
-the same name in `resourcepack/assets/runes`. Then run this in the main project folder:
+All numbers, drops, recipe costs and runes are in `settings.json`. You can add a rune there. It needs a
+fitting item (`fits`), a spawn egg that no other rune uses (`base_item`), and a model with the same name
+in `resourcepack/assets/runes`. The spawn egg is only the hidden item behind the rune, and does nothing.
+Then run this in the main project folder:
 
 ```bash
 python tools/runes.py

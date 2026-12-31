@@ -42,22 +42,37 @@ def text(content, color):
     return {'text': content, 'color': color, 'italic': False}
 
 
+# Recipes only look at the kind of item, so every rune needs its own. Spawn eggs cannot be found in
+# survival, and without entity data they do nothing.
+WILD_ITEM, DUST_ITEM = 'minecraft:allay_spawn_egg', 'minecraft:bat_spawn_egg'
+NO_EGG = {'!minecraft:entity_data': {}}
+# The same on every rune, or two of a kind would not stack
+FREE_RUNE = {'socketed': False, 'wild_slot': False, 'fresh': False}
+STACK = 16
+
+
 def rune_components(key):
     rune = SETTINGS['runes'][key]
-    unknown = set(rune) - {'name', 'rarity', 'effect', *STATS}
+    unknown = set(rune) - {'name', 'rarity', 'effect', 'fits', 'base_item', *STATS}
     if unknown or rune['rarity'] not in SETTINGS['drop_weights'] or rune.get('effect', 'flame') not in EFFECTS:
         raise ValueError(f'settings.json: rune {key!r} has an unknown stat, rarity or effect')
+    if 'fits' not in rune or not rune.get('base_item', '').endswith('_spawn_egg'):
+        raise ValueError(f'settings.json: rune {key!r} needs "fits" (an item for its recipe) and "base_item" (a spawn egg)')
+    if [WILD_ITEM, DUST_ITEM, *(other['base_item'] for other in SETTINGS['runes'].values() if 'base_item' in other)].count(rune['base_item']) > 1:
+        raise ValueError(f'settings.json: rune {key!r} needs a base_item that nothing else uses')
     lore = [text(EFFECTS[rune['effect']], GOOD)] if 'effect' in rune else []
     lore += [text(f'{rune[stat]:+}% {label}', GOOD if rune[stat] > 0 else BAD)
              for stat, label in STATS.items() if stat in rune]
     data = {'id': key, **{k: v for k, v in rune.items() if k in STATS or k == 'effect'}}
-    return {'minecraft:custom_data': {'rune': data}, 'minecraft:item_model': f'runes:{key}',
-            'minecraft:tooltip_style': f'runes:{rune["rarity"]}', 'minecraft:max_stack_size': 1,
+    return {**NO_EGG, 'minecraft:custom_data': {'rune': data, **FREE_RUNE}, 'minecraft:item_model': f'runes:{key}',
+            'minecraft:tooltip_style': f'runes:{rune["rarity"]}', 'minecraft:max_stack_size': STACK,
             'minecraft:custom_name': text(f'{rune["name"]} Rune', COLORS[rune['rarity']]),
             'minecraft:lore': ['', *lore]}
 
 
-BLANK_WILD = {'minecraft:custom_data': {'wild_rune': 'new'}, 'minecraft:item_model': 'runes:wild',
+DUST = {**NO_EGG, 'minecraft:custom_data': {'rune_dust': True}, 'minecraft:item_model': 'runes:dust',
+        'minecraft:custom_name': text('Rune Dust', '#F2DFB0'), 'minecraft:lore': [text('For crafting runes', '#8FA6AD')]}
+BLANK_WILD = {**NO_EGG, 'minecraft:max_stack_size': 1, 'minecraft:custom_data': {'wild_rune': 'new'}, 'minecraft:item_model': 'runes:wild',
               'minecraft:tooltip_style': 'runes:wild', 'minecraft:custom_name': text('Wild Rune', COLORS['wild']),
               'minecraft:lore': ['', text('Random stats', GOOD)]}
 TABLE = {'minecraft:custom_data': {'rune_table': True}, 'minecraft:item_name': {'text': 'Rune Table'},
@@ -87,15 +102,52 @@ def loot_table(item, components):
         'functions': [{'function': 'minecraft:set_components', 'components': components}]}]}]}
 
 
-def drops():
+def drops(rarities):
     """A random rune; settings.json says how often each rarity comes."""
     by_rarity = {}
     for key, rune in SETTINGS['runes'].items():
-        by_rarity.setdefault(rune['rarity'], []).append(key)
+        if rune['rarity'] in rarities:
+            by_rarity.setdefault(rune['rarity'], []).append(key)
     return {'type': 'minecraft:command', 'pools': [{'rolls': 1, 'entries': [
         {'type': 'minecraft:loot_table', 'value': f'runes:{key}',
          'weight': max(1, round(SETTINGS['drop_weights'][rarity] * 100 / len(keys)))}
         for rarity, keys in by_rarity.items() for key in keys]}]}
+
+
+def recipes():
+    """All crafting recipes as {name: recipe}."""
+    def shaped(pattern, key, item, components, count=1):
+        return {'type': 'minecraft:crafting_shaped', 'category': 'misc', 'pattern': pattern, 'key': key,
+                'result': {'id': item, 'components': components, 'count': count}}
+
+    def shapeless(ingredients, item, components, count=1, group=None):
+        return {'type': 'minecraft:crafting_shapeless', 'category': 'misc', **({'group': group} if group else {}),
+                'ingredients': ingredients, 'result': {'id': item, 'components': components, 'count': count}}
+
+    dust = SETTINGS['dust']
+    result = {
+        'table': shaped(['ALA', 'LBL', 'ALA'],
+                        {'A': 'minecraft:amethyst_shard', 'L': 'minecraft:lapis_lazuli', 'B': 'minecraft:barrel'},
+                        'minecraft:barrel', TABLE),
+        'wild': shaped(['AAA', 'AEA', 'AAA'], {'A': 'minecraft:amethyst_block', 'E': 'minecraft:echo_shard'},
+                       WILD_ITEM, BLANK_WILD),
+        'break_wild': shapeless([WILD_ITEM], DUST_ITEM, DUST, dust['from_breaking']['wild'], 'rune_dust')}
+    for key, rune in SETTINGS['runes'].items():
+        components, item, cost = rune_components(key), rune['base_item'], dust['for_crafting'][rune['rarity']]
+        if not 1 <= cost <= 8:
+            raise ValueError('settings.json: dust for_crafting must be from 1 to 8, to fit into the crafting table')
+        result[f'break_{key}'] = shapeless([item], DUST_ITEM, DUST, dust['from_breaking'][rune['rarity']], 'rune_dust')
+        result[f'make_{key}'] = shapeless([DUST_ITEM] * cost + [rune['fits']], item, components)
+        # Like smithing templates
+        key_items = {'D': 'minecraft:diamond', 'R': item, 'F': rune['fits']}
+        result[f'copy_{key}'] = shaped(['DRD', 'DFD', 'DDD'], key_items, item, components, 2)
+    return result
+
+
+def unlock(item, names):
+    """Show recipes in the recipe book once a player has the item."""
+    return {'criteria': {'has_it': {'trigger': 'minecraft:inventory_changed', 'conditions': {'items': [{'items': item}]}}},
+            'rewards': {'recipes': [f'runes:{name}' for name in names]}}
 
 
 def snbt(value):
@@ -103,12 +155,16 @@ def snbt(value):
     return json.dumps(value, ensure_ascii=False).replace(': true', ': 1b')
 
 
+def killed(version, monsters):
+    """The condition of an advancement for killing one of these monsters."""
+    entity = 'minecraft:entity_type' if at_least(version, ENTITY_TYPE) else 'type'
+    condition = {'condition': 'minecraft:entity_properties', 'entity': 'this', 'predicate': {entity: monsters}}
+    return rename_loot_keys(condition) if at_least(version, NEW_LOOT_KEYS) else [condition]
+
+
 def words(version):
     """What the $WORDS in the datapack stand for."""
     kind = 'type' if at_least(version, NEW_LOOT_KEYS) else 'function'
-    entity = 'minecraft:entity_type' if at_least(version, ENTITY_TYPE) else 'type'
-    monster = {'condition': 'minecraft:entity_properties', 'entity': 'this', 'predicate': {entity: '#runes:monsters'}}
-    monster = rename_loot_keys(monster) if at_least(version, NEW_LOOT_KEYS) else [monster]
 
     def data(tag):
         return snbt({kind: 'minecraft:set_custom_data', 'tag': tag})
@@ -238,23 +294,30 @@ def words(version):
              'execute store result storage runes: show.jump int 1 run scoreboard players get #part runes']
     lore = snbt([entry for entry, (name, *_) in zip(sheet, shown) if name in ('crit_chance', 'crit_damage', 'status_chance')])
     tell = snbt([part for entry in sheet for part in (*(entry[1:] if isinstance(entry, list) else [entry]), '\n')][:-1])
-    own = {'socketed': False, 'wild_slot': False, 'fresh': False}
 
     def in_inventory(match, modifier):
         return '\n'.join(f'execute if items entity @s container.{slot} *[custom_data~{match}] '
                          f'run item modify entity @s container.{slot} {modifier}' for slot in range(36))
-    free = data(own).replace(': false', ': 0b')
+    free = data(FREE_RUNE).replace(': false', ': 0b')
     unused = [slot for slot in range(27) if slot not in (SWORD, INFO, OLD, BUTTON, NEW, *SOCKETS)]
 
     def fill(slot, condition=''):
         return (f'execute {condition}unless items block ~ ~ ~ container.{slot} *[custom_data~{{table_part:1b}}] '
                 f'run function runes:table/fill {{slot:{slot}}}')
-    wild = ('minecraft:paper[custom_data={rune:$(rune)},item_model="runes:wild",tooltip_style="runes:wild",'
+    wild = (WILD_ITEM + '[!entity_data,custom_data={rune:$(rune),socketed:0b,wild_slot:0b,fresh:0b},item_model="runes:wild",tooltip_style="runes:wild",'
             f'max_stack_size=1,custom_name={snbt(text("$(a)$(b) Rune", COLORS["wild"]))},lore=$(lore)]')
     cost = SETTINGS['reroll_cost']
+
+    def old(where):
+        return f'execute if items {where} minecraft:paper[custom_data~{{rune:{{}}}}] run function runes:old/convert {{where:"{where}"}}'
+
+    def convert(key, item, stack):
+        modifier = ','.join([function('set_item', f'item:"{item}"'), data(FREE_RUNE).replace(': false', ': 0b'),
+                             function('set_components', 'components:' + snbt({**NO_EGG, 'minecraft:max_stack_size': stack}))])
+        return f'$execute if items $(where) *[custom_data~{{rune:{{id:"{key}"}}}}] run return run item modify $(where) [{modifier}]'
     return {
         '$PLAYER_ATTACK': ('#' if at_least(version, NEW_LOOT_KEYS) else '') + 'minecraft:is_player_attack',
-        '$MONSTER': json.dumps(monster), '$DROP_CHANCE': SETTINGS['drop_chance_percent'],
+        '$MONSTER': json.dumps(killed(version, '#runes:monsters')), '$DROP_CHANCE': SETTINGS['drop_chance_percent'],
         '$EFFECT_SCORES': '\n'.join(f'scoreboard objectives add runes.{e} dummy\nscoreboard objectives add runes.{e}_damage dummy\n'
                                     f'scoreboard objectives add runes.{e}_waiting dummy'
                                     for e in EFFECTS),
@@ -288,6 +351,11 @@ def words(version):
         '$IN_WILD_SLOT': data({'socketed': True, 'wild_slot': True, 'fresh': False}).replace(': false', ': 0b'),
         '$FRESH': data({'socketed': True, 'wild_slot': True, 'fresh': True}), '$FREE': free,
         '$OWN': in_inventory('{socketed:1b,wild_slot:0b}', free), '$OWN_WILD': in_inventory('{wild_slot:1b}', free),
+        '$ONE': function('set_count', 'count:1'),
+        '$OLD_IN_INVENTORY': '\n'.join(old(f'entity @s container.{slot}') for slot in range(36)),
+        '$OLD_IN_TABLE': '\n'.join(old(f'block ~ ~ ~ container.{slot}') for slot in (*SOCKETS, OLD, NEW)),
+        '$CONVERT': '\n'.join([*(convert(key, rune['base_item'], STACK) for key, rune in SETTINGS['runes'].items()),
+                                convert('wild', WILD_ITEM, 1)]),
         '$FILL': '\n'.join([fill(slot) for slot in unused]
                            + [fill(slot, 'if score #sword runes matches 0 ') for slot in (INFO, *SOCKETS)]
                            + [fill(NEW, 'if score #new runes matches 0 ')]),
@@ -302,31 +370,55 @@ def words(version):
     }
 
 
+def add_sources(version, files, loot):
+    """Monsters and chests that give a certain rune: one advancement each, which calls one function."""
+    triggers = {
+        'monsters': lambda name: {'trigger': 'minecraft:player_killed_entity',
+                                  'conditions': {'entity': killed(version, name)}},
+        # When a player is the first to open the chest
+        'chests': lambda name: {'trigger': 'minecraft:player_generates_container_loot',
+                                'conditions': {'loot_tables' if at_least(version, NEW_LOOT_KEYS) else 'loot_table': name}}}
+    for group, trigger in triggers.items():
+        for name, spec in SETTINGS[group].items():
+            if spec['gives'] not in loot:
+                raise ValueError(f'settings.json: {name} gives {spec["gives"]!r}, which is no rune or rarity')
+            path = f'{group}/' + name.split(':')[-1].removeprefix('chests/')
+            files[f'data/runes/advancement/{path}.json'] = to_json({
+                'criteria': {'it': trigger(name)}, 'rewards': {'function': f'runes:{path}'}})
+            files[f'data/runes/function/{path}.mcfunction'] = (
+                f'advancement revoke @s only runes:{path}\n'
+                'execute store result score #roll runes run random value 1..100\n'
+                f'execute if score #roll runes matches ..{spec["chance_percent"]} '
+                f'run function runes:found {{loot:"{spec["gives"]}"}}\n').encode()
+
+
 def datapack(version):
     """The finished datapack as {path: bytes}."""
+    runes = {key: rune_components(key) for key in SETTINGS['runes']}  # first, because it explains mistakes
     values = words(version)
     files = ADDON.datapack(version, values)
     folder = 'data/runes/loot_table/'
-    for key in SETTINGS['runes']:
-        files[f'{folder}{key}.json'] = to_json(loot_table('minecraft:paper', rune_components(key)))
+    for key, components in runes.items():
+        files[f'{folder}{key}.json'] = to_json(loot_table(SETTINGS['runes'][key]['base_item'], components))
     files[f'{folder}table.json'] = to_json(loot_table('minecraft:barrel', TABLE))
-    files[f'{folder}drop.json'] = to_json(drops())
+    files[f'{folder}dust.json'] = to_json(loot_table(DUST_ITEM, DUST))
+    rarities = list(SETTINGS['drop_weights'])
+    pools = {'any': rarities, **{rarity: [rarity] for rarity in rarities}}
+    for name, included in pools.items():
+        files[f'{folder}{name}.json'] = to_json(drops(included))
+    add_sources(version, files, {*pools, *SETTINGS['runes']})
     if at_least(version, NEW_LOOT_KEYS):
         for path in [p for p in files if p.startswith((folder, 'data/runes/predicate/'))]:
             files[path] = to_json(rename_loot_keys(json.loads(files[path])))
-    recipes = {
-        'table': (['ALA', 'LBL', 'ALA'], {'A': 'minecraft:amethyst_shard', 'L': 'minecraft:lapis_lazuli', 'B': 'minecraft:barrel'},
-                  {'id': 'minecraft:barrel', 'components': TABLE}),
-        'wild': (['AAA', 'AEA', 'AAA'], {'A': 'minecraft:amethyst_block', 'E': 'minecraft:echo_shard'},
-                 {'id': 'minecraft:paper', 'components': BLANK_WILD})}
-    for name, (pattern, key, result) in recipes.items():
-        files[f'data/runes/recipe/{name}.json'] = to_json({
-            'type': 'minecraft:crafting_shaped', 'category': 'misc', 'pattern': pattern, 'key': key,
-            'result': {**result, 'count': 1}})
-    files['data/runes/advancement/recipes.json'] = to_json({
-        'criteria': {'has_amethyst': {'trigger': 'minecraft:inventory_changed', 'conditions': {
-            'items': [{'items': 'minecraft:amethyst_shard'}]}}},
-        'rewards': {'recipes': [f'runes:{name}' for name in recipes]}})
+    for name, recipe in recipes().items():
+        files[f'data/runes/recipe/{name}.json'] = to_json(recipe)
+    unlocks = {'amethyst': unlock('minecraft:amethyst_shard', ['table', 'wild']),
+               'dust': unlock(DUST_ITEM, [f'make_{key}' for key in SETTINGS['runes']]),
+               'wild': unlock(WILD_ITEM, ['break_wild'])}
+    unlocks.update({key: unlock(rune['base_item'], [f'break_{key}', f'copy_{key}'])
+                    for key, rune in SETTINGS['runes'].items()})
+    for name, advancement in unlocks.items():
+        files[f'data/runes/advancement/recipes/{name}.json'] = to_json(advancement)
     return files
 
 

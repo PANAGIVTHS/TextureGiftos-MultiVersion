@@ -1,6 +1,27 @@
 {
   "drop_chance_percent": 5,
-  "drop_weights": {"common": 60, "uncommon": 30, "rare": 10},
+  "drop_weights": {"common": 30, "uncommon": 50, "rare": 20},
+  "monsters": {
+    "minecraft:blaze": {"chance_percent": 5, "gives": "ember"},
+    "minecraft:cave_spider": {"chance_percent": 5, "gives": "venom"},
+    "minecraft:wither_skeleton": {"chance_percent": 5, "gives": "wither"},
+    "minecraft:elder_guardian": {"chance_percent": 100, "gives": "rare"},
+    "minecraft:warden": {"chance_percent": 100, "gives": "rare"},
+    "minecraft:wither": {"chance_percent": 100, "gives": "rare"},
+    "minecraft:ender_dragon": {"chance_percent": 100, "gives": "rare"}
+  },
+  "chests": {
+    "minecraft:chests/ancient_city": {"chance_percent": 25, "gives": "rare"},
+    "minecraft:chests/end_city_treasure": {"chance_percent": 15, "gives": "any"},
+    "minecraft:chests/nether_bridge": {"chance_percent": 15, "gives": "any"},
+    "minecraft:chests/trial_chambers/corridor": {"chance_percent": 15, "gives": "any"},
+    "minecraft:chests/trial_chambers/entrance": {"chance_percent": 15, "gives": "any"},
+    "minecraft:chests/trial_chambers/intersection": {"chance_percent": 15, "gives": "any"}
+  },
+  "dust": {
+    "from_breaking": {"common": 1, "uncommon": 2, "rare": 3, "wild": 3},
+    "for_crafting": {"common": 4, "uncommon": 6, "rare": 8}
+  },
   "jump_crit_chance": 100,
   "reroll_cost": 8,
   "weapons": {
@@ -53,20 +74,20 @@
     "wither": {"percent_of_hit": 150, "seconds": 6}
   },
   "runes": {
-    "heavy_edge": {"name": "Heavy Edge", "rarity": "common", "damage": 10},
-    "reckless": {"name": "Reckless", "rarity": "rare", "damage": 20, "attack_speed": -10},
-    "hawk_eye": {"name": "Hawk Eye", "rarity": "uncommon", "crit_chance": 25},
-    "deep_cut": {"name": "Deep Cut", "rarity": "rare", "crit_damage": 12},
-    "sharp_focus": {"name": "Sharp Focus", "rarity": "rare", "crit_chance": 10, "crit_damage": 8},
-    "glass_edge": {"name": "Glass Edge", "rarity": "rare", "crit_damage": 16, "status_chance": -20},
-    "quick_hands": {"name": "Quick Hands", "rarity": "uncommon", "attack_speed": 10},
-    "light_grip": {"name": "Light Grip", "rarity": "rare", "attack_speed": 5, "crit_chance": 12},
-    "wild_swing": {"name": "Wild Swing", "rarity": "rare", "attack_speed": 15, "crit_chance": -15},
-    "open_wound": {"name": "Open Wound", "rarity": "uncommon", "status_chance": 50},
-    "deep_wound": {"name": "Deep Wound", "rarity": "uncommon", "status_damage": 25},
-    "ember": {"name": "Ember", "rarity": "rare", "effect": "flame", "status_chance": 30},
-    "venom": {"name": "Venom", "rarity": "rare", "effect": "poison", "status_chance": 30},
-    "wither": {"name": "Wither", "rarity": "rare", "effect": "wither", "status_chance": 30}
+    "heavy_edge": {"name": "Heavy Edge", "rarity": "common", "fits": "minecraft:iron_block", "base_item": "minecraft:iron_golem_spawn_egg", "damage": 10},
+    "reckless": {"name": "Reckless", "rarity": "rare", "fits": "minecraft:tnt", "base_item": "minecraft:creeper_spawn_egg", "damage": 20, "attack_speed": -10},
+    "hawk_eye": {"name": "Hawk Eye", "rarity": "uncommon", "fits": "minecraft:spyglass", "base_item": "minecraft:parrot_spawn_egg", "crit_chance": 25},
+    "deep_cut": {"name": "Deep Cut", "rarity": "rare", "fits": "minecraft:diamond", "base_item": "minecraft:vindicator_spawn_egg", "crit_damage": 12},
+    "sharp_focus": {"name": "Sharp Focus", "rarity": "rare", "fits": "minecraft:ender_eye", "base_item": "minecraft:enderman_spawn_egg", "crit_chance": 10, "crit_damage": 8},
+    "glass_edge": {"name": "Glass Edge", "rarity": "rare", "fits": "minecraft:tinted_glass", "base_item": "minecraft:squid_spawn_egg", "crit_damage": 16, "status_chance": -20},
+    "quick_hands": {"name": "Quick Hands", "rarity": "uncommon", "fits": "minecraft:sugar", "base_item": "minecraft:rabbit_spawn_egg", "attack_speed": 10},
+    "light_grip": {"name": "Light Grip", "rarity": "rare", "fits": "minecraft:feather", "base_item": "minecraft:chicken_spawn_egg", "attack_speed": 5, "crit_chance": 12},
+    "wild_swing": {"name": "Wild Swing", "rarity": "rare", "fits": "minecraft:wind_charge", "base_item": "minecraft:breeze_spawn_egg", "attack_speed": 15, "crit_chance": -15},
+    "open_wound": {"name": "Open Wound", "rarity": "uncommon", "fits": "minecraft:cactus", "base_item": "minecraft:polar_bear_spawn_egg", "status_chance": 50},
+    "deep_wound": {"name": "Deep Wound", "rarity": "uncommon", "fits": "minecraft:fermented_spider_eye", "base_item": "minecraft:wolf_spawn_egg", "status_damage": 25},
+    "ember": {"name": "Ember", "rarity": "rare", "fits": "minecraft:blaze_rod", "base_item": "minecraft:blaze_spawn_egg", "effect": "flame", "status_chance": 30},
+    "venom": {"name": "Venom", "rarity": "rare", "fits": "minecraft:poisonous_potato", "base_item": "minecraft:cave_spider_spawn_egg", "effect": "poison", "status_chance": 30},
+    "wither": {"name": "Wither", "rarity": "rare", "fits": "minecraft:wither_skeleton_skull", "base_item": "minecraft:wither_skeleton_spawn_egg", "effect": "wither", "status_chance": 30}
   },
   "wild_rune": {
     "bad_stat_chance_percent": 50,
