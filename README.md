@@ -10,6 +10,7 @@ Works on every version from **1.20.1 to 26.4.1**.
 - [Damage numbers](addons/damage_numbers/README.md): see how much damage you do
 - [Health bars](addons/health_bars/README.md): see how much health a mob has left
 - [Runes](addons/runes/README.md): stats for weapons, and runes that make them stronger
+- [Dragonslayer](addons/dragonslayer/README.md): a huge sword that gets stronger with every boss it kills
 - [If something does not work](#if-something-does-not-work)
 - [How the project works](#how-the-project-works): for changing the tools
 
@@ -243,6 +244,7 @@ Edit `assets/` and `pack.json`. The tools turn them into one ZIP per Minecraft v
 | `addons/tenryu/` | Tenryū’s Shriek for survival: extra art for the pack, and a separate datapack with its own guide |
 | `addons/damage_numbers/` | Damage numbers: digits for the pack, and a separate datapack with its own guide |
 | `addons/health_bars/` | Health bars: art for the pack, and a separate datapack with its own guide |
+| `addons/dragonslayer/` | The Dragonslayer for survival: a separate datapack with its own guide |
 | `addons/runes/` | Runes and the rune table: art for the pack, and a separate datapack with its own guide |
 | `tools/setup.py` | Installs the packs for one world |
 | `versions/` | The finished packs. Generated, so never edit them |
@@ -288,7 +290,7 @@ For each version, the build:
 2. adapts copies of the models to that version (`tools/convert.py`);
 3. checks the result and stops if something is wrong (`tools/validate.py`).
 
-`tools/tenryu.py`, `tools/damage_numbers.py`, `tools/health_bars.py` and `tools/runes.py` build the datapacks. `tools/config.py` lists what changed in which Minecraft version. Start there when a new
+`tools/tenryu.py`, `tools/damage_numbers.py`, `tools/health_bars.py`, `tools/runes.py` and `tools/dragonslayer.py` build the datapacks. `tools/config.py` lists what changed in which Minecraft version. Start there when a new
 version breaks something. `tools/vanilla_items.json` holds Minecraft's own item files,
 so that items without a special name keep their normal look.
 

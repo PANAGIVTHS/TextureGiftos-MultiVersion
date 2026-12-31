@@ -1,0 +1,46 @@
+{
+  "name": "Dragonslayer",
+  "name_color": "#D8DDE2",
+  "lore": "Too big and too heavy to be called a sword, it is only a heap of iron.",
+  "finished_lore": "It was only a heap of iron until it killed everything people were afraid of.",
+  "must_kill": {
+    "minecraft:elder_guardian": "Elder Guardian",
+    "minecraft:warden": "Warden",
+    "minecraft:wither": "Wither",
+    "minecraft:ender_dragon": "Ender Dragon"
+  },
+  "wide_cut": {"range_blocks": 4.5, "percent_of_hit": 100},
+  "materials": {
+    "heap": {
+      "name": "Heap of Iron",
+      "name_color": "#B9C0C7",
+      "lore": "So much iron that it is hard to lift.",
+      "looks_like": "minecraft:heavy_core"
+    },
+    "hilt": {
+      "name": "Struggler’s Grip",
+      "name_color": "#B9C0C7",
+      "lore": "A hilt made for a sword that nobody should be able to swing.",
+      "looks_like": "minecraft:mace"
+    }
+  },
+  "recipes": {
+    "heap": {
+      "pattern": ["BIB", "ILI", "BIB"],
+      "key": {"B": "minecraft:iron_block", "I": "minecraft:iron_ingot", "L": "minecraft:lodestone"}
+    },
+    "hilt": {
+      "pattern": ["III", "CSC", " R "],
+      "key": {
+        "I": "minecraft:iron_ingot",
+        "C": "minecraft:iron_chain",
+        "S": "minecraft:nether_star",
+        "R": ["minecraft:exposed_lightning_rod", "minecraft:waxed_exposed_lightning_rod"]
+      }
+    },
+    "sword": {
+      "pattern": ["  H", "EH ", "GE "],
+      "key": {"H": "heap", "E": "echothyst", "G": "hilt"}
+    }
+  }
+}

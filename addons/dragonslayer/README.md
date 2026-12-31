@@ -1,0 +1,58 @@
+# Dragonslayer
+
+A huge, slow sword that starts as a heap of iron and gets stronger with every boss it kills. For
+Minecraft **1.21.9 and newer**, without mods. Needs the [runes](../runes/README.md) and
+[Tenryū](../tenryu/README.md) addons.
+
+## Install
+
+The setup script in the main project folder does everything, also for a server folder:
+
+```bash
+python tools/setup.py "C:/Users/YOU/AppData/Roaming/.minecraft" "My World"
+```
+
+Every player needs the normal [TextureGiftos pack](../../versions) for the looks.
+
+## Recipes
+
+| Item | Pattern | Ingredients |
+|---|---|---|
+| Heap of Iron | `BIB` `ILI` `BIB` | B iron block, I iron ingot, L lodestone |
+| Struggler’s Grip | `III` `CSC` `_R_` | I iron ingot, C iron chain, S nether star, R exposed lightning rod |
+| Dragonslayer | `__H` `EH_` `GE_` | H Heap of Iron, E [Echothyst](../tenryu/README.md#recipes), G Struggler’s Grip |
+
+`_` is an empty slot.
+
+## Making it stronger
+
+Kill each of these once **with the sword**: Elder Guardian, Warden, Wither, Ender Dragon. The order
+does not matter, and the tooltip shows which ones are done.
+
+- The last hit must come from the sword: a normal hit, a crit, the wide cut, or burning, poison and
+  withering from its runes while you hold it.
+- The same boss counts only once. The kills belong to the sword, not to the player.
+
+| Bosses killed | Damage | Crit chance | Crit damage | Hits per second |
+|---|---|---|---|---|
+| 0 | 12 | 20% | 1.8x | 0.8 |
+| 1 | 14 | 25% | 1.8x | 0.8 |
+| 2 | 16 | 30% | 1.8x | 0.8 |
+| 3 | 18 | 35% | 1.8x | 0.8 |
+| 4 | 20 | 40% | 1.8x | 0.8 |
+
+## Wide cut
+
+A full swing that hits something also hits everything else in front of you, up to 4.5 blocks away and
+to both sides, as hard as the first one. Each mob gets its own crit and effects. Your pets are safe.
+The sword also reaches 1.5 blocks further than others. A swing that hits nothing cannot cut: Minecraft
+does not tell datapacks about it.
+
+With cheats on, `/function dragonslayer:give` gives you everything.
+
+## Changing it
+
+- Names, lore, recipes, bosses and the wide cut: `settings.json` here, then `python tools/dragonslayer.py`.
+- Stats: `dragonslayer_0` to `dragonslayer_4` in `addons/runes/settings.json`, then
+  `python tools/runes.py` and `python tools/dragonslayer.py`. To try something in the game first:
+  `/function runes:base {weapon:"dragonslayer_4",stat:"damage",value:25}`

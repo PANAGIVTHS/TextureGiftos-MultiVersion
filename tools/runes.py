@@ -30,7 +30,8 @@ BASE = {'damage': ('damage', 100), 'crit_chance': ('crit_chance', 10), 'crit_dam
 # Crit levels, with the colors of the damage numbers
 TIERS = [('Normal', '#FFFFFF'), ('Gold', '#FFD84A'), ('Orange', '#FF9A3D'), ('Red', '#FF5A4A'),
          ('Red !', '#FF5A4A'), ('Red !!', '#FF5A4A'), ('Red !!!', '#FF5A4A')]
-OPTIONAL = {'jump_crit_chance': ('jump_crit_chance', 10)}  # otherwise the one for all weapons counts
+# These can be left out: the crit chance for all weapons counts then, and the normal reach
+OPTIONAL = {'jump_crit_chance': ('jump_crit_chance', 10), 'reach': ('reach', 100)}
 COLORS = {'common': '#F0C9A0', 'uncommon': '#E8F1F7', 'rare': '#FFE28A', 'wild': '#E6CCFF'}
 GOOD, BAD = '#D8E2E8', '#FF8A8A'
 
@@ -234,7 +235,8 @@ def words(version):
     def attribute(name, amount):
         return (f'{{type:"minecraft:{name}",id:"minecraft:base_{name}",amount:{amount}d,'
                 'operation:"add_value",slot:"mainhand"}')
-    modifiers = attribute('attack_damage', '$(damage_bonus)') + ',' + attribute('attack_speed', '$(speed_bonus)')
+    modifiers = ','.join([attribute('attack_damage', '$(damage_bonus)'), attribute('attack_speed', '$(speed_bonus)'),
+                          attribute('entity_interaction_range', '$(reach)')])
     def function(name, rest):
         return f'{{{kind}:"minecraft:{name}",{rest}}}'
     numbers = (function('set_components', f'components:{{"minecraft:attribute_modifiers":[{modifiers}]}}') + ','
