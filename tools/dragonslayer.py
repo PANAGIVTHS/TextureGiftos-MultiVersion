@@ -22,8 +22,12 @@ from tenryu import BASE_ITEMS as TENRYU_ITEMS, LONGEST_LINE, TOOLTIP_WIDTH, modi
 
 ADDON = Addon(ROOT / 'addons/dragonslayer', 'Dragonslayer_Datapack', 'Dragonslayer')
 SETTINGS = json.loads((ADDON.folder / 'settings.json').read_text(encoding='utf-8'))
-# Inside, it is an axe: Minecraft shows its own small sweep with every sword
-SWORD = 'minecraft:netherite_axe'
+# Inside, it is a music disc. Minecraft shows its own small sweep with every sword, and decides by
+# the kind of item what can be enchanted, so this must be one that is no weapon, is in no recipe and
+# does nothing when it is used. Only this disc can get the enchantments of swords besides real swords.
+SWORD = 'minecraft:music_disc_11'
+SWORD_KIND = {'!minecraft:jukebox_playable': {}, 'minecraft:enchantable': {'value': 15}}  # 15 like netherite
+MELEE_TAG = '1.21.11'  # item tag enchantable/melee_weapon; before, there was enchantable/sword
 LOOKS = sorted({file.stem.removeprefix('cut_').rstrip('0123456789')
                 for file in (ADDON.folder / 'resourcepack/assets/dragonslayer/items').glob('cut_*.json')})
 LOOK_FRAMES = 7
@@ -47,8 +51,8 @@ BOSS_PICTURES = ('elder_guardian', 'warden', 'wither', 'ender_dragon')  # in tex
 BOSS_ROWS = ((0, 3), (1, 2))  # columns: these fit next to each other
 PICTURE_WIDTH, COLUMN_GAP = 15, 10
 HIDDEN = {'hidden_components': ['minecraft:attribute_modifiers', 'minecraft:enchantments', 'minecraft:unbreakable']}
-# Raise this when the tooltip changes: swords made before get the new one when they are held
-TOOLTIP_VERSION = 1
+# Raise this when the tooltip or the kind of item changes: swords made before are updated when they are held
+TOOLTIP_VERSION = 2
 
 
 def boss_id(entity):
@@ -166,7 +170,7 @@ def sword_components(version):
                                           modifier('attack_speed', stats['attacks_per_second'] - 4),
                                           modifier('entity_interaction_range', stats.get('reach', 0))],
         'minecraft:unbreakable': {}, 'minecraft:rarity': 'epic',
-        '!minecraft:tool': {}, 'minecraft:weapon': {},  # not good at chopping wood or against shields
+        **SWORD_KIND, 'minecraft:weapon': {},
         'minecraft:tooltip_display': HIDDEN,
     }
     if at_least(version, SWING_ANIMATION):
@@ -233,7 +237,10 @@ def words(version):
                            f'show.lore set value {runes.snbt(lore(level))}' for level in range(len(bosses) + 1)),
         '$COUNT_KILLS': '\n'.join(f'execute {held(boss)} run scoreboard players add #level dragonslayer 1' for boss in bosses),
         '$BOSS_LINES': '\n'.join(boss_lines), '$TOOLTIP_VERSION': TOOLTIP_VERSION,
-        '$NEW_LEVEL': f'[{{{kind}:"minecraft:set_custom_data",tag:{{weapon:"dragonslayer_$(level)",runes_rev:0,'
+        # Keeps everything on the item, also its enchantments
+        '$NEW_LEVEL': f'[{{{kind}:"minecraft:set_item",item:"{SWORD}"}},'
+                      f'{{{kind}:"minecraft:set_components",components:{runes.snbt(SWORD_KIND)}}},'
+                      f'{{{kind}:"minecraft:set_custom_data",tag:{{weapon:"dragonslayer_$(level)",runes_rev:0,'
                       f'dragonslayer_tooltip:{TOOLTIP_VERSION}}}}},'
                       f'{{{kind}:"minecraft:set_components",components:{{"minecraft:tooltip_style":"dragonslayer:kills_$(level)",'
                       f'"minecraft:tooltip_display":{runes.snbt(HIDDEN)}}}}},'
@@ -277,6 +284,9 @@ def datapack(version):
         files[f'data/dragonslayer/function/{path}.mcfunction'] = (
             f'advancement revoke @s only dragonslayer:{path}\n'
             f'function dragonslayer:killed {{id:"{boss_id(entity)}",name:"{name}"}}\n').encode()
+    melee = 'melee_weapon' if at_least(version, MELEE_TAG) else 'sword'
+    for name in (melee, 'fire_aspect', 'sharp_weapon', 'weapon', 'durability', 'vanishing'):
+        files[f'data/minecraft/tags/item/enchantable/{name}.json'] = to_json({'values': [SWORD]})
     files['data/dragonslayer/advancement/recipes.json'] = to_json({
         **runes.unlock('minecraft:lodestone', []),
         'rewards': {'recipes': [f'dragonslayer:{key}' for key in SETTINGS['recipes']]}})

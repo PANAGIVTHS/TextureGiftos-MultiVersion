@@ -47,6 +47,17 @@ An eclipse over the sword. With every boss the sun closes a bit more, one of the
 lights up and the blade gets bloodier. Damage, crit chance and speed include the runes. Swords made before
 this tooltip existed get it as soon as you hold them. Enchantments work but are not shown in it.
 
+## Enchanting
+
+Use an anvil with enchanted books, or an enchanting table. It takes the enchantments of swords, such as
+Knockback, Fire Aspect, Looting and Sharpness. Normal axes stay as they are.
+
+- Knockback and Fire Aspect also work on everything the wide cut hits, with two exceptions: other players
+  and the Ender Dragon only get them when you hit them directly.
+- Hold a Dragonslayer from before this change in your hand once. Then it can be enchanted too, and keeps
+  its bosses, runes and enchantments.
+- Sweeping Edge does nothing on it. Only 1.21.9 and 1.21.10 let you add it.
+
 ## Wide cut
 
 A hit with the fully charged sword also hits everything else in a cone of 160° in front of you, as hard as the first mob. Each
@@ -73,14 +84,15 @@ To add one, put 7 pictures named `cut_NAME0` to `cut_NAME6` into `resourcepack/`
 
 With cheats on, `/function dragonslayer:give` gives you everything.
 
-The sword counts as an axe for Minecraft, so right-clicking a log strips it.
+Inside, the sword is the music disc `11`, because Minecraft decides by the kind of item what can be
+enchanted. So real discs `11` take these enchantments in an anvil too.
 
 ## Changing it
 
 - Names, lore, recipes and the wide cut: `settings.json` here, then `python tools/dragonslayer.py`. The four
   bosses have pictures in the tooltip, so others need new art.
 - The tooltip art is in `resourcepack/`. After changing it, run `python tools/build_pack.py`. When you change
-  its text, raise `TOOLTIP_VERSION` in `tools/dragonslayer.py` so that existing swords get it too.
+  its text or the item inside, raise `TOOLTIP_VERSION` in `tools/dragonslayer.py` so that existing swords get it too.
 - Stats: `dragonslayer_0` to `dragonslayer_4` in `addons/runes/settings.json`, then
   `python tools/runes.py` and `python tools/dragonslayer.py`. To try something in the game first:
   `/function runes:base {weapon:"dragonslayer_4",stat:"damage",value:25}`

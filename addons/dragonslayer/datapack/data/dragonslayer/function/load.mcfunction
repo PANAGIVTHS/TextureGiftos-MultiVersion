@@ -3,6 +3,7 @@ scoreboard objectives add dragonslayer dummy
 scoreboard players set #scale dragonslayer $LOOK_SCALE
 scoreboard players set #ahead dragonslayer $LOOK_AHEAD
 scoreboard players set #up dragonslayer 1500
+scoreboard players set #1000 dragonslayer 1000
 # How the wide cut looks: from settings.json, unless an admin chose another one
 data modify storage dragonslayer: looks set value $LOOKS
 data modify storage dragonslayer: look.name set value "$DEFAULT_LOOK"
