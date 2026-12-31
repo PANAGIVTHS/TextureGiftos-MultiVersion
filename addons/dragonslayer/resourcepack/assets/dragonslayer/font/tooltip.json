@@ -1,0 +1,37 @@
+{
+ "providers": [
+  {
+   "type": "bitmap",
+   "file": "dragonslayer:font/hide_name.png",
+   "height": 24,
+   "ascent": 21,
+   "chars": [
+    "\ue050",
+    "\ue051",
+    "\ue052",
+    "\ue053",
+    "\ue054"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "dragonslayer:font/bosses.png",
+   "height": 14,
+   "ascent": 7,
+   "chars": [
+    "\ue060\ue061\ue062\ue063",
+    "\ue064\ue065\ue066\ue067"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "dragonslayer:font/bosses.png",
+   "height": 14,
+   "ascent": 3,
+   "chars": [
+    "\ue070\ue071\ue072\ue073",
+    "\ue074\ue075\ue076\ue077"
+   ]
+  }
+ ]
+}

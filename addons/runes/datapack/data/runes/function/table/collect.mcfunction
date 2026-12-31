@@ -12,6 +12,7 @@ execute if data storage runes: sword.tenryu run function runes:table/write_tenry
 execute unless data storage runes: sword.tenryu run function runes:table/write_item with storage runes: show
 execute unless data storage runes: sword.tenryu unless data storage runes: item.components."minecraft:lore" run function runes:table/write_lore with storage runes: show
 execute unless data storage runes: sword.tenryu if data storage runes: sword.runes_lore run function runes:table/write_lore with storage runes: show
+function #runes:stats {where:"block ~ ~ ~ container.10"}
 # The sheet under the weapon shows all its stats
 function runes:table/write_info with storage runes: show
 # A rune that was taken out now belongs to the player

@@ -1,6 +1,9 @@
 {
   "name": "Dragonslayer",
   "name_color": "#D8DDE2",
+  "subtitle": "Heap of Iron",
+  "finished_subtitle": "Slayer of Monsters",
+  "subtitle_color": "#E5382C",
   "lore": "Too big and too heavy to be called a sword, it is only a heap of iron.",
   "finished_lore": "It was only a heap of iron until it killed everything people were afraid of.",
   "must_kill": {
