@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Build the mobs datapack: a knight and a troll that the NPC engine NpcsMC (Phantom) moves.
+"""Build the mobs datapack: a knight and a troll, with the NPC engine NpcsMC (Phantom) that moves them.
 
   python tools/mobs.py                     build every version
   python tools/mobs.py --version 26.4.1    build one version (repeatable)
   python tools/mobs.py --check             check everything, write nothing
-  python tools/mobs.py --scripts FOLDER    first compile addons/mobs/scripts, with the NpcsMC project in FOLDER
+  python tools/mobs.py --scripts FOLDER    first compile addons/mobs/scripts and update the engine, with the
+                                           NpcsMC project in FOLDER
 
 Models and animations are in addons/mobs/models (open them in Blockbench), health and damage in
 addons/mobs/settings.json. The ZIPs go to addons/mobs/versions/. build_pack.py adds the looks to the resource pack.
@@ -19,12 +20,12 @@ import sys
 import tempfile
 from functools import cache
 from pathlib import Path
+from zipfile import ZipFile
 
 from addon import NEW_LOOT_KEYS, Addon, rename_loot_keys, run
 from bbmodel import Blockbench
 from config import ROOT, at_least
-from pack_files import to_json
-
+from pack_files import to_json, write_zip
 
 
 class Mobs(Addon):
@@ -37,6 +38,7 @@ class Mobs(Addon):
 ADDON = Mobs(ROOT / 'addons/mobs', 'Mobs_Datapack', 'Mobs')
 MODELS, TEXTURES, SCRIPTS = (ADDON.folder / name for name in ('models', 'textures', 'scripts'))
 COMPILED = ADDON.folder / 'compiled'  # the scripts as functions, so that building does not need the compiler
+ENGINE = ADDON.folder / 'engine.zip'  # the engine and its standard library, so that players need no other datapack
 SETTINGS = json.loads((ADDON.folder / 'settings.json').read_text(encoding='utf-8'))
 
 # The troll: an item display for each group of the Blockbench file
@@ -53,7 +55,7 @@ WORN = {  # slot -> item, its look, and the armour texture
     'head': ('iron_helmet', 'knight_helmet', None), 'chest': ('iron_chestplate', None, 'mobs:knight'),
     'legs': ('iron_leggings', None, 'mobs:knight'), 'feet': ('iron_boots', None, 'mobs:knight')}
 # How it holds the shield in front of it
-SHIELD_UP = {'rotation': [84, 0, 6], 'translation': [-4, 7, 5], 'scale': [.95, .95, .95]}
+SHIELD_UP = {'rotation': [72, 0, 4], 'translation': [-3.5, 6.5, 4.5], 'scale': [.95, .95, .95]}
 
 
 def numbers(values):
@@ -160,6 +162,9 @@ def compile_scripts(engine):
             raise ValueError(f'addons/mobs/scripts:\n{done.stdout}{done.stderr}')
         shutil.rmtree(COMPILED, ignore_errors=True)
         shutil.copytree(pack / 'data', COMPILED / 'data')
+    # The scripts only work with the engine they were compiled for, so both are updated together
+    write_zip(ENGINE, {file.relative_to(engine).as_posix(): file.read_bytes()
+                       for file in sorted((engine / 'data').rglob('*')) if file.is_file()})
     (COMPILED / 'made_from.txt').write_text(fingerprint(), encoding='utf-8')
 
 
@@ -172,6 +177,17 @@ def compiled():
             for file in sorted((COMPILED / 'data').rglob('*')) if file.is_file()}
 
 
+def add(files, more):
+    """Add the files of another datapack. Of a tag that both have, keep the values of both."""
+    for path, data in more.items():
+        if path in files and '/tags/' in path:
+            first, second = (json.loads(content)['values'] for content in (files[path], data))
+            data = to_json({'values': first + [value for value in second if value not in first]})
+        elif path in files:
+            raise ValueError(f'{path} is in the datapack twice')
+        files[path] = data
+
+
 def datapack(version):
     """The finished datapack as {path: bytes}."""
     troll, knight = SETTINGS['troll'], SETTINGS['knight']
@@ -179,11 +195,14 @@ def datapack(version):
         '$TROLL_HEALTH': troll['health'], '$TROLL_SCALE': TROLL_SCALE, '$SMASH': troll['smash_damage'], '$SWEEP': troll['sweep_damage'],
         '$ROCK': troll['rock_damage'], '$SIZE': TROLL_SIZE, '$KNIGHT_HEALTH': knight['health'], '$KNIGHT_ITEMS': knight_items()})
     files.update(troll_functions(Blockbench(MODELS / 'troll.bbmodel')))
-    files.update(compiled())
     if at_least(version, NEW_LOOT_KEYS):
         for path in [p for p in files if '/loot_table/' in p]:
             files[path] = to_json(rename_loot_keys(json.loads(files[path])))
-    return files
+    with ZipFile(ENGINE) as archive:
+        everything = {name: archive.read(name) for name in archive.namelist()}  # first, so that it also loads first
+    add(everything, compiled())
+    add(everything, files)
+    return everything
 
 
 @cache

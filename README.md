@@ -31,8 +31,7 @@ python tools/setup.py "C:/Users/YOU/AppData/Roaming/.minecraft" "My World"
 It finds the right version, installs the resource pack and turns it on. On 1.21.9 and newer it
 also adds the addons: [Tenryū’s Shriek](#tenryūs-shriek-in-survival),
 [damage numbers](addons/damage_numbers/README.md), [health bars](addons/health_bars/README.md) and
-[runes](addons/runes/README.md). On 26.1 and newer it also adds the [mobs](addons/mobs/README.md), which need one
-more datapack.
+[runes](addons/runes/README.md). On 26.1 and newer it also adds the [mobs](addons/mobs/README.md).
 Run `python tools/setup.py` alone and it asks for everything.
 
 To choose the addons, add for example `--addons tenryu,health_bars`, or `--addons none`. Addons

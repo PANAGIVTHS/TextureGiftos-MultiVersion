@@ -188,8 +188,6 @@ def install(path, world, version, addons=ADDONS, check=False):
             if not check:
                 replace_file(target, lambda file: shutil.copyfile(datapack, file))
             done.append(f'{addon.title}: {target}')
-            if addon.folder.name == 'mobs':
-                done.append('The mobs also need the NpcsMC datapack in the same folder: https://github.com/PANAGIVTHS/NpcsMC')
         elif addon in addons and version not in addon.versions:
             done.append(f'{addon.title}: not added, needs Minecraft {addon.versions[0]} or newer')
         for old in sorted(target.parent.glob(f'{addon.file_name}_*.zip')):

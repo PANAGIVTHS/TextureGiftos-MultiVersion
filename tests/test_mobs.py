@@ -33,6 +33,20 @@ class MobTests(unittest.TestCase):
         for name in used:
             self.assertIn(f'data/mobs/function/{name}.mcfunction', self.files)
 
+    def test_no_other_datapack_is_needed(self):
+        for name in set(re.findall(r'function ((?:phantom|std):[\w/]+)(?![\w/$])', self.source)):
+            namespace, path = name.split(':')
+            if not path.endswith('/'):  # the rest is filled in later
+                self.assertIn(f'data/{namespace}/function/{path}.mcfunction', self.files)
+        known = set(re.findall(r'registry (?:actions|checks|places)\."([\w:/]+)" set', self.source))
+        scripts = self.files['data/mobs/function/generated/register.mcfunction'].decode()
+        used = set(re.findall(r'(?:do|check):"([\w:/]+)"', scripts))
+        self.assertIn('std:wander', used)
+        self.assertEqual(used - known, set())
+        tags = json.loads(self.files['data/phantom/tags/function/register.json'])['values']
+        self.assertEqual({tag if isinstance(tag, str) else tag['id'] for tag in tags},
+                         {'phantom:internal/register', 'std:generated/register', 'mobs:generated/register'})
+
     def test_every_look_is_in_the_pack(self):
         used = set(re.findall(r'"minecraft:item_model"(?::| set value )"mobs:([\w/]+)"', self.source))
         self.assertTrue({f'troll/{part}' for part in self.troll.parts} <= used)

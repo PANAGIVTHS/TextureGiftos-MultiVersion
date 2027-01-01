@@ -14,3 +14,4 @@ scoreboard objectives add mobs.hurt dummy
 scoreboard objectives add mobs.red dummy
 scoreboard players set #20 mobs.time 20
 execute unless score #next mobs.id matches 0.. run scoreboard players set #next mobs.id 0
+schedule function mobs:check_engine 5s
