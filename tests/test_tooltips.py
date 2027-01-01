@@ -82,6 +82,27 @@ class TooltipTests(unittest.TestCase):
         check = self.functions['player']
         self.assertLess(check.index('tooltips:take/guts'), check.index('tooltips:give/guts'))
 
+    def test_enders_wrath_is_worn_on_the_chest(self):
+        for version in DATA_FORMATS:
+            pack = collect(version)
+            functions = {path: data.decode() for path, data in tooltips.datapack(version).items() if path.endswith('.mcfunction')}
+            write = functions['data/tooltips/function/write/enders_wrath_ender_eye.mcfunction']
+            self.assertIn('"item": "minecraft:netherite_chestplate"', write)
+            self.assertIn('"slot": "chest", "asset_id": "tooltips:enders_wrath"', write)
+            self.assertIn('assets/mcd/items/misc/enders_wrath.json', pack)
+            layers = json.loads(pack['assets/tooltips/equipment/enders_wrath.json'])['layers']
+            for layer in layers['humanoid']:
+                name = layer['texture'].split(':')[1]
+                self.assertIn(f'assets/tooltips/textures/entity/equipment/humanoid/{name}.png', pack)
+
+    def test_worn_weapons_are_told_apart_and_turn_back(self):
+        for line in self.functions['give/enders_wrath_ender_eye_worn'].splitlines()[:-1]:
+            self.assertIn('netherite_chestplate[custom_data~{tooltips:{weapon:"enders_wrath"}},', line)
+        take = self.functions['take/enders_wrath_ender_eye_worn']
+        self.assertIn('"item": "minecraft:ender_eye"', take)
+        self.assertIn('"!minecraft:equippable"', take)
+        self.assertNotIn('set_item', self.functions['take/enders_wrath_ender_eye'] + self.functions['write/scanner_carrot_on_a_stick'])
+
     def test_too_long_texts_are_explained(self):
         for change in ({'lore': 'word ' * 60}, {'subtitle': 'W' * 40}, {'name': 'W' * 20}):
             with mock.patch.dict(tooltips.SETTINGS['guts'], change), self.assertRaisesRegex(ValueError, 'tooltips/settings.json'):

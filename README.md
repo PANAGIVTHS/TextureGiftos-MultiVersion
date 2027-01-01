@@ -66,6 +66,9 @@ Rename the item in an anvil, or use its ID in a command.
 Varus is the bow of the [Dusk Archer](addons/mobs/README.md#the-dusk-archer), with a string and an arrow of purple flames
 while you draw. In the offhand it hangs on your back. It needs 1.21.6 or newer. Before that, both names show the old bow.
 
+Ender's Wrath is a necklace you wear in the chestplate slot, in worlds with the [weapon tooltips](addons/tooltips/README.md)
+addon (1.21.9 or newer).
+
 **Example, Dragonslayer:** put a netherite sword in an anvil, name it
 `Dragonslayer` and take it out.
 

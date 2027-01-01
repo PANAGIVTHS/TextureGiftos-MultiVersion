@@ -15,7 +15,7 @@ import json
 import dragonslayer
 import runes
 from addon import NEW_LOOT_KEYS, Addon, run
-from config import MODELS, ROOT, at_least, name_variants
+from config import MODELS, NAMESPACE, ROOT, at_least, name_variants
 from dragonslayer import HIDDEN, LONGEST_LINE, TOOLTIP_WIDTH, line, lower, space, stats_layout, stats_line, text, text_width
 from runes import snbt
 from tenryu import wrap
@@ -23,7 +23,7 @@ from tenryu import wrap
 ADDON = Addon(ROOT / 'addons/tooltips', 'Weapon_Tooltips_Datapack', 'Weapon tooltips')
 SETTINGS = json.loads((ADDON.folder / 'settings.json').read_text(encoding='utf-8'))
 # Raise this when the tooltips change: weapons that have an older one get the new one
-REVISION = 2
+REVISION = 3
 
 # The art (textures/gui/sprites/tooltip) is drawn for this many lines of text, with one for enchantments.
 # More of those make it longer: the game repeats a few rows of the frame. The first line is a piece of the
@@ -132,6 +132,33 @@ def tests(key, names, code):
     return wanted, wrong
 
 
+def worn(spec, kind, item):
+    """(what turns the item into armor with its own look, what undoes it) for a weapon with `worn` in its settings.
+    The armor does not protect, but it takes the enchantments of the armor it is made from."""
+    if 'worn' not in spec:
+        return [], []
+    armor = spec['worn']
+    return ([{kind: 'minecraft:set_item', 'item': f'minecraft:{armor["armor"]}'},
+             {kind: 'minecraft:set_components', 'components': {
+                 'minecraft:equippable': {'slot': armor['slot'], 'asset_id': armor['looks'],
+                                          'equip_sound': armor['sound'], 'damage_on_hurt': False},
+                 'minecraft:item_model': f'{NAMESPACE}:{spec["model"]}', 'minecraft:attribute_modifiers': [],
+                 '!minecraft:max_damage': {}, '!minecraft:damage': {}, 'minecraft:max_stack_size': armor['stack']}}],
+            [{kind: 'minecraft:set_components', 'components': {
+                '!minecraft:equippable': {}, 'minecraft:item_model': f'minecraft:{item}',
+                'minecraft:max_stack_size': armor['stack']}}])
+
+
+def kinds(key, spec, names, items):
+    """(name of its functions, item it is now, item without a tooltip, conditions) of everything that is this weapon."""
+    for item, code in items.items():
+        wanted, wrong = tests(key, names, code)
+        yield f'{key}_{item}', item, item, wanted, wrong
+        if 'worn' in spec:  # armor of that kind with the same name is not ours
+            ours = f'[custom_data~{{tooltips:{{weapon:"{key}"}}}},'
+            yield f'{key}_{item}_worn', spec['worn']['armor'], item, [ours + test[1:] for test in wanted], wrong
+
+
 def words(version):
     """What the $WORDS in the datapack stand for."""
     kind = 'type' if at_least(version, NEW_LOOT_KEYS) else 'function'
@@ -161,9 +188,9 @@ def words(version):
                   + snbt(stats_line('$(whole)$(decimal)', '$(crit)', '$(speed).$(speed_tenth)',
                                     {**space(0), 'text': '$(before)'}, {**space(0), 'text': '$(between)'}, '$(label)')) + ']}',
         '$CHECK': '\n'.join(
-            f'execute if items entity @s {where} {item}{test} run function tooltips:{job}/{key}_{item}'
-            for key, (_, names, items) in weapons().items() for item, code in items.items()
-            for wanted, wrong in [tests(key, names, code)]
+            f'execute if items entity @s {where} {item}{test} run function tooltips:{job}/{name}'
+            for key, (spec, names, items) in weapons().items()
+            for name, item, _, wanted, wrong in kinds(key, spec, names, items)
             for job, conditions in (('take', [wrong]), ('give', wanted))
             for test in conditions for where in ('container.*', 'weapon.offhand')),
     }
@@ -177,21 +204,24 @@ def datapack(version):
         if text_width(spec['name']) > LONGEST_NAME:
             raise ValueError(f'addons/tooltips/settings.json: this name is too long for the tooltip: {spec["name"]}')
         sword = spec['stats'] == 'sword'
-        for item, code in items.items():
-            name, (wanted, wrong) = f'{key}_{item}', tests(key, names, code)
+        for name, item, plain_item, wanted, wrong in kinds(key, spec, names, items):
+            wear, unwear = worn(spec, kind, plain_item)
             data = {'weapon': key, 'revision': REVISION, 'rows': 1, 'line': ENCHANTMENT_LINE - moved_up(spec),
                     'color': spec['enchantment_color'], 'enchantments': [{}]}
             if sword:
                 data.update(label=spec['lore_color'], stats_shown=False)
-            give = [{kind: 'minecraft:set_components', 'components': {
+            give = [*wear,
+                    {kind: 'minecraft:set_components', 'components': {
                         'minecraft:tooltip_style': f'tooltips:{key}', 'minecraft:tooltip_display': HIDDEN,
                         'minecraft:item_name': spec['name']}},  # for items that only have the ID
                     {kind: 'minecraft:set_custom_data', 'tag': {'tooltips': data}},
-                    {kind: 'minecraft:set_lore', 'mode': 'replace_all', 'lore': lore(key, spec, item)}]
+                    {kind: 'minecraft:set_lore', 'mode': 'replace_all', 'lore': lore(key, spec, plain_item)}]
             # As if it was never there
-            take = [{kind: 'minecraft:set_components', 'components': {
+            take = [*([{kind: 'minecraft:set_item', 'item': f'minecraft:{plain_item}'}] if item != plain_item else []),
+                    *unwear,
+                    {kind: 'minecraft:set_components', 'components': {
                         '!minecraft:tooltip_style': {}, 'minecraft:tooltip_display': {}, 'minecraft:lore': [],
-                        'minecraft:item_name': {'translate': f'item.minecraft.{item}'}}},
+                        'minecraft:item_name': {'translate': f'item.minecraft.{plain_item}'}}},
                     {kind: 'minecraft:set_custom_data', 'tag': {'tooltips': False}}]
             write = [f'$item modify entity @s $(slot) {snbt(give).replace(": false", ": 0b")}']
             if sword:

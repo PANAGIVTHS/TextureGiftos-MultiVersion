@@ -35,9 +35,11 @@
     "model": "misc/enders_wrath", "picture": false,
     "name": "Ender's Wrath", "name_color": "#DCEC94",
     "subtitle": "It Never Looks Away", "subtitle_color": "#64A052",
-    "lore": "Throw it and it shows you the way. Keep it and it watches you sleep.",
+    "lore": "Wear it close to your heart. It watches the road ahead, and you while you sleep.",
     "lore_color": "#86998A", "enchantment_color": "#D184EE",
-    "stats": [["", "Finds strongholds"]]
+    "stats": [["", "Worn on the chest"]],
+    "worn": {"armor": "netherite_chestplate", "slot": "chest", "looks": "tooltips:enders_wrath",
+             "sound": "minecraft:item.armor.equip_chain", "stack": 64}
   },
   "scanner": {
     "model": "misc/scanner_detector",
