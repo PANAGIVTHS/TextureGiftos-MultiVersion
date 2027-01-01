@@ -1,7 +1,7 @@
 # Charges in a straight line. Step aside in front of a wall, and it is stunned and without armour for 3 seconds.
 
 task minotaur
-  when sees @a[gamemode=!creative,gamemode=!spectator,distance=..24]
+  when sees @a[gamemode=!creative,gamemode=!spectator,distance=..28] or @p[gamemode=!creative,gamemode=!spectator,distance=..16]
     rampage $it
   when attacked
     rampage $it
@@ -13,9 +13,8 @@ task rampage(enemy:who)
   calm_arms
   if not knows met
     remember met 1
-    look $enemy for 0.3s
     play minotaur roar 1.9s
-  repeat until not entity $enemy
+  repeat until not entity $enemy or not entity @a[gamemode=!creative,gamemode=!spectator,distance=..48]
     calm_arms
     if entity @s[tag=mobs.crashed]
       run function mobs:minotaur/recover
@@ -25,7 +24,7 @@ task rampage(enemy:who)
       play minotaur roar 1.9s
     else if near $enemy within 3.6
       cleave $enemy
-    else if near $enemy within 18 and sees $enemy and chance 55%
+    else if near $enemy within 18 and sees $enemy and not near $enemy within 6 and chance 65%
       charge $enemy
       # Once more, before you are on your feet
       charge $enemy if entity @s[tag=mobs.enraged] and sees $enemy and chance 60%
@@ -44,7 +43,6 @@ task cleave(enemy:selector)
   else
     during play minotaur swing 1.3s
       look $enemy for 0.45s
-  wait 0.2s to 0.6s if not entity @s[tag=mobs.enraged]
 
 task charge(enemy:selector)
   calm_arms
@@ -56,5 +54,8 @@ task charge(enemy:selector)
   if entity @s[tag=mobs.crashed]
     wait 3s
     run function mobs:minotaur/recover
-  else
-    wait 0.5s
+  else if near $enemy within 3.2
+    # Right past you: then the horns come round
+    calm_arms
+    during play minotaur gore 0.9s
+      look $enemy for 0.3s

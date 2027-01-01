@@ -1,7 +1,7 @@
 # The lord of the ashen knights. Below half of his health his armour bursts: then he is faster, burns, and whirls.
 
 task king
-  when sees @a[gamemode=!creative,gamemode=!spectator,distance=..32]
+  when sees @a[gamemode=!creative,gamemode=!spectator,distance=..36] or @p[gamemode=!creative,gamemode=!spectator,distance=..24]
     judge $it
   when attacked
     judge $it
@@ -13,23 +13,21 @@ task judge(enemy:who)
   calm_arms
   if not knows met
     remember met 1
-    look $enemy for 0.5s
     play king call 2.2s
-  repeat until not entity $enemy
+  repeat until not entity $enemy or not entity @a[gamemode=!creative,gamemode=!spectator,distance=..48]
     calm_arms
     if health below 150 and not entity @s[tag=mobs.broken]
       play king burst 3.4s
     else if near $enemy within 4.2
       punish $enemy
-      wait 0.3s to 0.8s if not entity @s[tag=mobs.broken]
     else if near $enemy within 20 and sees $enemy and chance 45%
       if score @s mobs.rest matches 1.. or chance 40%
         slam $enemy
       else
-        run scoreboard players set @s mobs.rest 200
+        run scoreboard players set @s mobs.rest 140
         during play king pillars 3s
           look $enemy for 0.7s
-    else if chance 8%
+    else if chance 12%
       play king call 2.2s
     else
       close_on $enemy 3.8
@@ -41,7 +39,6 @@ task punish(enemy:selector)
     slam $enemy
   else if chance 25%
     # A step back, and then the point of the sword
-    look $enemy for 0.1s
     play king step_back 0.9s
     during play king thrust 1.2s
       look $enemy for 0.45s
@@ -51,6 +48,10 @@ task punish(enemy:selector)
   else if chance 50%
     during play king slash 1.3s
       look $enemy for 0.5s
+    # Whoever jumped back gets the point
+    if not near $enemy within 4 and near $enemy within 6.5
+      during play king thrust 1.2s
+        look $enemy for 0.45s
   else
     during play king backhand 1.2s
       look $enemy for 0.45s

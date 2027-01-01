@@ -1,4 +1,4 @@
-# How much room is there above it, here, ahead and behind? 0 = it can stand, 1 = on all fours, 2 = flat on the ground
+# How much room is there above it, here, ahead and behind? 0 = it can stand, 1 = bent over, 2 = flat on the ground
 scoreboard players operation #was mobs.low = @s mobs.low
 scoreboard players set #low mobs.low 0
 execute on passengers if entity @s[tag=mobs.lead] rotated as @s rotated ~ 0 run function mobs:hollow/headroom

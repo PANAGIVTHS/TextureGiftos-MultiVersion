@@ -10,28 +10,64 @@ task calm_arms
   repeat until not entity @s[tag=mobs.busy]
     wait 0.1s
 
-# As fast as it can, jumping as it runs. When there is no way straight back, any other way will do
+# As fast as it can, jumping as it runs. It uses the keys, because a path takes a moment to begin.
+# When there is no way straight back, any other way will do
 task get_away(enemy:selector, far:number=11)
   repeat until not near $enemy within $far
-    try goto away from $enemy by 10 chase within 3 timeout=1.5s
+    try
+      let spot away from $enemy by 10
+      # It turns around on the run: first a jump backwards, then straight ahead
+      during look $spot for 1s
+        press back jump for 0.2s if sees $enemy
+        press forward sprint jump for 1s
+      # Ran into something?
+      if not block ^ ^1 ^1.2 #phantom:passable
+        if chance 50%
+          press left sprint jump for 0.5s
+        else
+          press right sprint jump for 0.5s
     else
-      try goto random within 8 chase timeout=1s
-      else press back jump for 0.3s
+      press back left jump for 0.3s
 
-# Until it has them in view, and never just standing there: if there is no way to them, it looks for another place
+# Out of sight, or only behind its back? So it turns around first, and then goes looking. It never just stands there
 task find_view(enemy:selector, range:number=24)
+  if not sees $enemy within $range
+    during look $enemy for 0.3s
+      press left for 0.5s
   until sees $enemy within $range
     try goto $enemy chase within 2.5 timeout=3s
     else
       try goto random within 8 chase timeout=1.2s
 
-# Comes up to someone. If it cannot get there, it keeps moving
+# Comes up to someone. In plain sight it just runs, for as long as there is ground ahead. Otherwise it looks for a way
 task close_on(enemy:selector, near_by:number)
-  try goto $enemy sprint within $near_by timeout=2s
+  # It may have run past them: turns around in an arc
+  if near $enemy within 16 and not sees $enemy
+    during look $enemy for 0.2s
+      press forward sprint for 0.6s
+  let straight 0
+  if near $enemy within 16 and sees $enemy and block ^ ^1 ^1.2 #phantom:passable
+    let straight 1 if not block ^ ^-1 ^1.4 #phantom:passable
+    let straight 1 if not block ^ ^-2 ^1.4 #phantom:passable
+  if $straight == 1
+    repeat 3
+      skip if near $enemy within $near_by
+      during look $enemy for 0.4s
+        press forward sprint for 0.4s
   else
-    if not near $enemy within $near_by
-      try goto random within 5 sprint timeout=0.8s
-      else wait 0.1s
+    try goto $enemy sprint within $near_by timeout=2s
+    else
+      if not near $enemy within $near_by
+        try goto random within 5 sprint timeout=0.8s
+        else wait 0.1s
+
+# A quick hop to the side, so that what was aimed at it misses
+task hop(enemy:selector)
+  during look $enemy for 0.5s
+    if chance 50%
+      press left jump for 0.5s
+    else
+      press right jump for 0.5s
 
 task strafe(enemy:selector)
   during look $enemy for 4s

@@ -3,7 +3,7 @@
 message blood(at victim:selector)
 
 task cultist
-  when sees @a[gamemode=!creative,gamemode=!spectator,distance=..22]
+  when sees @a[gamemode=!creative,gamemode=!spectator,distance=..28] or @p[gamemode=!creative,gamemode=!spectator,distance=..16]
     sacrifice $it
   when attacked
     sacrifice $it
@@ -18,7 +18,7 @@ task sacrifice(enemy:who)
   if not knows prayed and not near $enemy within 6 and entity @e[type=mannequin,tag=mobs.cultist,distance=1..12]
     remember prayed 1
     pray $enemy
-  repeat until not entity $enemy
+  repeat until not entity $enemy or not entity @a[gamemode=!creative,gamemode=!spectator,distance=..48]
     if health below 7 and not knows spared
       # Some give their life to the others
       remember spared 1
@@ -31,20 +31,19 @@ task sacrifice(enemy:who)
         try exchange $enemy right
       # Out of reach again, around the victim
       if chance 30%
-        try goto away from $enemy by 4 chase timeout=0.7s
-        strafe $enemy for 0.6s
+        during look $enemy for 0.35s
+          press back jump for 0.35s
+        strafe $enemy for 0.4s
     else if near $enemy within 7 and chance 60%
       # A jump with the knife ahead
       try pounce $enemy
     else
-      try goto $enemy chase within 3.5 timeout=2.5s
-      else
-        try goto random within 6 chase timeout=1s
+      close_on $enemy 3.5
 
 task pray(enemy:selector)
-  during look $enemy for 1.5s
+  during look $enemy for 0.8s
     run function mobs:cultist/pray
-    press crouch for 1.5s
+    press crouch for 0.8s
   run function mobs:cultist/blessed
 
 task pounce(enemy:selector)
@@ -56,6 +55,6 @@ task pounce(enemy:selector)
 task martyr(enemy:selector)
   run function mobs:cultist/fuse
   try goto $enemy chase within 1.6 timeout=2.5s
-  during wait 0.9s
-    press crouch for 0.9s
+  during wait 0.7s
+    press crouch for 0.7s
   run function mobs:cultist/burst

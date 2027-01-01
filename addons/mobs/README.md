@@ -22,7 +22,7 @@ Eight are Blockbench models of our own, each on top of an invisible NPC:
 | Goblin | 14 | The egg makes three. Throws stones, rolls away from blows, steals what you hold and runs: kill it to get that back |
 | Werewolf | 60 | Circles on all fours, leaps and bites. Its howl calls others, and it licks its wounds if you let it |
 | Minotaur | 100 | Charges straight ahead. If it hits a wall, it is stunned and without armour for 3 seconds. Below 30 health it charges twice |
-| Stone Golem | 110 | A heap of stones until you come close. Throws rocks and a beam of fire. Hit it while its chest is open, after both fists come down. Jump over that quake |
+| Stone Golem | 110 | A heap of stones until you come near. Throws rocks and a beam of fire. Hit it while its chest is open, after both fists come down. Jump over that quake |
 | Mimic | 45 | A chest, until you open or hit it. Pulls you in with its tongue, spits coins and slams down on you |
 | The Hollow | 90 | See below |
 | The Ashen King | 300 | A boss. Calls knights, thrusts, and sends pillars of fire out of the ground. At half of his health his armour bursts, and he gets faster |
@@ -33,7 +33,7 @@ It looks like a dead tree, and only moves while nobody looks at it. Every time i
 stands behind you. If you are in a house, it knocks at the door or stares through the nearest window.
 
 It hunts you when you glance at it too often, stare at it for a few seconds, hit it or touch it. Then it breaks doors and
-windows, crawls through low rooms and squeezes through gaps one block high. If you get away, it goes back to stalking.
+windows, runs bent over under low ceilings and squeezes through gaps one block high. If you get away, it goes back to stalking.
 With the game rule `mob_griefing` off, it breaks nothing.
 
 ## Install
@@ -50,7 +50,7 @@ With cheats on, this gives you their spawn eggs. They do not spawn by themselves
 /function mobs:give
 ```
 
-They only go for players in survival and adventure mode, and do nothing in Peaceful.
+They attack whoever they see, and notice you behind their back when you are near. They only go for players in survival and adventure mode, and do nothing in Peaceful.
 
 ## Change it
 

@@ -48,21 +48,24 @@ task rage(enemy:who)
     calm_arms
     if near $enemy within 3.4 and sees $enemy
       maul $enemy
-      wait 0.1s to 0.4s
+      # Out of the gap, instead of clawing from inside it forever
+      try goto $enemy sprint within 1 timeout=1.5s if score @s mobs.low matches 2
     else if near $enemy within 5.6 and sees $enemy and not entity @s[tag=mobs.low] and chance 45%
       during play hollow lunge 1.2s
         look $enemy for 0.35s
     else if entity @s[tag=mobs.no_way]
       break_in $enemy
     else
-      try goto $enemy sprint within 2.8 timeout=1.5s
-      else wait 0.1s
+      close_on $enemy 2.8 for 1.5s
   calm_arms
   run function mobs:hollow/calm
   try goto away from $enemy by 16 sprint timeout=3s
 
 task maul(enemy:selector)
-  if entity @s[tag=mobs.low]
+  if score @s mobs.low matches 2
+    during play hollow squeeze_claw 0.9s
+      look $enemy for 0.3s
+  else if entity @s[tag=mobs.low]
     during play hollow crawl_claw 1s
       look $enemy for 0.35s
   else if chance 30%

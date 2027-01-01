@@ -1,7 +1,7 @@
 # Lets the dead fight for it, and spikes of bone. Alone and up close, it is weak: then it runs.
 
 task necromancer
-  when sees @a[gamemode=!creative,gamemode=!spectator,distance=..26]
+  when sees @a[gamemode=!creative,gamemode=!spectator,distance=..28] or @p[gamemode=!creative,gamemode=!spectator,distance=..16]
     curse $it
   when attacked
     curse $it
@@ -10,37 +10,41 @@ task necromancer
     look_around for 3s
 
 task curse(enemy:who)
-  repeat until not entity $enemy
+  repeat until not entity $enemy or not entity @a[gamemode=!creative,gamemode=!spectator,distance=..48]
     if near $enemy within 6
       if chance 50%
         # A ring of spikes around itself
         run function mobs:necromancer/ring
-        wait 0.25s
-      get_away $enemy 12 for 2.5s
+      get_away $enemy 12 for 2s
+      # It turns around while it casts
+      strafe $enemy for 0.35s
+      run function mobs:necromancer/cast
     else if not entity @e[type=skeleton,tag=mobs.minion,distance=..32]
-      look $enemy for 0.4s
-      during wait 0.9s
-        press crouch for 0.9s
+      during look $enemy for 0.7s
+        press back crouch for 0.7s
       run function mobs:necromancer/raise
-      wait 0.4s
     else if not sees $enemy within 18
       find_view $enemy 16 for 5s
     else if near $enemy within 11 and chance 35%
       drain $enemy
     else if chance 45%
-      look $enemy for 0.4s
+      strafe $enemy for 0.4s
       run function mobs:necromancer/spikes
-      strafe $enemy for 1.2s
+      strafe $enemy for 0.7s
     else
-      look $enemy for 0.35s
+      strafe $enemy for 0.3s
       run function mobs:necromancer/cast
-      strafe $enemy for 1.2s
+      # Two in a row, now and then
+      if chance 40%
+        strafe $enemy for 0.35s
+        run function mobs:necromancer/cast
+      strafe $enemy for 0.6s
 
 # Sucks the life out of you, as long as it sees you and you are near
 task drain(enemy:selector)
   repeat 5
     skip if not sees $enemy within 13
-    look $enemy for 0.15s
+    look $enemy for 0.1s if not sees $enemy
     run execute as $enemy run tag @s add mobs.drained
     run function mobs:necromancer/drain
     strafe $enemy for 0.35s

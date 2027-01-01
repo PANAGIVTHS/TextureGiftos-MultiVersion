@@ -2,7 +2,7 @@
 # mobs.rest: ticks until the next trick, see archer/each_tick
 
 task archer
-  when sees @a[gamemode=!creative,gamemode=!spectator,distance=..30]
+  when sees @a[gamemode=!creative,gamemode=!spectator,distance=..32] or @p[gamemode=!creative,gamemode=!spectator,distance=..18]
     hunt_down $it
   when attacked
     hunt_down $it
@@ -11,23 +11,24 @@ task archer
     look_around for 3s
 
 task hunt_down(enemy:who)
-  repeat until not entity $enemy
-    if near $enemy within 2.8 and chance 60%
+  repeat until not entity $enemy or not entity @a[gamemode=!creative,gamemode=!spectator,distance=..48]
+    if near $enemy within 2.8
       # Too close to run from: a kick, then away
-      look $enemy for 0.15s
+      look $enemy for 0.1s
       run function mobs:archer/kick
-      get_away $enemy 11 for 2.5s
+      get_away $enemy 12 for 2s
+      shoot $enemy
     else if near $enemy within 7
-      get_away $enemy 12 for 2.5s
+      # Away, then it draws while it turns around
+      get_away $enemy 13 for 2s
+      shoot $enemy
     else if not sees $enemy within 27
       find_view $enemy 25 for 6s
     else if score @s mobs.rest matches 0 and chance 55%
       trick $enemy
     else
       shoot $enemy
-      # On to another place, now and then
-      if chance 35%
-        try goto random within 7 chase timeout=1.2s
+      hop $enemy if chance 35%
 
 task shoot(enemy:selector)
   during use at $enemy for 1.1s
@@ -39,8 +40,7 @@ task shoot(enemy:selector)
         press right for 0.3s to 0.7s
 
 task trick(enemy:selector)
-  run scoreboard players set @s mobs.rest 150
-  look $enemy for 0.2s
+  run scoreboard players set @s mobs.rest 90
   run function mobs:archer/draw
   if chance 50%
     # Five arrows side by side
@@ -49,7 +49,7 @@ task trick(enemy:selector)
     run function mobs:archer/volley
   else
     # Straight up. They come down where you stand now
-    look ^ ^6 ^4 for 0.7s
+    during look ^ ^6 ^4 for 0.7s
+      press left for 0.7s
     run execute as $enemy run tag @s add mobs.aim
     run function mobs:archer/rain_start
-  wait 0.2s

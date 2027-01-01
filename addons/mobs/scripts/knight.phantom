@@ -1,8 +1,7 @@
 # Fights like a player who knows how to use a shield: comes closer behind it, strikes when there is an opening, backs off again.
 
 task knight
-  when sees @a[gamemode=!creative,gamemode=!spectator,distance=..20]
-    look $it for 0.3s to 0.7s
+  when sees @a[gamemode=!creative,gamemode=!spectator,distance=..20] or @p[gamemode=!creative,gamemode=!spectator,distance=..12]
     duel $it
   when attacked
     duel $it
@@ -11,7 +10,7 @@ task knight
     look_around for 3s
 
 task duel(enemy:who)
-  repeat until not entity $enemy
+  repeat until not entity $enemy or not entity @a[gamemode=!creative,gamemode=!spectator,distance=..48]
     close_in $enemy if not near $enemy within 4.5
     if chance 45%
       behind_shield $enemy
@@ -23,7 +22,7 @@ task duel(enemy:who)
         try exchange $enemy right
 
 task close_in(enemy:selector)
-  try goto $enemy sprint within 4 timeout=5s
+  close_on $enemy 4 for 5s
 
 # Circles around them with the shield up
 task behind_shield(enemy:selector)

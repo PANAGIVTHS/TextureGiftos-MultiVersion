@@ -2,7 +2,7 @@
 # mobs.rest: ticks until it heals again. mobs.state: until the next fumes
 
 task doctor
-  when sees @a[gamemode=!creative,gamemode=!spectator,distance=..24]
+  when sees @a[gamemode=!creative,gamemode=!spectator,distance=..28] or @p[gamemode=!creative,gamemode=!spectator,distance=..16]
     treat $it
   when attacked
     treat $it
@@ -11,26 +11,27 @@ task doctor
     look_around for 3s
 
 task treat(patient:who)
-  repeat until not entity $patient
+  repeat until not entity $patient or not entity @a[gamemode=!creative,gamemode=!spectator,distance=..48]
     if near $patient within 4.5
       if near $patient within 2.6 and chance 50%
         # The needle: it slows you down
-        look $patient for 0.15s
+        look $patient for 0.1s
         run function mobs:doctor/needle
       else if score @s mobs.state matches 0
         run function mobs:doctor/fumes
-      get_away $patient 10 for 2.5s
-      pour $patient if sees $patient within 14
+      get_away $patient 11 for 2s
+      # It turns around while it throws
+      pour $patient
     else if score @s mobs.rest matches 0 and entity @s[tag=mobs.needed]
       run scoreboard players set @s mobs.rest 160
-      look $patient for 0.3s
       run function mobs:doctor/mend
-      wait 0.5s
+      strafe $patient for 0.5s
     else if sees $patient within 13
       pour $patient
-      strafe $patient for 0.8s
-      if chance 30%
-        try goto random within 6 chase timeout=1s
+      if chance 40%
+        hop $patient
+      else
+        strafe $patient for 0.5s
     else
       find_view $patient 12 for 5s
 
@@ -41,4 +42,3 @@ task pour(patient:selector)
     run function mobs:doctor/throw
   else
     run function mobs:doctor/throw_acid
-  wait 0.25s

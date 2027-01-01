@@ -98,6 +98,13 @@ class MobTests(unittest.TestCase):
         for mob, model in self.models.items():
             self.assertGreaterEqual(sum(name.startswith('death') for name in model.animations), 2, mob)
 
+    def test_every_blow_ends(self):
+        """A looping animation never lets go of the mob: it would strike forever"""
+        for mob, model in self.models.items():
+            for name, animation in model.animations.items():
+                if animation.get('loop') == 'loop':
+                    self.assertNotIn('_hit', json.dumps(animation), f'{mob} {name}')
+
     def test_older_versions_do_not_have_them(self):
         self.assertFalse(any('assets/mobs/' in path for path in collect('1.21.11')))
 

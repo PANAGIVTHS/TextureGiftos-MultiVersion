@@ -26,7 +26,9 @@ task pester(enemy:who)
         during play goblin stab 0.8s
           look $enemy for 0.35s
         # In and out again
-        try goto away from $enemy by 4 chase timeout=0.8s if chance 60%
+        if chance 60%
+          during look $enemy for 0.5s
+            press back jump for 0.5s
     else if near $enemy within 12 and sees $enemy and not near $enemy within 4 and chance 35%
       during play goblin throw 1s
         look $enemy for 0.5s

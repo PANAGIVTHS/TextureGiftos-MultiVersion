@@ -1,7 +1,7 @@
 # Gone in smoke, then right behind you. Turn around in time, and its blade finds nothing.
 
 task assassin
-  when sees @a[gamemode=!creative,gamemode=!spectator,distance=..22]
+  when sees @a[gamemode=!creative,gamemode=!spectator,distance=..28] or @p[gamemode=!creative,gamemode=!spectator,distance=..16]
     stalk $it
   when attacked
     stalk $it
@@ -10,34 +10,31 @@ task assassin
     look_around for 3s
 
 task stalk(enemy:who)
-  repeat until not entity $enemy
+  repeat until not entity $enemy or not entity @a[gamemode=!creative,gamemode=!spectator,distance=..48]
     run function mobs:assassin/vanish
-    get_away $enemy 9 for 1.3s
-    wait 0.2s to 1.2s
+    get_away $enemy 9 for 1s to 1.8s
     if chance 35%
       # From the shadows: three knives, from wherever it is now
       find_view $enemy 14 for 2s
       run function mobs:assassin/appear
-      look $enemy for 0.4s
+      strafe $enemy for 0.3s
       run execute as $enemy run tag @s add mobs.aim
       run function mobs:assassin/knives
-      strafe $enemy for 0.5s
+      strafe $enemy for 0.4s
       if chance 50%
-        look $enemy for 0.2s
         run execute as $enemy run tag @s add mobs.aim
         run function mobs:assassin/knives
     else
       if chance 30%
         # Only a sound in front of you, so that you look the wrong way
         run function mobs:assassin/feint
-        wait 0.7s
+        strafe $enemy for 0.5s
       run function mobs:assassin/behind
       run function mobs:assassin/appear
       # A moment to hear it
-      look $enemy for 0.45s
+      strafe $enemy for 0.35s
       if near $enemy within 2.6
         run function mobs:assassin/stab
-      wait 0.2s
     # Then it can be fought for a moment
     if near $enemy within 7
       repeat 2
