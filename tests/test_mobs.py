@@ -177,6 +177,13 @@ class MobTests(unittest.TestCase):
             scale = model.pose('fold', part, events['skin_on'] / 20 + 0.1, 1.8)[2]
             self.assertLess(scale, 0.45 if not part.startswith(('arm', 'fore', 'hand')) else 1.1, part)
 
+    def test_the_skinwalker_is_only_a_stranger_if_there_is_nobody_else(self):
+        text = self.files['data/mobs/function/skinwalker/choose_face.mcfunction'].decode()
+        last_look = text.rindex('run function mobs:skinwalker/choose_real')
+        self.assertLess(text.index('#old mobs.as -1'), last_look)
+        found = text.index('execute if score #found mobs.x matches 1 run return')
+        self.assertTrue(last_look < found < text.index('people/stranger'))
+
     def test_the_skinwalker_has_its_own_head_without_a_skin(self):
         events = {command.split('/')[-1]: tick for tick, command in self.models['skinwalker'].events('unfold')}
         self.assertLess(events['skin_off'], events['lose_face'])
@@ -235,6 +242,25 @@ class MobTests(unittest.TestCase):
         script = (mobs.MODELS.parent / 'scripts/countess.phantom').read_text()
         self.assertIn('memory drunk_up for', script)  # `remember x 1 for 8s` never forgets
         self.assertIn('remember 1 in drunk_up', script)
+
+    def test_no_endless_gifts(self):
+        # What someone gives for a thing must not be a thing that gets you another gift, not from others either
+        takes = {'digger_find': ('bones', 'carrion'), 'pilgrim_gift': ('alms',), 'kobold_trade': ('ores',), 'piper_gift': ('bribes',)}
+        wants = {gift: {item for tag in tags for item in json.loads(self.files[f'data/mobs/tags/item/{tag}.json'])['values']}
+                 for gift, tags in takes.items()}
+        wants['mandrake_gift'] = {'minecraft:bone_meal'}
+        gives = {gift: set(re.findall(r'"name": ?"([^"]+)"', self.files[f'data/mobs/loot_table/{gift}.json'].decode())) for gift in wants}
+        def reached(gift, seen=()):
+            self.assertNotIn(gift, seen, 'goes in circles')
+            for other in wants:
+                if gives[gift] & wants[other]:
+                    reached(other, (*seen, gift))
+        for gift in wants:
+            reached(gift)
+        # And no gift when there was nothing to take
+        for name in ('digger/find', 'pilgrim/bless', 'kobold/trade', 'piper/paid', 'mandrake/fed'):
+            function = self.files[f'data/mobs/function/{name}.mcfunction'].decode()
+            self.assertLess(function.index('unless entity @s[tag=mobs.got_it] run return 0'), function.index('loot spawn'))
 
     def test_older_versions_do_not_have_them(self):
         self.assertFalse(any('assets/mobs/' in path for path in collect('1.21.11')))

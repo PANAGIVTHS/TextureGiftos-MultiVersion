@@ -735,126 +735,126 @@ data modify storage phantom:registry actions."mobs:fend_off/1" set value {requir
 # common.phantom:86
 data modify storage phantom:registry actions."mobs:fend_off" set value {required:["foe"],defaults:{},who:"foe",do:[{do:"phantom:remember",key:"own_mobs_fend_off_blows",value:0},{do:"mobs:fend_off/1",bind:[{to:"foe",from:"foe"}]}],own:["own_mobs_fend_off_blows"]}
 data modify storage phantom:registry jobs."fend_off" set value {task:"mobs:fend_off"}
-# countess.phantom:5
-data modify storage phantom:registry actions."mobs:countess/1" set value {required:[],defaults:{},do:[{do:"mobs:hunt_blood",bind:[{to:"enemy",from:"it"}]}]}
 # countess.phantom:7
-data modify storage phantom:registry actions."mobs:countess/2" set value {required:[],defaults:{},do:[{do:"mobs:hunt_blood",bind:[{to:"enemy",from:"it"}]}]}
+data modify storage phantom:registry actions."mobs:countess/1" set value {required:[],defaults:{},do:[{do:"mobs:hunt_blood",bind:[{to:"enemy",from:"it"}]}]}
 # countess.phantom:9
+data modify storage phantom:registry actions."mobs:countess/2" set value {required:[],defaults:{},do:[{do:"mobs:hunt_blood",bind:[{to:"enemy",from:"it"}]}]}
+# countess.phantom:11
 data modify storage phantom:registry actions."mobs:countess/3" set value {required:[],defaults:{},do:[{do:"std:wander",pace:"walk",range:12,timeout:180,lasts:180},{do:"mobs:play",mob:"countess",name:"laugh",long:40,if:{check:"phantom:chance",percent:30}},{do:"std:look_around",timeout:60,lasts:60}],loop:1b}
-# countess.phantom:4
+# countess.phantom:6
 data modify storage phantom:registry actions."mobs:countess" set value {required:[],defaults:{},when:[{if:{check:"phantom:hurt",by:"@e[tag=!phantom_driver,tag=!phantom_body]"},do:{do:"mobs:countess/1",bind:[{to:"it",from:"it"}]}},{if:{any:[{check:"phantom:sees",target:"@a[gamemode=!creative,gamemode=!spectator,distance=..36]"},{check:"phantom:exists",target:"@p[gamemode=!creative,gamemode=!spectator,distance=..20]"}]},do:{do:"mobs:countess/2",bind:[{to:"it",from:"it"}]}}],do:[{do:"mobs:countess/3"}]}
 data modify storage phantom:registry jobs."countess" set value {task:"mobs:countess"}
-# countess.phantom:19
-data modify storage phantom:registry actions."mobs:hunt_blood/3" set value {required:[],defaults:{},do:[{do:"phantom:look",ticks:36,bind:[{to:"pos",from:"enemy"}]}]}
-# countess.phantom:18
-data modify storage phantom:registry actions."mobs:hunt_blood/2" set value {required:[],defaults:{},do:[{do:"mobs:play",mob:"countess",name:"curtsy",long:40}],with:[{do:"mobs:hunt_blood/3",bind:[{to:"enemy",from:"enemy"}]}]}
-# countess.phantom:16
-data modify storage phantom:registry actions."mobs:hunt_blood/1" set value {required:[],defaults:{},do:[{do:"phantom:remember",key:"met",value:1},{do:"mobs:hunt_blood/2",bind:[{to:"enemy",from:"enemy"}]},{do:"mobs:play",mob:"countess",name:"laugh",long:40}]}
-# countess.phantom:23
-data modify storage phantom:registry actions."mobs:hunt_blood/5" set value {required:[],defaults:{},do:[{do:"phantom:run",command:"function mobs:countess/rise_up"},{do:"phantom:wait",ticks:50}]}
-# countess.phantom:26
-data modify storage phantom:registry actions."mobs:hunt_blood/7" set value {required:[],defaults:{},do:[{do:"phantom:remember",key:"burnt",value:1},{do:"mobs:play",mob:"countess",name:"burn",long:28},{do:"mobs:through_bats",bind:[{to:"victim",from:"enemy"}]}]}
-# countess.phantom:39
-data modify storage phantom:registry actions."mobs:hunt_blood/14" set value {required:[],defaults:{},do:[{do:"phantom:look",ticks:8,bind:[{to:"pos",from:"enemy"}]}]}
-# countess.phantom:38
-data modify storage phantom:registry actions."mobs:hunt_blood/13" set value {required:[],defaults:{},do:[{do:"mobs:play",mob:"countess",name:"claw",long:24}],with:[{do:"mobs:hunt_blood/14",bind:[{to:"enemy",from:"enemy"}]}]}
-# countess.phantom:37
-data modify storage phantom:registry actions."mobs:hunt_blood/12" set value {required:[],defaults:{},do:[{do:"mobs:hunt_blood/13",bind:[{to:"enemy",from:"enemy"}]}]}
-# countess.phantom:35
-data modify storage phantom:registry actions."mobs:hunt_blood/11" set value {required:[],defaults:{},do:[{do:"mobs:play",mob:"countess",name:"gust",long:30,if:{check:"phantom:chance",percent:25},else:{do:"mobs:hunt_blood/12",bind:[{to:"enemy",from:"enemy"}]}}]}
-# countess.phantom:32
-data modify storage phantom:registry actions."mobs:hunt_blood/10" set value {required:[],defaults:{},do:[{do:"mobs:suck_blood",bind:[{to:"victim",from:"enemy"}],if:{check:"phantom:chance",percent:25},else:{do:"mobs:hunt_blood/11",bind:[{to:"enemy",from:"enemy"}]}},{do:"mobs:through_bats",bind:[{to:"victim",from:"enemy"}],if:{check:"phantom:chance",percent:25}}]}
-# countess.phantom:44
-data modify storage phantom:registry actions."mobs:hunt_blood/19" set value {required:[],defaults:{},do:[{do:"phantom:look",ticks:14,bind:[{to:"pos",from:"enemy"}]}]}
-# countess.phantom:43
-data modify storage phantom:registry actions."mobs:hunt_blood/18" set value {required:[],defaults:{},do:[{do:"mobs:play",mob:"countess",name:"spikes",long:30}],with:[{do:"mobs:hunt_blood/19",bind:[{to:"enemy",from:"enemy"}]}]}
-# countess.phantom:42
-data modify storage phantom:registry actions."mobs:hunt_blood/17" set value {required:[],defaults:{},do:[{do:"mobs:hunt_blood/18",bind:[{to:"enemy",from:"enemy"}]}]}
-# countess.phantom:47
-data modify storage phantom:registry actions."mobs:hunt_blood/23" set value {required:[],defaults:{},do:[{do:"phantom:look",ticks:24,bind:[{to:"pos",from:"enemy"}]}]}
-# countess.phantom:46
-data modify storage phantom:registry actions."mobs:hunt_blood/22" set value {required:[],defaults:{},do:[{do:"mobs:play",mob:"countess",name:"volley",long:32}],with:[{do:"mobs:hunt_blood/23",bind:[{to:"enemy",from:"enemy"}]}]}
-# countess.phantom:45
-data modify storage phantom:registry actions."mobs:hunt_blood/21" set value {required:[],defaults:{},do:[{do:"mobs:hunt_blood/22",bind:[{to:"enemy",from:"enemy"}]}]}
-# countess.phantom:50
-data modify storage phantom:registry actions."mobs:hunt_blood/27" set value {required:[],defaults:{},do:[{do:"phantom:look",ticks:36,bind:[{to:"pos",from:"enemy"}]}]}
-# countess.phantom:49
-data modify storage phantom:registry actions."mobs:hunt_blood/26" set value {required:[],defaults:{},do:[{do:"mobs:play",mob:"countess",name:"charm",long:40}],with:[{do:"mobs:hunt_blood/27",bind:[{to:"enemy",from:"enemy"}]}]}
-# countess.phantom:48
-data modify storage phantom:registry actions."mobs:hunt_blood/25" set value {required:[],defaults:{},do:[{do:"mobs:hunt_blood/26",bind:[{to:"enemy",from:"enemy"}]},{do:"mobs:suck_blood",bind:[{to:"victim",from:"enemy"}],if:{check:"phantom:near_who",range:4,bind:[{to:"target",from:"enemy"}]}}]}
-# countess.phantom:48
-data modify storage phantom:registry actions."mobs:hunt_blood/24" set value {required:[],defaults:{},do:[{do:"mobs:hunt_blood/25",bind:[{to:"enemy",from:"enemy"}],if:{check:"phantom:chance",percent:50},else:{do:"mobs:through_bats",bind:[{to:"victim",from:"enemy"}]}}]}
-# countess.phantom:45
-data modify storage phantom:registry actions."mobs:hunt_blood/20" set value {required:[],defaults:{},do:[{do:"mobs:hunt_blood/21",bind:[{to:"enemy",from:"enemy"}],if:{check:"phantom:chance",percent:55},else:{do:"mobs:hunt_blood/24",bind:[{to:"enemy",from:"enemy"}]}}]}
-# countess.phantom:41
-data modify storage phantom:registry actions."mobs:hunt_blood/16" set value {required:[],defaults:{},do:[{do:"mobs:hunt_blood/17",bind:[{to:"enemy",from:"enemy"}],if:{check:"phantom:chance",percent:40},else:{do:"mobs:hunt_blood/20",bind:[{to:"enemy",from:"enemy"}]}}]}
-# countess.phantom:41
-data modify storage phantom:registry actions."mobs:hunt_blood/15" set value {required:[],defaults:{},do:[{do:"mobs:hunt_blood/16",bind:[{to:"enemy",from:"enemy"}],if:{all:[{check:"phantom:near_who",range:22,bind:[{to:"target",from:"enemy"}]},{check:"phantom:sees",bind:[{to:"target",from:"enemy"}]},{check:"phantom:chance",percent:65}]},else:{do:"mobs:close_on",near_by:3,bind:[{to:"enemy",from:"enemy"}]}}]}
-# countess.phantom:32
-data modify storage phantom:registry actions."mobs:hunt_blood/9" set value {required:[],defaults:{},do:[{do:"mobs:hunt_blood/10",bind:[{to:"enemy",from:"enemy"}],if:{check:"phantom:near_who",range:3.4,bind:[{to:"target",from:"enemy"}]},else:{do:"mobs:hunt_blood/15",bind:[{to:"enemy",from:"enemy"}]}}]}
-# countess.phantom:30
-data modify storage phantom:registry actions."mobs:hunt_blood/8" set value {required:[],defaults:{},do:[{do:"mobs:from_above",bind:[{to:"victim",from:"enemy"}],if:{test:"if entity @s[tag=mobs.broken]"},else:{do:"mobs:hunt_blood/9",bind:[{to:"enemy",from:"enemy"}]}}]}
-# countess.phantom:26
-data modify storage phantom:registry actions."mobs:hunt_blood/6" set value {required:[],defaults:{},do:[{do:"mobs:hunt_blood/7",bind:[{to:"enemy",from:"enemy"}],if:{all:[{test:"if entity @s[tag=mobs.sunlit]"},{check:"phantom:knows",key:"burnt",not:1b}]},else:{do:"mobs:hunt_blood/8",bind:[{to:"enemy",from:"enemy"}]}}]}
 # countess.phantom:21
+data modify storage phantom:registry actions."mobs:hunt_blood/3" set value {required:[],defaults:{},do:[{do:"phantom:look",ticks:36,bind:[{to:"pos",from:"enemy"}]}]}
+# countess.phantom:20
+data modify storage phantom:registry actions."mobs:hunt_blood/2" set value {required:[],defaults:{},do:[{do:"mobs:play",mob:"countess",name:"curtsy",long:40}],with:[{do:"mobs:hunt_blood/3",bind:[{to:"enemy",from:"enemy"}]}]}
+# countess.phantom:18
+data modify storage phantom:registry actions."mobs:hunt_blood/1" set value {required:[],defaults:{},do:[{do:"phantom:remember",key:"met",value:1},{do:"mobs:hunt_blood/2",bind:[{to:"enemy",from:"enemy"}]},{do:"mobs:play",mob:"countess",name:"laugh",long:40}]}
+# countess.phantom:25
+data modify storage phantom:registry actions."mobs:hunt_blood/5" set value {required:[],defaults:{},do:[{do:"phantom:run",command:"function mobs:countess/rise_up"},{do:"phantom:wait",ticks:50}]}
+# countess.phantom:28
+data modify storage phantom:registry actions."mobs:hunt_blood/7" set value {required:[],defaults:{},do:[{do:"phantom:remember",key:"burnt",value:1},{do:"mobs:play",mob:"countess",name:"burn",long:28},{do:"mobs:through_bats",bind:[{to:"victim",from:"enemy"}]}]}
+# countess.phantom:41
+data modify storage phantom:registry actions."mobs:hunt_blood/14" set value {required:[],defaults:{},do:[{do:"phantom:look",ticks:8,bind:[{to:"pos",from:"enemy"}]}]}
+# countess.phantom:40
+data modify storage phantom:registry actions."mobs:hunt_blood/13" set value {required:[],defaults:{},do:[{do:"mobs:play",mob:"countess",name:"claw",long:24}],with:[{do:"mobs:hunt_blood/14",bind:[{to:"enemy",from:"enemy"}]}]}
+# countess.phantom:39
+data modify storage phantom:registry actions."mobs:hunt_blood/12" set value {required:[],defaults:{},do:[{do:"mobs:hunt_blood/13",bind:[{to:"enemy",from:"enemy"}]}]}
+# countess.phantom:36
+data modify storage phantom:registry actions."mobs:hunt_blood/11" set value {required:[],defaults:{},do:[{do:"mobs:play",mob:"countess",name:"gust",long:30,if:{check:"phantom:chance",percent:25},else:{do:"mobs:hunt_blood/12",bind:[{to:"enemy",from:"enemy"}]}},{do:"mobs:through_bats",bind:[{to:"victim",from:"enemy"}],if:{check:"phantom:chance",percent:25}}]}
+# countess.phantom:46
+data modify storage phantom:registry actions."mobs:hunt_blood/19" set value {required:[],defaults:{},do:[{do:"phantom:look",ticks:14,bind:[{to:"pos",from:"enemy"}]}]}
+# countess.phantom:45
+data modify storage phantom:registry actions."mobs:hunt_blood/18" set value {required:[],defaults:{},do:[{do:"mobs:play",mob:"countess",name:"spikes",long:30}],with:[{do:"mobs:hunt_blood/19",bind:[{to:"enemy",from:"enemy"}]}]}
+# countess.phantom:44
+data modify storage phantom:registry actions."mobs:hunt_blood/17" set value {required:[],defaults:{},do:[{do:"mobs:hunt_blood/18",bind:[{to:"enemy",from:"enemy"}]}]}
+# countess.phantom:49
+data modify storage phantom:registry actions."mobs:hunt_blood/23" set value {required:[],defaults:{},do:[{do:"phantom:look",ticks:24,bind:[{to:"pos",from:"enemy"}]}]}
+# countess.phantom:48
+data modify storage phantom:registry actions."mobs:hunt_blood/22" set value {required:[],defaults:{},do:[{do:"mobs:play",mob:"countess",name:"volley",long:32}],with:[{do:"mobs:hunt_blood/23",bind:[{to:"enemy",from:"enemy"}]}]}
+# countess.phantom:47
+data modify storage phantom:registry actions."mobs:hunt_blood/21" set value {required:[],defaults:{},do:[{do:"mobs:hunt_blood/22",bind:[{to:"enemy",from:"enemy"}]}]}
+# countess.phantom:52
+data modify storage phantom:registry actions."mobs:hunt_blood/27" set value {required:[],defaults:{},do:[{do:"phantom:look",ticks:36,bind:[{to:"pos",from:"enemy"}]}]}
+# countess.phantom:51
+data modify storage phantom:registry actions."mobs:hunt_blood/26" set value {required:[],defaults:{},do:[{do:"mobs:play",mob:"countess",name:"charm",long:40}],with:[{do:"mobs:hunt_blood/27",bind:[{to:"enemy",from:"enemy"}]}]}
+# countess.phantom:50
+data modify storage phantom:registry actions."mobs:hunt_blood/25" set value {required:[],defaults:{},do:[{do:"mobs:hunt_blood/26",bind:[{to:"enemy",from:"enemy"}]},{do:"mobs:suck_blood",bind:[{to:"victim",from:"enemy"}],if:{check:"phantom:near_who",range:6.5,bind:[{to:"target",from:"enemy"}]}}]}
+# countess.phantom:50
+data modify storage phantom:registry actions."mobs:hunt_blood/24" set value {required:[],defaults:{},do:[{do:"mobs:hunt_blood/25",bind:[{to:"enemy",from:"enemy"}],if:{check:"phantom:chance",percent:50},else:{do:"mobs:through_bats",bind:[{to:"victim",from:"enemy"}]}}]}
+# countess.phantom:47
+data modify storage phantom:registry actions."mobs:hunt_blood/20" set value {required:[],defaults:{},do:[{do:"mobs:hunt_blood/21",bind:[{to:"enemy",from:"enemy"}],if:{check:"phantom:chance",percent:55},else:{do:"mobs:hunt_blood/24",bind:[{to:"enemy",from:"enemy"}]}}]}
+# countess.phantom:43
+data modify storage phantom:registry actions."mobs:hunt_blood/16" set value {required:[],defaults:{},do:[{do:"mobs:hunt_blood/17",bind:[{to:"enemy",from:"enemy"}],if:{check:"phantom:chance",percent:40},else:{do:"mobs:hunt_blood/20",bind:[{to:"enemy",from:"enemy"}]}}]}
+# countess.phantom:43
+data modify storage phantom:registry actions."mobs:hunt_blood/15" set value {required:[],defaults:{},do:[{do:"mobs:hunt_blood/16",bind:[{to:"enemy",from:"enemy"}],if:{all:[{check:"phantom:near_who",range:22,bind:[{to:"target",from:"enemy"}]},{check:"phantom:sees",bind:[{to:"target",from:"enemy"}]},{check:"phantom:chance",percent:65}]},else:{do:"mobs:close_on",near_by:3,bind:[{to:"enemy",from:"enemy"}]}}]}
+# countess.phantom:36
+data modify storage phantom:registry actions."mobs:hunt_blood/10" set value {required:[],defaults:{},do:[{do:"mobs:hunt_blood/11",bind:[{to:"enemy",from:"enemy"}],if:{check:"phantom:near_who",range:3.4,bind:[{to:"target",from:"enemy"}]},else:{do:"mobs:hunt_blood/15",bind:[{to:"enemy",from:"enemy"}]}}]}
+# countess.phantom:34
+data modify storage phantom:registry actions."mobs:hunt_blood/9" set value {required:[],defaults:{},do:[{do:"mobs:suck_blood",bind:[{to:"victim",from:"enemy"}],if:{all:[{check:"phantom:near_who",range:6.5,bind:[{to:"target",from:"enemy"}]},{check:"phantom:sees",bind:[{to:"target",from:"enemy"}]},{check:"phantom:knows",key:"drunk_up",not:1b},{check:"phantom:chance",percent:60}]},else:{do:"mobs:hunt_blood/10",bind:[{to:"enemy",from:"enemy"}]}}]}
+# countess.phantom:32
+data modify storage phantom:registry actions."mobs:hunt_blood/8" set value {required:[],defaults:{},do:[{do:"mobs:from_above",bind:[{to:"victim",from:"enemy"}],if:{test:"if entity @s[tag=mobs.broken]"},else:{do:"mobs:hunt_blood/9",bind:[{to:"enemy",from:"enemy"}]}}]}
+# countess.phantom:28
+data modify storage phantom:registry actions."mobs:hunt_blood/6" set value {required:[],defaults:{},do:[{do:"mobs:hunt_blood/7",bind:[{to:"enemy",from:"enemy"}],if:{all:[{test:"if entity @s[tag=mobs.sunlit]"},{check:"phantom:knows",key:"burnt",not:1b}]},else:{do:"mobs:hunt_blood/8",bind:[{to:"enemy",from:"enemy"}]}}]}
+# countess.phantom:23
 data modify storage phantom:registry actions."mobs:hunt_blood/4" set value {required:[],defaults:{},do:[{do:"mobs:calm_arms"},{do:"mobs:hunt_blood/5",bind:[{to:"enemy",from:"enemy"}],if:{all:[{check:"phantom:health",below:210},{test:"unless entity @s[tag=mobs.broken]"}]},else:{do:"mobs:hunt_blood/6",bind:[{to:"enemy",from:"enemy"}]}}],loop:1b,when:[{if:{any:[{check:"mobs:generated/test_1",bind:[{to:"enemy",from:"enemy"}]},{test:"unless entity @a[gamemode=!creative,gamemode=!spectator,distance=..60]"}]},until:1b}]}
-# countess.phantom:14
+# countess.phantom:16
 data modify storage phantom:registry actions."mobs:hunt_blood" set value {required:["enemy"],defaults:{},who:"enemy",do:[{do:"mobs:calm_arms"},{do:"mobs:hunt_blood/1",bind:[{to:"enemy",from:"enemy"}],if:{check:"phantom:knows",key:"met",not:1b}},{do:"mobs:hunt_blood/4",bind:[{to:"enemy",from:"enemy"}]}]}
 data modify storage phantom:registry jobs."hunt_blood" set value {task:"mobs:hunt_blood"}
-# countess.phantom:59
-data modify storage phantom:registry actions."mobs:suck_blood/2" set value {required:[],defaults:{},do:[{do:"phantom:look",ticks:6,bind:[{to:"pos",from:"victim"}]}]}
-# countess.phantom:58
-data modify storage phantom:registry actions."mobs:suck_blood/1" set value {required:[],defaults:{},do:[{do:"mobs:play",mob:"countess",name:"drain",long:48}],with:[{do:"mobs:suck_blood/2",bind:[{to:"victim",from:"victim"}]}]}
-# countess.phantom:57
-data modify storage phantom:registry actions."mobs:suck_blood" set value {required:["victim"],defaults:{},do:[{do:"mobs:suck_blood/1",bind:[{to:"victim",from:"victim"}]},{do:"phantom:run",command:"function mobs:countess/let_go"}]}
-data modify storage phantom:registry jobs."suck_blood" set value {task:"mobs:suck_blood"}
-# countess.phantom:75
-data modify storage phantom:registry actions."mobs:through_bats/3" set value {required:[],defaults:{},do:[{do:"phantom:look",ticks:8,bind:[{to:"pos",from:"victim"}]}]}
-# countess.phantom:74
-data modify storage phantom:registry actions."mobs:through_bats/2" set value {required:[],defaults:{},do:[{do:"mobs:play",mob:"countess",name:"claw",long:24}],with:[{do:"mobs:through_bats/3",bind:[{to:"victim",from:"victim"}]}]}
-# countess.phantom:73
-data modify storage phantom:registry actions."mobs:through_bats/1" set value {required:[],defaults:{},do:[{do:"mobs:through_bats/2",bind:[{to:"victim",from:"victim"}]}]}
 # countess.phantom:63
+data modify storage phantom:registry actions."mobs:suck_blood/2" set value {required:[],defaults:{},do:[{do:"phantom:look",ticks:6,bind:[{to:"pos",from:"victim"}]}]}
+# countess.phantom:62
+data modify storage phantom:registry actions."mobs:suck_blood/1" set value {required:[],defaults:{},do:[{do:"mobs:play",mob:"countess",name:"drain",long:48}],with:[{do:"mobs:suck_blood/2",bind:[{to:"victim",from:"victim"}]}]}
+# countess.phantom:60
+data modify storage phantom:registry actions."mobs:suck_blood" set value {required:["victim"],defaults:{},do:[{do:"phantom:memorize",value:1,in:"drunk_up",lasts:180},{do:"mobs:suck_blood/1",bind:[{to:"victim",from:"victim"}]},{do:"phantom:run",command:"function mobs:countess/let_go"}]}
+data modify storage phantom:registry jobs."suck_blood" set value {task:"mobs:suck_blood"}
+# countess.phantom:79
+data modify storage phantom:registry actions."mobs:through_bats/3" set value {required:[],defaults:{},do:[{do:"phantom:look",ticks:8,bind:[{to:"pos",from:"victim"}]}]}
+# countess.phantom:78
+data modify storage phantom:registry actions."mobs:through_bats/2" set value {required:[],defaults:{},do:[{do:"mobs:play",mob:"countess",name:"claw",long:24}],with:[{do:"mobs:through_bats/3",bind:[{to:"victim",from:"victim"}]}]}
+# countess.phantom:77
+data modify storage phantom:registry actions."mobs:through_bats/1" set value {required:[],defaults:{},do:[{do:"mobs:through_bats/2",bind:[{to:"victim",from:"victim"}]}]}
+# countess.phantom:67
 data modify storage phantom:registry actions."mobs:through_bats" set value {required:["victim"],defaults:{},do:[{do:"mobs:calm_arms"},{do:"mobs:play",mob:"countess",name:"scatter",long:12},{do:"phantom:run",command:"function mobs:countess/bats"},{do:"phantom:wait",ticks:14,to:26},{do:"phantom:run",command:"function mobs:wild/behind"},{do:"phantom:wait",ticks:2},{do:"phantom:run",command:"function mobs:countess/reform"},{do:"phantom:wait",ticks:16},{do:"mobs:calm_arms"},{do:"mobs:through_bats/1",bind:[{to:"victim",from:"victim"}],if:{all:[{check:"phantom:near_who",range:3.6,bind:[{to:"target",from:"victim"}]},{check:"phantom:chance",percent:70}]}}]}
 data modify storage phantom:registry jobs."through_bats" set value {task:"mobs:through_bats"}
-# countess.phantom:85
-data modify storage phantom:registry actions."mobs:from_above/5" set value {required:[],defaults:{},do:[{do:"phantom:look",ticks:8,bind:[{to:"pos",from:"victim"}]}]}
-# countess.phantom:84
-data modify storage phantom:registry actions."mobs:from_above/4" set value {required:[],defaults:{},do:[{do:"mobs:play",mob:"countess",name:"claw",long:24}],with:[{do:"mobs:from_above/5",bind:[{to:"victim",from:"victim"}]}]}
-# countess.phantom:83
-data modify storage phantom:registry actions."mobs:from_above/3" set value {required:[],defaults:{},do:[{do:"mobs:from_above/4",bind:[{to:"victim",from:"victim"}]}]}
-# countess.phantom:81
-data modify storage phantom:registry actions."mobs:from_above/2" set value {required:[],defaults:{},do:[{do:"mobs:suck_blood",bind:[{to:"victim",from:"victim"}],if:{check:"phantom:chance",percent:25},else:{do:"mobs:from_above/3",bind:[{to:"victim",from:"victim"}]}}]}
-# countess.phantom:78
-data modify storage phantom:registry actions."mobs:from_above/1" set value {required:[],defaults:{},do:[{do:"mobs:play",mob:"countess",name:"gust",long:30,if:{check:"phantom:chance",percent:20},else:{do:"mobs:from_above/2",bind:[{to:"victim",from:"victim"}]}},{do:"mobs:get_away",far:9,bind:[{to:"enemy",from:"victim"}],if:{check:"phantom:chance",percent:40},timeout:30,lasts:30}]}
 # countess.phantom:89
-data modify storage phantom:registry actions."mobs:from_above/9" set value {required:[],defaults:{},do:[{do:"phantom:look",ticks:6,bind:[{to:"pos",from:"victim"}]}]}
+data modify storage phantom:registry actions."mobs:from_above/5" set value {required:[],defaults:{},do:[{do:"phantom:look",ticks:8,bind:[{to:"pos",from:"victim"}]}]}
 # countess.phantom:88
-data modify storage phantom:registry actions."mobs:from_above/8" set value {required:[],defaults:{},do:[{do:"mobs:play",mob:"countess",name:"swoop",long:28}],with:[{do:"mobs:from_above/9",bind:[{to:"victim",from:"victim"}]}]}
+data modify storage phantom:registry actions."mobs:from_above/4" set value {required:[],defaults:{},do:[{do:"mobs:play",mob:"countess",name:"claw",long:24}],with:[{do:"mobs:from_above/5",bind:[{to:"victim",from:"victim"}]}]}
 # countess.phantom:87
-data modify storage phantom:registry actions."mobs:from_above/7" set value {required:[],defaults:{},do:[{do:"mobs:from_above/8",bind:[{to:"victim",from:"victim"}]}]}
+data modify storage phantom:registry actions."mobs:from_above/3" set value {required:[],defaults:{},do:[{do:"mobs:from_above/4",bind:[{to:"victim",from:"victim"}]}]}
+# countess.phantom:84
+data modify storage phantom:registry actions."mobs:from_above/2" set value {required:[],defaults:{},do:[{do:"mobs:play",mob:"countess",name:"gust",long:30,if:{check:"phantom:chance",percent:20},else:{do:"mobs:from_above/3",bind:[{to:"victim",from:"victim"}]}},{do:"mobs:get_away",far:9,bind:[{to:"enemy",from:"victim"}],if:{check:"phantom:chance",percent:40},timeout:30,lasts:30}]}
 # countess.phantom:93
-data modify storage phantom:registry actions."mobs:from_above/14" set value {required:[],defaults:{},do:[{do:"phantom:look",ticks:14,bind:[{to:"pos",from:"victim"}]}]}
+data modify storage phantom:registry actions."mobs:from_above/9" set value {required:[],defaults:{},do:[{do:"phantom:look",ticks:6,bind:[{to:"pos",from:"victim"}]}]}
 # countess.phantom:92
-data modify storage phantom:registry actions."mobs:from_above/13" set value {required:[],defaults:{},do:[{do:"mobs:play",mob:"countess",name:"spikes",long:30}],with:[{do:"mobs:from_above/14",bind:[{to:"victim",from:"victim"}]}]}
+data modify storage phantom:registry actions."mobs:from_above/8" set value {required:[],defaults:{},do:[{do:"mobs:play",mob:"countess",name:"swoop",long:28}],with:[{do:"mobs:from_above/9",bind:[{to:"victim",from:"victim"}]}]}
 # countess.phantom:91
-data modify storage phantom:registry actions."mobs:from_above/12" set value {required:[],defaults:{},do:[{do:"mobs:from_above/13",bind:[{to:"victim",from:"victim"}]}]}
-# countess.phantom:96
-data modify storage phantom:registry actions."mobs:from_above/17" set value {required:[],defaults:{},do:[{do:"phantom:look",ticks:24,bind:[{to:"pos",from:"victim"}]}]}
-# countess.phantom:95
-data modify storage phantom:registry actions."mobs:from_above/16" set value {required:[],defaults:{},do:[{do:"mobs:play",mob:"countess",name:"volley",long:32}],with:[{do:"mobs:from_above/17",bind:[{to:"victim",from:"victim"}]}]}
-# countess.phantom:94
-data modify storage phantom:registry actions."mobs:from_above/15" set value {required:[],defaults:{},do:[{do:"mobs:from_above/16",bind:[{to:"victim",from:"victim"}]}]}
-# countess.phantom:90
-data modify storage phantom:registry actions."mobs:from_above/11" set value {required:[],defaults:{},do:[{do:"mobs:from_above/12",bind:[{to:"victim",from:"victim"}],if:{check:"phantom:chance",percent:45},else:{do:"mobs:from_above/15",bind:[{to:"victim",from:"victim"}]}}]}
+data modify storage phantom:registry actions."mobs:from_above/7" set value {required:[],defaults:{},do:[{do:"mobs:from_above/8",bind:[{to:"victim",from:"victim"}]}]}
 # countess.phantom:97
+data modify storage phantom:registry actions."mobs:from_above/14" set value {required:[],defaults:{},do:[{do:"phantom:look",ticks:14,bind:[{to:"pos",from:"victim"}]}]}
+# countess.phantom:96
+data modify storage phantom:registry actions."mobs:from_above/13" set value {required:[],defaults:{},do:[{do:"mobs:play",mob:"countess",name:"spikes",long:30}],with:[{do:"mobs:from_above/14",bind:[{to:"victim",from:"victim"}]}]}
+# countess.phantom:95
+data modify storage phantom:registry actions."mobs:from_above/12" set value {required:[],defaults:{},do:[{do:"mobs:from_above/13",bind:[{to:"victim",from:"victim"}]}]}
+# countess.phantom:100
+data modify storage phantom:registry actions."mobs:from_above/17" set value {required:[],defaults:{},do:[{do:"phantom:look",ticks:24,bind:[{to:"pos",from:"victim"}]}]}
+# countess.phantom:99
+data modify storage phantom:registry actions."mobs:from_above/16" set value {required:[],defaults:{},do:[{do:"mobs:play",mob:"countess",name:"volley",long:32}],with:[{do:"mobs:from_above/17",bind:[{to:"victim",from:"victim"}]}]}
+# countess.phantom:98
+data modify storage phantom:registry actions."mobs:from_above/15" set value {required:[],defaults:{},do:[{do:"mobs:from_above/16",bind:[{to:"victim",from:"victim"}]}]}
+# countess.phantom:94
+data modify storage phantom:registry actions."mobs:from_above/11" set value {required:[],defaults:{},do:[{do:"mobs:from_above/12",bind:[{to:"victim",from:"victim"}],if:{check:"phantom:chance",percent:45},else:{do:"mobs:from_above/15",bind:[{to:"victim",from:"victim"}]}}]}
+# countess.phantom:101
 data modify storage phantom:registry actions."mobs:from_above/18" set value {required:[],defaults:{},do:[{do:"mobs:through_bats",bind:[{to:"victim",from:"victim"}],if:{check:"phantom:chance",percent:25},else:{do:"mobs:close_on",near_by:3,bind:[{to:"enemy",from:"victim"}]}}]}
-# countess.phantom:90
+# countess.phantom:94
 data modify storage phantom:registry actions."mobs:from_above/10" set value {required:[],defaults:{},do:[{do:"mobs:from_above/11",bind:[{to:"victim",from:"victim"}],if:{all:[{check:"phantom:near_who",range:24,bind:[{to:"target",from:"victim"}]},{check:"phantom:sees",bind:[{to:"target",from:"victim"}]},{check:"phantom:chance",percent:60}]},else:{do:"mobs:from_above/18",bind:[{to:"victim",from:"victim"}]}}]}
-# countess.phantom:87
+# countess.phantom:91
 data modify storage phantom:registry actions."mobs:from_above/6" set value {required:[],defaults:{},do:[{do:"mobs:from_above/7",bind:[{to:"victim",from:"victim"}],if:{all:[{check:"phantom:near_who",range:15,bind:[{to:"target",from:"victim"}]},{check:"phantom:sees",bind:[{to:"target",from:"victim"}]},{check:"phantom:chance",percent:40}]},else:{do:"mobs:from_above/10",bind:[{to:"victim",from:"victim"}]}}]}
-# countess.phantom:77
-data modify storage phantom:registry actions."mobs:from_above" set value {required:["victim"],defaults:{},do:[{do:"mobs:from_above/1",bind:[{to:"victim",from:"victim"}],if:{check:"phantom:near_who",range:3.4,bind:[{to:"target",from:"victim"}]},else:{do:"mobs:from_above/6",bind:[{to:"victim",from:"victim"}]}}]}
+# countess.phantom:84
+data modify storage phantom:registry actions."mobs:from_above/1" set value {required:[],defaults:{},do:[{do:"mobs:from_above/2",bind:[{to:"victim",from:"victim"}],if:{check:"phantom:near_who",range:3.4,bind:[{to:"target",from:"victim"}]},else:{do:"mobs:from_above/6",bind:[{to:"victim",from:"victim"}]}}]}
+# countess.phantom:81
+data modify storage phantom:registry actions."mobs:from_above" set value {required:["victim"],defaults:{},do:[{do:"mobs:suck_blood",bind:[{to:"victim",from:"victim"}],if:{all:[{check:"phantom:near_who",range:6.5,bind:[{to:"target",from:"victim"}]},{check:"phantom:sees",bind:[{to:"target",from:"victim"}]},{check:"phantom:knows",key:"drunk_up",not:1b},{check:"phantom:chance",percent:80}]},else:{do:"mobs:from_above/1",bind:[{to:"victim",from:"victim"}]}}]}
 data modify storage phantom:registry jobs."from_above" set value {task:"mobs:from_above"}
 # cultist.phantom:6
 data modify storage phantom:registry actions."mobs:cultist/1" set value {required:[],defaults:{},do:[{do:"mobs:sacrifice",bind:[{to:"enemy",from:"it"}]}]}
@@ -1525,84 +1525,84 @@ data modify storage phantom:registry actions."mobs:grind/9" set value {required:
 # golem.phantom:14
 data modify storage phantom:registry actions."mobs:grind" set value {required:["enemy"],defaults:{},who:"enemy",do:[{do:"mobs:calm_arms"},{do:"mobs:grind/1",bind:[{to:"enemy",from:"enemy"}],if:{check:"phantom:near_who",range:4,bind:[{to:"target",from:"enemy"}]},else:{do:"mobs:grind/9",bind:[{to:"enemy",from:"enemy"}]}}]}
 data modify storage phantom:registry jobs."grind" set value {task:"mobs:grind"}
-# hag.phantom:8
+# hag.phantom:9
 data modify storage phantom:registry actions."mobs:hag/1" set value {required:[],defaults:{},do:[{do:"phantom:memorize",bind:[{to:"value",from:"it"}],in:"thieves",holds:6,keep:1b},{key:"helpers",do:"phantom:forget",bind:[{to:"value",from:"it"}]},{do:"mobs:curse_them",bind:[{to:"enemy",from:"it"}]}]}
-# hag.phantom:12
+# hag.phantom:13
 data modify storage phantom:registry actions."mobs:hag/2" set value {required:[],defaults:{},do:[{do:"mobs:curse_them",bind:[{to:"enemy",from:"it"}]}]}
-# hag.phantom:14
+# hag.phantom:15
 data modify storage phantom:registry actions."mobs:hag/3" set value {required:[],defaults:{},do:[{do:"mobs:welcome",bind:[{to:"guest",from:"it"}]}]}
-# hag.phantom:16
+# hag.phantom:17
 data modify storage phantom:registry actions."mobs:hag/4" set value {required:[],defaults:{},do:[{do:"mobs:nod_to",bind:[{to:"friend",from:"it"}]}]}
-# hag.phantom:18
+# hag.phantom:19
 data modify storage phantom:registry actions."mobs:hag/5" set value {required:[],defaults:{},do:[{do:"phantom:run",command:"function mobs:hag/kettle"},{do:"mobs:at_the_kettle",optional:1b},{do:"mobs:calm_arms"},{do:"mobs:pick_herbs"}],loop:1b}
-# hag.phantom:7
+# hag.phantom:8
 data modify storage phantom:registry actions."mobs:hag" set value {required:[],defaults:{},when:[{if:{check:"phantom:hurt",by:"@e[tag=!phantom_driver,tag=!phantom_body]"},do:{do:"mobs:hag/1",bind:[{to:"it",from:"it"}]}},{if:{check:"phantom:sees",pick:[{to:"target",place:"phantom:those",in:"thieves",want:"who"}]},do:{do:"mobs:hag/2",bind:[{to:"it",from:"it"}]}},{if:{check:"phantom:sees",pick:[{to:"target",place:"phantom:except",target:"@a[gamemode=!creative,gamemode=!spectator,distance=..9]",in:"helpers",as:"mobs_4"}]},do:{do:"mobs:hag/3",bind:[{to:"it",from:"it"}]}},{if:{all:[{check:"phantom:sees",pick:[{to:"target",place:"phantom:those",in:"helpers",want:"who"}]},{check:"phantom:knows",key:"nodded",not:1b}]},do:{do:"mobs:hag/4",bind:[{to:"it",from:"it"}]}}],do:[{do:"mobs:hag/5"}]}
 data modify storage phantom:registry jobs."hag" set value {task:"mobs:hag"}
-# hag.phantom:30
+# hag.phantom:31
 data modify storage phantom:registry actions."mobs:at_the_kettle/2" set value {required:[],defaults:{},do:[{do:"phantom:wait",ticks:120}]}
-# hag.phantom:29
+# hag.phantom:30
 data modify storage phantom:registry actions."mobs:at_the_kettle/1" set value {required:[],defaults:{},do:[{do:"phantom:look",pos:"@e[type=block_display,tag=mobs.brew,distance=..8,tag=!phantom_driver,tag=!phantom_body]",ticks:120}],with:[{do:"mobs:at_the_kettle/2"}]}
-# hag.phantom:24
+# hag.phantom:25
 data modify storage phantom:registry actions."mobs:at_the_kettle" set value {required:[],defaults:{},do:[{do:"mobs:calm_arms"},{do:"phantom:goto",pos:"@e[type=block_display,tag=mobs.brew,distance=..30,tag=!phantom_driver,tag=!phantom_body]",range:1.9,timeout:180},{do:"phantom:run",command:"tag @s add mobs.pastime"},{do:"phantom:run",command:"function mobs:hag/anim/stir/play"},{do:"mobs:at_the_kettle/1"},{do:"phantom:run",command:"function mobs:rig/rouse"},{do:"mobs:play",mob:"hag",name:"taste",long:36},{do:"mobs:play",mob:"hag",name:"cackle",long:40,if:{check:"phantom:chance",percent:50}}]}
 data modify storage phantom:registry jobs."at_the_kettle" set value {task:"mobs:at_the_kettle"}
-# hag.phantom:37
+# hag.phantom:38
 data modify storage phantom:registry actions."mobs:pick_herbs/1" set value {required:[],defaults:{},do:[{do:"std:wander",pace:"walk",range:12,timeout:120,lasts:120},{do:"phantom:press",keys:{crouch:1b},timeout:16,lasts:16},{do:"std:look_around",timeout:20,lasts:20}]}
-# hag.phantom:36
+# hag.phantom:37
 data modify storage phantom:registry actions."mobs:pick_herbs" set value {required:[],defaults:{},do:[{do:"mobs:pick_herbs/1"},{do:"mobs:pick_herbs/1"}]}
 data modify storage phantom:registry jobs."pick_herbs" set value {task:"mobs:pick_herbs"}
-# hag.phantom:46
+# hag.phantom:47
 data modify storage phantom:registry actions."mobs:nod_to/2" set value {required:[],defaults:{},do:[{do:"phantom:look",ticks:30,bind:[{to:"pos",from:"friend"}]}]}
-# hag.phantom:45
+# hag.phantom:46
 data modify storage phantom:registry actions."mobs:nod_to/1" set value {required:[],defaults:{},do:[{do:"mobs:play",mob:"hag",name:"cackle",long:40}],with:[{do:"mobs:nod_to/2",bind:[{to:"friend",from:"friend"}]}]}
-# hag.phantom:42
-data modify storage phantom:registry actions."mobs:nod_to" set value {required:["friend"],defaults:{},who:"friend",do:[{do:"phantom:remember",key:"nodded",value:1,timeout:1800,lasts:1800},{do:"mobs:calm_arms"},{do:"mobs:nod_to/1",bind:[{to:"friend",from:"friend"}]}]}
+# hag.phantom:43
+data modify storage phantom:registry actions."mobs:nod_to" set value {required:["friend"],defaults:{},who:"friend",do:[{do:"phantom:memorize",value:1,in:"nodded",lasts:1800},{do:"mobs:calm_arms"},{do:"mobs:nod_to/1",bind:[{to:"friend",from:"friend"}]}]}
 data modify storage phantom:registry jobs."nod_to" set value {task:"mobs:nod_to"}
-# hag.phantom:52
+# hag.phantom:53
 data modify storage phantom:registry actions."mobs:welcome/2" set value {required:[],defaults:{},do:[{do:"phantom:look",ticks:36,bind:[{to:"pos",from:"guest"}]}]}
-# hag.phantom:51
+# hag.phantom:52
 data modify storage phantom:registry actions."mobs:welcome/1" set value {required:[],defaults:{},do:[{do:"mobs:play",mob:"hag",name:"ask",long:40}],with:[{do:"mobs:welcome/2",bind:[{to:"guest",from:"guest"}]}]}
-# hag.phantom:58
+# hag.phantom:59
 data modify storage phantom:registry actions."mobs:welcome/5" set value {required:[],defaults:{},do:[{do:"phantom:wait",ticks:20}]}
-# hag.phantom:57
+# hag.phantom:58
 data modify storage phantom:registry actions."mobs:welcome/4" set value {required:[],defaults:{},do:[{do:"phantom:look",ticks:20,bind:[{to:"pos",from:"guest"}]}],with:[{do:"mobs:welcome/5",bind:[{to:"guest",from:"guest"}]}]}
-# hag.phantom:55
+# hag.phantom:56
 data modify storage phantom:registry actions."mobs:welcome/3" set value {required:[],defaults:{},do:[{do:"phantom:add",by:1,key:"own_mobs_welcome_waited"},{do:"mobs:welcome/4",bind:[{to:"guest",from:"guest"}]},{do:"phantom:run",command:"function mobs:hag/given"},{do:"mobs:play",mob:"hag",name:"ask",long:40,if:{check:"phantom:chance",percent:12}}],loop:1b,when:[{if:{any:[{test:"if entity @s[tag=mobs.fed]"},{check:"phantom:compare",key:"own_mobs_welcome_waited",above:22},{check:"phantom:near_who",range:18,bind:[{to:"target",from:"guest"}],not:1b}]},until:1b}]}
-# hag.phantom:64
+# hag.phantom:65
 data modify storage phantom:registry actions."mobs:welcome/8" set value {required:[],defaults:{},do:[{do:"phantom:look",ticks:20,bind:[{to:"pos",from:"guest"}]}]}
-# hag.phantom:63
+# hag.phantom:64
 data modify storage phantom:registry actions."mobs:welcome/7" set value {required:[],defaults:{},do:[{do:"mobs:play",mob:"hag",name:"taste",long:36}],with:[{do:"mobs:welcome/8",bind:[{to:"guest",from:"guest"}]}]}
-# hag.phantom:61
+# hag.phantom:62
 data modify storage phantom:registry actions."mobs:welcome/6" set value {required:[],defaults:{},do:[{do:"phantom:memorize",bind:[{to:"value",from:"guest"}],in:"helpers",holds:8,keep:1b},{do:"mobs:welcome/7",bind:[{to:"guest",from:"guest"}]},{do:"phantom:run",command:"function mobs:hag/serve"}]}
-# hag.phantom:66
+# hag.phantom:67
 data modify storage phantom:registry actions."mobs:welcome/10" set value {required:[],defaults:{},do:[{do:"phantom:run",command:"function mobs:hag/refused"},{do:"phantom:memorize",bind:[{to:"value",from:"guest"}],in:"thieves",holds:6,keep:1b},{do:"mobs:curse_them",bind:[{to:"enemy",from:"guest"}]}]}
-# hag.phantom:66
+# hag.phantom:67
 data modify storage phantom:registry actions."mobs:welcome/9" set value {required:[],defaults:{},do:[{do:"mobs:welcome/10",bind:[{to:"guest",from:"guest"}],if:{check:"phantom:near_who",range:18,bind:[{to:"target",from:"guest"}]}}]}
-# hag.phantom:48
+# hag.phantom:49
 data modify storage phantom:registry actions."mobs:welcome" set value {required:["guest"],defaults:{},who:"guest",do:[{do:"mobs:calm_arms"},{do:"phantom:run",command:"tag @s remove mobs.fed"},{do:"mobs:welcome/1",bind:[{to:"guest",from:"guest"}]},{do:"phantom:run",command:"function mobs:hag/ask_for"},{do:"phantom:remember",key:"own_mobs_welcome_waited",value:0},{do:"mobs:welcome/3",bind:[{to:"guest",from:"guest"}]},{do:"mobs:welcome/6",bind:[{to:"guest",from:"guest"}],if:{test:"if entity @s[tag=mobs.fed]"},else:{do:"mobs:welcome/9",bind:[{to:"guest",from:"guest"}]}}],own:["own_mobs_welcome_waited"]}
 data modify storage phantom:registry jobs."welcome" set value {task:"mobs:welcome"}
-# hag.phantom:75
+# hag.phantom:76
 data modify storage phantom:registry actions."mobs:curse_them/2" set value {required:[],defaults:{},do:[{do:"phantom:add",by:1,key:"sips"},{do:"mobs:get_away",far:9,bind:[{to:"enemy",from:"enemy"}],timeout:40,lasts:40},{do:"mobs:play",mob:"hag",name:"drink",long:30},{do:"phantom:run",command:"function mobs:wild/heal {much:1}"}]}
-# hag.phantom:82
+# hag.phantom:83
 data modify storage phantom:registry actions."mobs:curse_them/6" set value {required:[],defaults:{},do:[{do:"phantom:look",ticks:28,bind:[{to:"pos",from:"enemy"}]}]}
-# hag.phantom:81
+# hag.phantom:82
 data modify storage phantom:registry actions."mobs:curse_them/5" set value {required:[],defaults:{},do:[{do:"mobs:play",mob:"hag",name:"hex",long:40}],with:[{do:"mobs:curse_them/6",bind:[{to:"enemy",from:"enemy"}]}]}
-# hag.phantom:80
+# hag.phantom:81
 data modify storage phantom:registry actions."mobs:curse_them/4" set value {required:[],defaults:{},do:[{do:"mobs:curse_them/5",bind:[{to:"enemy",from:"enemy"}]},{do:"mobs:play",mob:"hag",name:"cackle",long:40,if:{check:"phantom:chance",percent:60}}]}
-# hag.phantom:86
+# hag.phantom:87
 data modify storage phantom:registry actions."mobs:curse_them/10" set value {required:[],defaults:{},do:[{do:"phantom:look",ticks:14,bind:[{to:"pos",from:"enemy"}]}]}
-# hag.phantom:85
+# hag.phantom:86
 data modify storage phantom:registry actions."mobs:curse_them/9" set value {required:[],defaults:{},do:[{do:"mobs:play",mob:"hag",name:"potion",long:28}],with:[{do:"mobs:curse_them/10",bind:[{to:"enemy",from:"enemy"}]}]}
-# hag.phantom:84
+# hag.phantom:85
 data modify storage phantom:registry actions."mobs:curse_them/8" set value {required:[],defaults:{},do:[{do:"mobs:curse_them/9",bind:[{to:"enemy",from:"enemy"}]},{do:"mobs:strafe",bind:[{to:"enemy",from:"enemy"}],timeout:20,lasts:20}]}
-# hag.phantom:88
+# hag.phantom:89
 data modify storage phantom:registry actions."mobs:curse_them/11" set value {required:[],defaults:{},do:[{do:"mobs:get_away",far:10,bind:[{to:"enemy",from:"enemy"}],timeout:36,lasts:36,if:{check:"phantom:near_who",range:5,bind:[{to:"target",from:"enemy"}]},else:{do:"mobs:close_on",near_by:10,bind:[{to:"enemy",from:"enemy"}]}}]}
-# hag.phantom:84
+# hag.phantom:85
 data modify storage phantom:registry actions."mobs:curse_them/7" set value {required:[],defaults:{},do:[{do:"mobs:curse_them/8",bind:[{to:"enemy",from:"enemy"}],if:{all:[{check:"phantom:near_who",range:14,bind:[{to:"target",from:"enemy"}]},{check:"phantom:sees",bind:[{to:"target",from:"enemy"}]},{check:"phantom:near_who",range:3,bind:[{to:"target",from:"enemy"}],not:1b},{check:"phantom:chance",percent:60}]},else:{do:"mobs:curse_them/11",bind:[{to:"enemy",from:"enemy"}]}}]}
-# hag.phantom:80
+# hag.phantom:81
 data modify storage phantom:registry actions."mobs:curse_them/3" set value {required:[],defaults:{},do:[{do:"mobs:curse_them/4",bind:[{to:"enemy",from:"enemy"}],if:{all:[{check:"phantom:near_who",range:16,bind:[{to:"target",from:"enemy"}]},{check:"phantom:sees",bind:[{to:"target",from:"enemy"}]},{check:"phantom:chance",percent:22},{test:"unless entity @a[scores={mobs.toad=1..},distance=..24]"}]},else:{do:"mobs:curse_them/7",bind:[{to:"enemy",from:"enemy"}]}}]}
-# hag.phantom:73
+# hag.phantom:74
 data modify storage phantom:registry actions."mobs:curse_them/1" set value {required:[],defaults:{},do:[{do:"mobs:calm_arms"},{do:"mobs:curse_them/2",bind:[{to:"enemy",from:"enemy"}],if:{all:[{check:"phantom:health",below:22},{check:"phantom:compare",key:"sips",below:3}]},else:{do:"mobs:curse_them/3",bind:[{to:"enemy",from:"enemy"}]}}],loop:1b,when:[{if:{any:[{check:"mobs:generated/test_1",bind:[{to:"enemy",from:"enemy"}]},{test:"unless entity @a[gamemode=!creative,gamemode=!spectator,distance=..32]"}]},until:1b}]}
-# hag.phantom:71
+# hag.phantom:72
 data modify storage phantom:registry actions."mobs:curse_them" set value {required:["enemy"],defaults:{},who:"enemy",do:[{do:"mobs:calm_arms"},{do:"mobs:curse_them/1",bind:[{to:"enemy",from:"enemy"}]}]}
 data modify storage phantom:registry jobs."curse_them" set value {task:"mobs:curse_them"}
 # hand.phantom:6
@@ -3707,7 +3707,7 @@ data modify storage phantom:registry actions."mobs:lure/4" set value {required:[
 # wisp.phantom:30
 data modify storage phantom:registry actions."mobs:lure/7" set value {required:[],defaults:{},do:[{do:"phantom:goto",pace:"walk",range:9,bind:[{to:"pos",from:"guest"}],timeout:60,optional:1b}]}
 # wisp.phantom:35
-data modify storage phantom:registry actions."mobs:lure/9" set value {required:[],defaults:{},do:[{do:"phantom:goto",pace:"sprint",range:3,bind:[{to:"pos",from:"goal"}],timeout:80,optional:1b,or:{do:"mobs:get_away",far:13,bind:[{to:"enemy",from:"guest"}],timeout:40,lasts:40}}],when:[{if:{check:"phantom:near_who",range:13,bind:[{to:"target",from:"guest"}],not:1b},until:1b}]}
+data modify storage phantom:registry actions."mobs:lure/9" set value {required:[],defaults:{},do:[{do:"phantom:goto",pace:"sprint",range:3,bind:[{to:"pos",from:"goal"}],timeout:80,optional:1b,or:{do:"mobs:glide_off",far:13,bind:[{to:"enemy",from:"guest"}],timeout:40,lasts:40}}],when:[{if:{check:"phantom:near_who",range:13,bind:[{to:"target",from:"guest"}],not:1b},until:1b}]}
 # wisp.phantom:32
 data modify storage phantom:registry actions."mobs:lure/8" set value {required:[],defaults:{},do:[{do:"mobs:calm_arms"},{do:"phantom:add",by:1,key:"own_mobs_lure_steps"},{do:"mobs:lure/9",bind:[{to:"guest",from:"guest"}]}]}
 # wisp.phantom:18
@@ -3728,35 +3728,44 @@ data modify storage phantom:registry actions."mobs:shy_away/3" set value {requir
 # wisp.phantom:53
 data modify storage phantom:registry actions."mobs:shy_away/2" set value {required:[],defaults:{},do:[{do:"phantom:look",ticks:10,bind:[{to:"pos",from:"guest"}]}],with:[{do:"mobs:shy_away/3",bind:[{to:"guest",from:"guest"}]}]}
 # wisp.phantom:51
-data modify storage phantom:registry actions."mobs:shy_away/1" set value {required:[],defaults:{},do:[{do:"mobs:calm_arms"},{do:"mobs:shy_away/2",bind:[{to:"guest",from:"guest"}]},{do:"mobs:get_away",far:9,bind:[{to:"enemy",from:"guest"}],if:{check:"phantom:near_who",range:6,bind:[{to:"target",from:"guest"}]},timeout:30,lasts:30},{do:"std:wander",pace:"walk",range:8,timeout:60,lasts:60}],loop:1b,when:[{if:{any:[{check:"mobs:generated/test_17",bind:[{to:"guest",from:"guest"}]},{check:"phantom:near_who",range:12,bind:[{to:"target",from:"guest"}],not:1b}]},until:1b}]}
+data modify storage phantom:registry actions."mobs:shy_away/1" set value {required:[],defaults:{},do:[{do:"mobs:calm_arms"},{do:"mobs:shy_away/2",bind:[{to:"guest",from:"guest"}]},{do:"mobs:glide_off",far:9,bind:[{to:"enemy",from:"guest"}],if:{check:"phantom:near_who",range:6,bind:[{to:"target",from:"guest"}]},timeout:30,lasts:30},{do:"std:wander",pace:"walk",range:8,timeout:60,lasts:60}],loop:1b,when:[{if:{any:[{check:"mobs:generated/test_17",bind:[{to:"guest",from:"guest"}]},{check:"phantom:near_who",range:12,bind:[{to:"target",from:"guest"}],not:1b}]},until:1b}]}
 # wisp.phantom:50
 data modify storage phantom:registry actions."mobs:shy_away" set value {required:["guest"],defaults:{},who:"guest",do:[{do:"mobs:shy_away/1",bind:[{to:"guest",from:"guest"}]}]}
 data modify storage phantom:registry jobs."shy_away" set value {task:"mobs:shy_away"}
-# wisp.phantom:62
-data modify storage phantom:registry actions."mobs:defend_light/2" set value {required:[],defaults:{},do:[{do:"phantom:remember",key:"many",value:1},{do:"mobs:play",mob:"wisp",name:"split",long:24}]}
-# wisp.phantom:67
-data modify storage phantom:registry actions."mobs:defend_light/6" set value {required:[],defaults:{},do:[{do:"phantom:look",ticks:36,bind:[{to:"pos",from:"enemy"}]}]}
-# wisp.phantom:66
-data modify storage phantom:registry actions."mobs:defend_light/5" set value {required:[],defaults:{},do:[{do:"mobs:play",mob:"wisp",name:"drain",long:40}],with:[{do:"mobs:defend_light/6",bind:[{to:"enemy",from:"enemy"}]}]}
-# wisp.phantom:65
-data modify storage phantom:registry actions."mobs:defend_light/4" set value {required:[],defaults:{},do:[{do:"mobs:defend_light/5",bind:[{to:"enemy",from:"enemy"}]}]}
-# wisp.phantom:68
-data modify storage phantom:registry actions."mobs:defend_light/8" set value {required:[],defaults:{},do:[{do:"mobs:play",mob:"wisp",name:"flare",long:24},{do:"mobs:play",mob:"wisp",name:"blink",long:16}]}
-# wisp.phantom:71
-data modify storage phantom:registry actions."mobs:defend_light/10" set value {required:[],defaults:{},do:[{do:"mobs:play",mob:"wisp",name:"blink",long:16,if:{check:"phantom:chance",percent:30}},{do:"mobs:get_away",far:10,bind:[{to:"enemy",from:"enemy"}],timeout:30,lasts:30}]}
-# wisp.phantom:76
-data modify storage phantom:registry actions."mobs:defend_light/12" set value {required:[],defaults:{},do:[{do:"phantom:goto",pace:"sprint",range:3,bind:[{to:"pos",from:"enemy"}],timeout:40,optional:1b}]}
-# wisp.phantom:74
-data modify storage phantom:registry actions."mobs:defend_light/11" set value {required:[],defaults:{},do:[{do:"mobs:play",mob:"wisp",name:"sob",long:40,if:{check:"phantom:chance",percent:35},else:{do:"mobs:defend_light/12",bind:[{to:"enemy",from:"enemy"}]}}]}
-# wisp.phantom:71
-data modify storage phantom:registry actions."mobs:defend_light/9" set value {required:[],defaults:{},do:[{do:"mobs:defend_light/10",bind:[{to:"enemy",from:"enemy"}],if:{check:"phantom:near_who",range:9,bind:[{to:"target",from:"enemy"}]},else:{do:"mobs:defend_light/11",bind:[{to:"enemy",from:"enemy"}]}}]}
-# wisp.phantom:68
-data modify storage phantom:registry actions."mobs:defend_light/7" set value {required:[],defaults:{},do:[{do:"mobs:defend_light/8",bind:[{to:"enemy",from:"enemy"}],if:{check:"phantom:near_who",range:4,bind:[{to:"target",from:"enemy"}]},else:{do:"mobs:defend_light/9",bind:[{to:"enemy",from:"enemy"}]}}]}
-# wisp.phantom:65
-data modify storage phantom:registry actions."mobs:defend_light/3" set value {required:[],defaults:{},do:[{do:"mobs:defend_light/4",bind:[{to:"enemy",from:"enemy"}],if:{all:[{check:"phantom:near_who",range:8,bind:[{to:"target",from:"enemy"}]},{check:"phantom:sees",bind:[{to:"target",from:"enemy"}]},{check:"phantom:chance",percent:35}]},else:{do:"mobs:defend_light/7",bind:[{to:"enemy",from:"enemy"}]}}]}
+# wisp.phantom:61
+data modify storage phantom:registry actions."mobs:glide_off/2" set value {required:[],defaults:{},do:[{do:"phantom:remember_place",key:"own_mobs_glide_off_spot",pick:[{to:"pos",place:"phantom:away",range:14,bind:[{to:"target",from:"enemy"}]}]},{do:"phantom:goto",pace:"sprint",range:2,bind:[{to:"pos",from:"own_mobs_glide_off_spot"}],timeout:60}]}
+# wisp.phantom:64
+data modify storage phantom:registry actions."mobs:glide_off/3" set value {required:[],defaults:{},do:[{do:"phantom:goto",pace:"sprint",pick:[{to:"pos",place:"phantom:random",range:12}],timeout:40,optional:1b,or:{do:"phantom:press",keys:{forward:1b,sprint:1b},timeout:10,lasts:10}}]}
 # wisp.phantom:60
+data modify storage phantom:registry actions."mobs:glide_off/1" set value {required:[],defaults:{},do:[{do:"mobs:glide_off/2",bind:[{to:"enemy",from:"enemy"},{to:"far",from:"far"}],optional:1b,or:{do:"mobs:glide_off/3",bind:[{to:"enemy",from:"enemy"},{to:"far",from:"far"}]}}],loop:1b,when:[{if:{check:"phantom:near_who",bind:[{to:"target",from:"enemy"},{to:"range",from:"far"}],not:1b},until:1b}]}
+# wisp.phantom:59
+data modify storage phantom:registry actions."mobs:glide_off" set value {required:["enemy"],defaults:{far:12},who:"enemy",do:[{do:"mobs:glide_off/1",bind:[{to:"enemy",from:"enemy"},{to:"far",from:"far"}]}],own:["own_mobs_glide_off_spot"]}
+data modify storage phantom:registry jobs."glide_off" set value {task:"mobs:glide_off"}
+# wisp.phantom:73
+data modify storage phantom:registry actions."mobs:defend_light/2" set value {required:[],defaults:{},do:[{do:"phantom:remember",key:"many",value:1},{do:"mobs:play",mob:"wisp",name:"split",long:24}]}
+# wisp.phantom:78
+data modify storage phantom:registry actions."mobs:defend_light/6" set value {required:[],defaults:{},do:[{do:"phantom:look",ticks:36,bind:[{to:"pos",from:"enemy"}]}]}
+# wisp.phantom:77
+data modify storage phantom:registry actions."mobs:defend_light/5" set value {required:[],defaults:{},do:[{do:"mobs:play",mob:"wisp",name:"drain",long:40}],with:[{do:"mobs:defend_light/6",bind:[{to:"enemy",from:"enemy"}]}]}
+# wisp.phantom:76
+data modify storage phantom:registry actions."mobs:defend_light/4" set value {required:[],defaults:{},do:[{do:"mobs:defend_light/5",bind:[{to:"enemy",from:"enemy"}]}]}
+# wisp.phantom:79
+data modify storage phantom:registry actions."mobs:defend_light/8" set value {required:[],defaults:{},do:[{do:"mobs:play",mob:"wisp",name:"flare",long:24},{do:"mobs:play",mob:"wisp",name:"blink",long:16}]}
+# wisp.phantom:82
+data modify storage phantom:registry actions."mobs:defend_light/10" set value {required:[],defaults:{},do:[{do:"mobs:play",mob:"wisp",name:"blink",long:16,if:{check:"phantom:chance",percent:30}},{do:"mobs:glide_off",far:10,bind:[{to:"enemy",from:"enemy"}],timeout:30,lasts:30}]}
+# wisp.phantom:87
+data modify storage phantom:registry actions."mobs:defend_light/12" set value {required:[],defaults:{},do:[{do:"phantom:goto",pace:"sprint",range:3,bind:[{to:"pos",from:"enemy"}],timeout:40,optional:1b}]}
+# wisp.phantom:85
+data modify storage phantom:registry actions."mobs:defend_light/11" set value {required:[],defaults:{},do:[{do:"mobs:play",mob:"wisp",name:"sob",long:40,if:{check:"phantom:chance",percent:35},else:{do:"mobs:defend_light/12",bind:[{to:"enemy",from:"enemy"}]}}]}
+# wisp.phantom:82
+data modify storage phantom:registry actions."mobs:defend_light/9" set value {required:[],defaults:{},do:[{do:"mobs:defend_light/10",bind:[{to:"enemy",from:"enemy"}],if:{check:"phantom:near_who",range:9,bind:[{to:"target",from:"enemy"}]},else:{do:"mobs:defend_light/11",bind:[{to:"enemy",from:"enemy"}]}}]}
+# wisp.phantom:79
+data modify storage phantom:registry actions."mobs:defend_light/7" set value {required:[],defaults:{},do:[{do:"mobs:defend_light/8",bind:[{to:"enemy",from:"enemy"}],if:{check:"phantom:near_who",range:4,bind:[{to:"target",from:"enemy"}]},else:{do:"mobs:defend_light/9",bind:[{to:"enemy",from:"enemy"}]}}]}
+# wisp.phantom:76
+data modify storage phantom:registry actions."mobs:defend_light/3" set value {required:[],defaults:{},do:[{do:"mobs:defend_light/4",bind:[{to:"enemy",from:"enemy"}],if:{all:[{check:"phantom:near_who",range:8,bind:[{to:"target",from:"enemy"}]},{check:"phantom:sees",bind:[{to:"target",from:"enemy"}]},{check:"phantom:chance",percent:35}]},else:{do:"mobs:defend_light/7",bind:[{to:"enemy",from:"enemy"}]}}]}
+# wisp.phantom:71
 data modify storage phantom:registry actions."mobs:defend_light/1" set value {required:[],defaults:{},do:[{do:"mobs:calm_arms"},{do:"mobs:defend_light/2",bind:[{to:"enemy",from:"enemy"}],if:{all:[{check:"phantom:health",below:10},{check:"phantom:knows",key:"many",not:1b}]},else:{do:"mobs:defend_light/3",bind:[{to:"enemy",from:"enemy"}]}}],loop:1b,when:[{if:{any:[{check:"mobs:generated/test_1",bind:[{to:"enemy",from:"enemy"}]},{test:"unless entity @a[gamemode=!creative,gamemode=!spectator,distance=..20]"}]},until:1b}]}
-# wisp.phantom:58
+# wisp.phantom:69
 data modify storage phantom:registry actions."mobs:defend_light" set value {required:["enemy"],defaults:{},who:"enemy",do:[{do:"phantom:remember",key:"finished",value:1},{do:"mobs:defend_light/1",bind:[{to:"enemy",from:"enemy"}]}]}
 data modify storage phantom:registry jobs."defend_light" set value {task:"mobs:defend_light"}
 # wyrm.phantom:5

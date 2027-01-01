@@ -6,3 +6,4 @@ tag @s add mobs.buried
 tag @s remove mobs.tired
 function mobs:rig/hide
 function mobs:rig/no_labels
+function mobs:more/no_body

@@ -35,7 +35,7 @@ task lure(guest:who)
       until not near $guest within 13
         try goto $goal sprint within 3 timeout=4s
         else
-          get_away $guest 13 for 2s
+          glide_off $guest 13 for 2s
   skip if not entity $guest or not near $guest within 30
   remember finished 1
   calm_arms
@@ -52,8 +52,19 @@ task shy_away(guest:who)
     calm_arms
     during look $guest for 0.5s
       wait 0.5s
-    get_away $guest 9 for 1.5s if near $guest within 6
+    glide_off $guest 9 for 1.5s if near $guest within 6
     wander walk within 8 for 3s
+
+# It glides away, it does not jump
+task glide_off(enemy:who, far:number=12)
+  repeat until not near $enemy within $far
+    try
+      let spot away from $enemy by 14
+      goto $spot sprint within 2 timeout=3s
+    else
+      try goto random within 12 sprint timeout=2s
+      else
+        press forward sprint for 0.5s
 
 task defend_light(enemy:who)
   remember finished 1
@@ -70,7 +81,7 @@ task defend_light(enemy:who)
       play wisp blink 0.8s
     else if near $enemy within 9
       play wisp blink 0.8s if chance 30%
-      get_away $enemy 10 for 1.5s
+      glide_off $enemy 10 for 1.5s
     else if chance 35%
       play wisp sob 2s
     else
