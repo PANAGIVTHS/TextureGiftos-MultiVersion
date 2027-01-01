@@ -191,9 +191,9 @@ class MobTests(unittest.TestCase):
         read = lambda path: self.files[f'data/mobs/function/hollow/{path}.mcfunction'].decode()
         self.assertEqual(read('window/row').count('#mobs:window positioned'), 19)
         self.assertEqual(read('window/layer').count('window/row'), 19)
-        for path in ('snuff', 'door_opens'):  # nothing in the world changes without mob_griefing
+        for path in ('snuff', 'door', 'climb/window'):  # nothing in the world changes without mob_griefing
             self.assertIn('gamerule mob_griefing', read(path))
-        for name in ('lean2', 'wave', 'cling', 'hang', 'bedside', 'feed', 'bury', 'drag', 'slam', 'reach_up'):
+        for name in ('lean2', 'sneak', 'climb_in', 'drop_in', 'squeeze_door', 'cling', 'hang', 'bedside', 'feed', 'bury', 'drag', 'slam', 'reach_up'):
             self.assertIn(f'data/mobs/function/hollow/anim/{name}/play.mcfunction' if name != 'drag' else
                           'data/mobs/function/hollow/kill/pull.mcfunction', self.files)
         script = (mobs.MODELS.parent / 'scripts/hollow.phantom').read_text()

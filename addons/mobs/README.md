@@ -110,14 +110,15 @@ default of a kind in new worlds.
 
 ### The Hollow
 
-It looks like a dead tree, and only moves while nobody looks at it. Every time it is closer, in another pose, until it
-stands behind you.
+It looks like a dead tree, and only moves while nobody looks at it. It sneaks up on you, bent low, and stops in the middle of
+a step when you turn around. Every time it is closer, in another pose, until it stands behind you.
 
 **While it stalks you**
 
 - **Windows:** in a house, it finds the real windows around you, looks in through one, and takes another one next time.
-  Upstairs, it climbs the wall. If you look back for too long, it hits the glass.
-- **Doors:** it knocks. Sometimes the door opens by itself a little later, and it stands a few steps back.
+  Upstairs, it climbs the wall. If you look back for too long, its hand breaks the glass and it crawls in. Sometimes it also
+  comes in while you are not looking, and stays stuck halfway if you turn around.
+- **Doors:** it knocks. It never opens a door, it only breaks them.
 - **Trees and ceilings:** it leans out from behind trunks. In high rooms and caves it hangs above you, and lets go when you look up.
 - **Light:** it puts out torches and lanterns near you (they drop). It stays at least 9 blocks away from a light in your hand.
 - **Your bed:** if you sleep near it, it may wake you, and be gone a moment later.
@@ -128,7 +129,8 @@ stands behind you.
 **When it hunts you**
 
 It hunts you when you glance at it too often, stare at it for a few seconds, hit it or touch it. Then it breaks doors and
-windows, runs bent over under low ceilings, squeezes through gaps one block high and pulls you down from pillars.
+windows. It does not fit through them, so it grips the frame and drags itself in, which takes 4 to 7 seconds: your chance to
+get away. It runs bent over under low ceilings, squeezes through gaps one block high and pulls you down from pillars.
 To get away, break its line of sight, move and sneak: it goes where it saw you last, listens, and gives up sooner.
 Badly hurt, it flees into the dark to heal. Hit it on the way, and it turns around.
 
@@ -137,7 +139,7 @@ Badly hurt, it flees into the dark to heal. Hit it on the way, and it turns arou
 It eats, drags the body to the darkest spot under the trees it can find, and buries it there. For 3 minutes it is only a tree, unless
 you hit it. It remembers its last 6 victims, and starts closer to them. The body is only for show: your items drop as always.
 
-With the game rule `mob_griefing` off, it breaks nothing, opens no doors and puts out no lights.
+With the game rule `mob_griefing` off, it breaks nothing, puts out no lights, and closed doors and windows keep it out.
 
 ### The Skinwalker
 
