@@ -14,6 +14,6 @@ execute as @a at @s run function mobs:scarecrow/count
 execute as @e[type=marker,tag=mobs.tomb] at @s run function mobs:digger/tombs
 execute if entity @e[type=mannequin,tag=mobs.rider] run scoreboard players set @e[type=skeleton,tag=mobs.horseman] mobs.time 60
 execute as @e[type=skeleton_horse,tag=mobs.steed] at @s run function mobs:rider/steed
-scoreboard players remove @e[type=block_display,tag=mobs.grave] mobs.time 1
-kill @e[type=block_display,tag=mobs.grave,scores={mobs.time=..0}]
+# Graves from before they were made of blocks
+kill @e[type=block_display,tag=mobs.grave]
 function mobs:spawn/second

@@ -28,6 +28,13 @@ def rename_loot_keys(value):
         return [rename_loot_keys(entry) for entry in value]
     if isinstance(value, dict) and value.get('function') == 'minecraft:sequence':
         del names['functions']
+    # Several conditions became one. Under the old name the game ignores them: then a rare drop comes every time
+    if isinstance(value, dict) and isinstance(value.get('conditions'), list):
+        value = dict(value)
+        several = value.pop('conditions')
+        value['condition'] = several[0] if len(several) == 1 else {'condition': 'minecraft:all_of', 'terms': several}
+        names = {key: name for key, name in names.items() if key != 'condition'}
+        return {names.get(key, key): entry if key == 'components' else rename_loot_keys(entry) for key, entry in value.items()}
     if isinstance(value, dict):  # components keep their names
         return {names.get(key, key): entry if key == 'components' else rename_loot_keys(entry)
                 for key, entry in value.items()}

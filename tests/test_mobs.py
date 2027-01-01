@@ -200,6 +200,19 @@ class MobTests(unittest.TestCase):
         for memory in ('windows', 'victims'):
             self.assertIn(f'memory {memory} holds', script)
 
+    def test_rare_drops_stay_rare_in_every_version(self):
+        for version, old in (('26.1', True), ('26.4.1', False)):
+            files = mobs.datapack(version)
+            tables = [data.decode() for path, data in files.items() if '/mobs/loot_table/' in path]
+            self.assertTrue(any('random_chance' in table for table in tables))
+            for table in tables:
+                self.assertEqual('"conditions"' in table, old and 'random_chance' in table)
+
+    def test_a_grave_has_runes_but_works_without_that_addon(self):
+        self.assertNotIn('runes:', self.files['data/mobs/loot_table/grave.json'].decode())  # the world would not load
+        self.assertIn('{loot:"runes:any"}', self.files['data/mobs/function/digger/runes.mcfunction'].decode())
+        self.assertFalse([path for path, data in self.files.items() if '/function/digger/' in path and b'more/raise' in data])
+
     def test_older_versions_do_not_have_them(self):
         self.assertFalse(any('assets/mobs/' in path for path in collect('1.21.11')))
 

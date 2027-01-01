@@ -1,5 +1,5 @@
 # He has nothing against you. Now and then he digs a grave, and he remembers where they are. Bring him bones or rotten flesh, and he gives you what he found.
-# But do not stand on a grave for long, and do not hit him: then he knocks on the ground, and somebody answers.
+# But do not stand on a grave for long, do not open one, and do not hit him.
 
 memory graves holds 5
 memory customers holds 6 persistent
@@ -95,12 +95,7 @@ task guard_grave(who_is_it:who)
 task bury_them(enemy:who)
   forget $enemy from customers
   repeat until not entity $enemy or not entity @a[gamemode=!creative,gamemode=!spectator,distance=..40]
-    if $knocked below 3 and chance 20%
-      add 1 to knocked
-      during look ^ ^-2 ^1 for 0.9s
-        press crouch for 0.9s
-      run function mobs:digger/wake_dead
-    else if near $enemy within 14 and not near $enemy within 5 and sees $enemy and chance 35%
+    if near $enemy within 14 and not near $enemy within 5 and sees $enemy and chance 35%
       during look $enemy for 0.6s
         press back for 0.3s
       run function mobs:digger/hurl
