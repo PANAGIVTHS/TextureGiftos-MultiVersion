@@ -1,6 +1,8 @@
 # Boss. His bell wakes the dead around you. He sinks into the ground and comes up below your feet: keep moving while the earth trembles.
 # Below half of his health his armour is off, and he strikes faster.
 
+memory shone for 15s
+
 task warden
   when sees @a[gamemode=!creative,gamemode=!spectator,distance=..36] or @p[gamemode=!creative,gamemode=!spectator,distance=..22]
     toll_for $it
@@ -42,7 +44,7 @@ task toll_for(enemy:who)
       during play warden hands 2.1s
         look $enemy for 0.8s
     else if near $enemy within 16 and sees $enemy and chance 25% and not knows shone
-      remember shone 1 for 15s
+      remember 1 in shone
       during play warden beacon 2.2s
         look $enemy for 2s
     else if near $enemy within 30 and chance 30%

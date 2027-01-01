@@ -1,5 +1,7 @@
 # A statue by day, and nothing but stone: hitting it only makes it angry. At night it wakes when you come near. At dawn it flies home.
 
+memory hardened for 30s
+
 task gargoyle
   remember ledge ~ ~ ~ if not knows ledge
   repeat
@@ -21,7 +23,7 @@ task swoop_on(enemy:who)
   calm_arms
   if health below 35 and not knows hardened
     # Stone again. Do not waste your blade on it, and step back before it bursts
-    remember hardened 1 for 30s
+    remember 1 in hardened
     play gargoyle guard 2.6s
   else if near $enemy within 4.5 and chance 25%
     during play gargoyle pound 1.6s

@@ -262,6 +262,11 @@ class MobTests(unittest.TestCase):
             function = self.files[f'data/mobs/function/{name}.mcfunction'].decode()
             self.assertLess(function.index('unless entity @s[tag=mobs.got_it] run return 0'), function.index('loot spawn'))
 
+    def test_cooldowns_run_out(self):
+        # `remember x 1 for 9s` never runs out. What does: `memory x for 9s` and `remember 1 in x`
+        for script in (mobs.MODELS.parent / 'scripts').glob('*.phantom'):
+            self.assertEqual(re.findall(r'remember \w+ \S+ for \d+s', script.read_text()), [], script.name)
+
     def test_older_versions_do_not_have_them(self):
         self.assertFalse(any('assets/mobs/' in path for path in collect('1.21.11')))
 

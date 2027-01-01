@@ -1,6 +1,9 @@
 # Boss. Lays eggs that hatch after six seconds: hit them before that. Her young die with her.
 # Below half of her health she is faster, and lays two eggs at once.
 
+memory plunged for 14s
+memory wove for 20s
+
 task brood
   when sees @a[gamemode=!creative,gamemode=!spectator,distance=..36] or @p[gamemode=!creative,gamemode=!spectator,distance=..20]
     devour_them $it
@@ -23,10 +26,10 @@ task devour_them(enemy:who)
       run function mobs:brood/fury
     else if near $enemy within 26 and chance 24% and not knows plunged
       # Straight up, and then there is a shadow under your feet
-      remember plunged 1 for 14s
+      remember 1 in plunged
       play brood plunge 3s
     else if near $enemy within 14 and chance 14% and not knows wove
-      remember wove 1 for 20s
+      remember 1 in wove
       play brood weave 2s
     else if near $enemy within 6 and hurt and chance 30%
       during play brood skitter 0.6s

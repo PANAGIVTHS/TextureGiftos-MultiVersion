@@ -1,5 +1,6 @@
 # Gives his band their work, and blows his horn when it gets serious. His axe comes down hard, but slowly.
 
+memory shouted for 18s
 memory feuds holds 6 persistent
 
 task chief
@@ -39,7 +40,7 @@ task bring_down(enemy:who)
         run function mobs:chief/horn
         wait 1.2s
     else if near $enemy within 8 and chance 12% and not knows shouted
-      remember shouted 1 for 18s
+      remember 1 in shouted
       look $enemy for 0.2s
       run function mobs:chief/shout
       wait 0.6s

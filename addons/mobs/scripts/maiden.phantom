@@ -1,5 +1,7 @@
 # She weeps, and does not look up. Come too close and she hears you. If you go away then, she weeps on. If you stay, she comes for you.
 
+memory mirrored for 25s
+
 task maiden
   repeat
     if entity @s[tag=mobs.weeping]
@@ -29,7 +31,7 @@ task haunt_them(enemy:who)
     else
       close_on $enemy 2
   else if health below 30 and not knows mirrored
-    remember mirrored 1 for 25s
+    remember 1 in mirrored
     play maiden mirror 1.2s
   else if near $enemy within 16 and not near $enemy within 4 and sees $enemy and chance 25%
     during play maiden raise 1.9s

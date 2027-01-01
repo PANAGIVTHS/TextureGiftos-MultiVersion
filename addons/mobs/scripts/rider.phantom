@@ -2,6 +2,9 @@
 # He circles you, leaps, calls hounds or two dead riders, and lets a row of dead horses run over you.
 # Below half of his health his horse burns: what it runs over keeps burning, and he throws three spears instead of one.
 
+memory dead_called for 24s
+memory horses_ran for 26s
+
 task rider
   when sees @a[gamemode=!creative,gamemode=!spectator,distance=..48] or @p[gamemode=!creative,gamemode=!spectator,distance=..28]
     ride_down $it
@@ -25,7 +28,7 @@ task ride_down(enemy:who)
       play rider rear 2s
       stampede_over $enemy
     else if chance 14% and not knows dead_called
-      remember dead_called 1 for 24s
+      remember 1 in dead_called
       play rider call 2.2s
     else if near $enemy within 30 and sees $enemy and chance 16% and not knows horses_ran
       stampede_over $enemy
@@ -66,7 +69,7 @@ task ride_around(enemy:selector)
 
 # They come from where you look
 task stampede_over(enemy:selector)
-  remember horses_ran 1 for 26s
+  remember 1 in horses_ran
   during play rider rear 2s
     look $enemy for 0.4s
     run function mobs:rider/stampede

@@ -1,6 +1,8 @@
 # Boss. Travels below the ground, where you only see its back. Then it breaks out below you, strikes a few times, and dives again.
 # It can only be hurt properly while it is up.
 
+memory rained for 12s
+
 task wyrm
   when sees @a[gamemode=!creative,gamemode=!spectator,distance=..48] or @p[gamemode=!creative,gamemode=!spectator,distance=..30]
     hunt_above $it
@@ -39,7 +41,7 @@ task hunt_above(enemy:who)
         during play wyrm breath 2.5s
           look $enemy for 0.5s
       else if near $enemy within 30 and chance 22% and not knows rained
-        remember rained 1 for 12s
+        remember 1 in rained
         during play wyrm rain 2.4s
           look $enemy for 2s
       else if near $enemy within 3.2

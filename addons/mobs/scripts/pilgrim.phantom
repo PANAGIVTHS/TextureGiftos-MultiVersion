@@ -1,6 +1,7 @@
 # Three of them walk one behind the other, stop, and pray. They hurt nobody who does not hurt them.
 # Give them bread and they bless you, and remember it. Hit one, and the fire on their heads falls on you.
 
+memory ringed for 10s
 memory benefactors holds 6 persistent
 memory sinners holds 6 persistent
 
@@ -104,7 +105,7 @@ task atone(enemy:who)
       run function mobs:pilgrim/avenge
       wait 0.5s
     else if near $enemy within 4 and chance 18% and not knows ringed
-      remember ringed 1 for 10s
+      remember 1 in ringed
       during look $enemy for 0.7s
         press crouch for 0.7s
       run function mobs:pilgrim/ring
