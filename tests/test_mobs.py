@@ -172,6 +172,14 @@ class MobTests(unittest.TestCase):
             scale = model.pose('fold', part, events['skin_on'] / 20 + 0.1, 1.8)[2]
             self.assertLess(scale, 0.45 if not part.startswith(('arm', 'fore', 'hand')) else 1.1, part)
 
+    def test_the_skinwalker_has_its_own_head_without_a_skin(self):
+        events = {command.split('/')[-1]: tick for tick, command in self.models['skinwalker'].events('unfold')}
+        self.assertLess(events['skin_off'], events['lose_face'])
+        own = self.files['data/mobs/function/skinwalker/own_face.mcfunction'].decode()
+        self.assertIn('mobs:skinwalker/face', own)
+        # Also when something interrupted the animation
+        self.assertIn('skinwalker/own_face', self.files['data/mobs/function/skinwalker/hunt.mcfunction'].decode())
+
     def test_the_skinwalker_can_be_hit_after_it_changed_back(self):
         setting = mobs.SETTINGS['skinwalker']
         text = self.files['data/mobs/function/skinwalker/skin_off.mcfunction'].decode()

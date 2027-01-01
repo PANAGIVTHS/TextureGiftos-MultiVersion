@@ -67,3 +67,13 @@ scoreboard objectives add mobs.cut_potatoes minecraft.mined:minecraft.potatoes
 scoreboard objectives add mobs.cut_beetroots minecraft.mined:minecraft.beetroots
 scoreboard objectives add mobs.reaped dummy
 function mobs:spawn/load
+# The Skinwalker: a number for every player, whom it copied, whom it is after, whether that one sees it and for how long,
+# how often it ran from a fight, and ticks that its tongue pulls a player
+scoreboard objectives add mobs.pid dummy
+scoreboard objectives add mobs.as dummy
+scoreboard objectives add mobs.prey dummy
+scoreboard objectives add mobs.caught dummy
+scoreboard objectives add mobs.exposed dummy
+scoreboard objectives add mobs.escapes dummy
+scoreboard objectives add mobs.licked dummy
+execute unless score #last mobs.pid matches 0.. run scoreboard players set #last mobs.pid 0

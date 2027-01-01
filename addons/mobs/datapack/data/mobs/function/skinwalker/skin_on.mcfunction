@@ -4,6 +4,12 @@ execute on passengers if entity @s[tag=mobs.is_face] run data modify storage mob
 data modify entity @s profile set from storage mobs: look.profile
 data modify storage mobs: look.name set value {text:"",color:"white"}
 data modify storage mobs: look.name.text set from storage mobs: look.profile.name
+execute if data storage mobs: look.called run data modify storage mobs: look.name.text set from storage mobs: look.called
+# The one it has to hide from now
+execute store result score @s mobs.as run data get storage mobs: look.pid
+data modify storage mobs: who.key set value "original"
+execute store result storage mobs: who.pid int 1 run scoreboard players get @s mobs.as
+function mobs:skinwalker/know with storage mobs: who
 data modify entity @s CustomName set from storage mobs: look.name
 data modify entity @s CustomNameVisible set value 1b
 function mobs:rig/no_labels
