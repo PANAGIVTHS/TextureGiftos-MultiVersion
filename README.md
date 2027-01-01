@@ -11,6 +11,7 @@ Works on every version from **1.20.1 to 26.4.1**.
 - [Health bars](addons/health_bars/README.md): see how much health a mob has left
 - [Runes](addons/runes/README.md): stats for weapons, and runes that make them stronger
 - [Dragonslayer](addons/dragonslayer/README.md): a huge sword that gets stronger with every boss it kills
+- [Weapon tooltips](addons/tooltips/README.md): animated tooltips for all the other weapons
 - [Mobs](addons/mobs/README.md): 14 fantasy mobs to fight, from goblins to a boss, for 26.1 and newer
 - [If something does not work](#if-something-does-not-work)
 - [How the project works](#how-the-project-works): for changing the tools
@@ -30,8 +31,8 @@ python tools/setup.py "C:/Users/YOU/AppData/Roaming/.minecraft" "My World"
 
 It finds the right version, installs the resource pack and turns it on. On 1.21.9 and newer it
 also adds the addons: [Tenryū’s Shriek](#tenryūs-shriek-in-survival),
-[damage numbers](addons/damage_numbers/README.md), [health bars](addons/health_bars/README.md) and
-[runes](addons/runes/README.md). On 26.1 and newer it also adds the [mobs](addons/mobs/README.md).
+[damage numbers](addons/damage_numbers/README.md), [health bars](addons/health_bars/README.md),
+[runes](addons/runes/README.md) and [weapon tooltips](addons/tooltips/README.md). On 26.1 and newer it also adds the [mobs](addons/mobs/README.md).
 Run `python tools/setup.py` alone and it asks for everything.
 
 To choose the addons, add for example `--addons tenryu,health_bars`, or `--addons none`. Addons
@@ -250,6 +251,7 @@ Edit `assets/` and `pack.json`. The tools turn them into one ZIP per Minecraft v
 | `addons/damage_numbers/` | Damage numbers: digits for the pack, and a separate datapack with its own guide |
 | `addons/health_bars/` | Health bars: art for the pack, and a separate datapack with its own guide |
 | `addons/dragonslayer/` | The Dragonslayer for survival: art for the pack, and a separate datapack with its own guide |
+| `addons/tooltips/` | Tooltips of the other weapons: art for the pack, and a separate datapack with its own guide |
 | `addons/runes/` | Runes and the rune table: art for the pack, and a separate datapack with its own guide |
 | `addons/mobs/` | The mobs: Blockbench files, their behaviour, and a separate datapack with its own guide |
 | `tools/setup.py` | Installs the packs for one world |
@@ -298,7 +300,7 @@ For each version, the build:
 2. adapts copies of the models to that version (`tools/convert.py`);
 3. checks the result and stops if something is wrong (`tools/validate.py`).
 
-`tools/tenryu.py`, `tools/damage_numbers.py`, `tools/health_bars.py`, `tools/runes.py`, `tools/dragonslayer.py` and `tools/mobs.py` build the datapacks. `tools/bbmodel.py` reads Blockbench files. `tools/config.py` lists what changed in which Minecraft version. Start there when a new
+`tools/tenryu.py`, `tools/damage_numbers.py`, `tools/health_bars.py`, `tools/runes.py`, `tools/dragonslayer.py`, `tools/tooltips.py` and `tools/mobs.py` build the datapacks. `tools/bbmodel.py` reads Blockbench files. `tools/config.py` lists what changed in which Minecraft version. Start there when a new
 version breaks something. `tools/vanilla_items.json` holds Minecraft's own item files,
 so that items without a special name keep their normal look.
 
