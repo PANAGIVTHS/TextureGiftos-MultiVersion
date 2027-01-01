@@ -213,6 +213,13 @@ class MobTests(unittest.TestCase):
         self.assertIn('{loot:"runes:any"}', self.files['data/mobs/function/digger/runes.mcfunction'].decode())
         self.assertFalse([path for path, data in self.files.items() if '/function/digger/' in path and b'more/raise' in data])
 
+    def test_hands_from_the_ground_leave_no_bones(self):
+        function = lambda name: self.files[f'data/mobs/function/{name}.mcfunction'].decode()
+        reach = float(re.search(r'tag=mobs.new_hand,distance=\.\.([\d.]+)\]', function('zones/end')).group(1))
+        for bone in re.findall(r'summon item_display ~(\S+) ~(\S+) ~(\S+) ', function('zones/grab')):
+            self.assertLess(sum(float(part) ** 2 for part in bone) ** 0.5, reach)
+        self.assertIn('tag=mobs.zone_part', function('more/second'))  # removes those left by older versions
+
     def test_older_versions_do_not_have_them(self):
         self.assertFalse(any('assets/mobs/' in path for path in collect('1.21.11')))
 
