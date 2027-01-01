@@ -7,9 +7,9 @@ task cyclops
   when attacked
     remember $it in rustlers
     crush $it
-  when sees $rustlers
+  when sees $rustlers and not entity @s[tag=mobs.asleep]
     crush $it
-  when sees @a[gamemode=!creative,gamemode=!spectator,distance=..13]
+  when sees @a[gamemode=!creative,gamemode=!spectator,distance=..13] and not entity @s[tag=mobs.asleep]
     threaten $it
   repeat
     if score #day mobs.time matches 0 and not entity @a[gamemode=!creative,gamemode=!spectator,distance=..10]

@@ -59,10 +59,11 @@ task work_at(vein:pos)
 
 task nap_on_pack
   calm_arms
+  run tag @s add mobs.pastime
   run function mobs:kobold/anim/doze/play
   until hurt or entity @a[gamemode=!creative,gamemode=!spectator,distance=..5]
     wait 14s to 22s
-  run tag @s remove mobs.busy
+  run function mobs:rig/rouse
 
 task barter(goods:thing)
   calm_arms

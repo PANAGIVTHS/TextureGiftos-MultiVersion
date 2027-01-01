@@ -13,26 +13,34 @@ task hag
     curse_them $it
   when sees @a[gamemode=!creative,gamemode=!spectator,distance=..9] except $helpers
     welcome $it
-  when sees $helpers
+  when sees $helpers and not knows nodded
     nod_to $it
   repeat
     run function mobs:hag/kettle
-    at_the_kettle
-    wander walk within 12 for 9s
-    look_around for 3s
+    try at_the_kettle
+    calm_arms
+    pick_herbs
 
 task at_the_kettle
   calm_arms
   goto @e[type=block_display,tag=mobs.brew,distance=..30] within 1.9 timeout=9s
-  repeat 2
-    run function mobs:hag/anim/stir/play
-    during look @e[type=block_display,tag=mobs.brew,distance=..8] for 8s
-      wait 8s
-    run tag @s remove mobs.busy
-    play hag taste 1.8s
+  run tag @s add mobs.pastime
+  run function mobs:hag/anim/stir/play
+  during look @e[type=block_display,tag=mobs.brew,distance=..8] for 6s
+    wait 6s
+  run function mobs:rig/rouse
+  play hag taste 1.8s
   play hag cackle 2s if chance 50%
 
+# What grows around here, for the brew
+task pick_herbs
+  repeat 2
+    wander walk within 12 for 6s
+    press crouch for 0.8s
+    look_around for 1s
+
 task nod_to(friend:who)
+  remember nodded 1 for 90s
   calm_arms
   during play hag cackle 2s
     look $friend for 1.5s

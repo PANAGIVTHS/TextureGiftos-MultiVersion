@@ -5,10 +5,15 @@ task play(mob:name, name:name, long:time)
   run function mobs:$mob/anim/$name/play
   wait $long
 
-# Something interrupted it in the middle of a blow: that one comes to its end first
+# Something interrupted it in the middle of a blow: that one comes to its end first. What would never end by itself stops now
 task calm_arms
-  repeat until not entity @s[tag=mobs.busy]
+  run function mobs:rig/rouse
+  let held 0
+  repeat until not entity @s[tag=mobs.busy] or $held above 60
+    add 1 to held
     wait 0.1s
+  # No blow takes that long: it got stuck
+  run tag @s remove mobs.busy if $held above 60
 
 # As fast as it can, jumping as it runs. It uses the keys, because a path takes a moment to begin.
 # When there is no way straight back, any other way will do

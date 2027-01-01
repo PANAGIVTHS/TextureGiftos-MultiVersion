@@ -113,6 +113,11 @@ class MobTests(unittest.TestCase):
         for mob, model in self.models.items():
             self.assertGreaterEqual(sum(name.startswith('death') for name in model.animations), 2, mob)
 
+    def test_nothing_of_the_countess_stays_when_she_becomes_bats(self):
+        model = self.models['countess']
+        for part in model.parts:
+            self.assertLess(model.matrix('scatter', part, .6)[2], .05, part)
+
     def test_every_blow_ends(self):
         """A looping animation never lets go of the mob: it would strike forever"""
         for mob, model in self.models.items():

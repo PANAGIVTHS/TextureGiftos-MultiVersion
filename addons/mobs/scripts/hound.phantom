@@ -22,8 +22,9 @@ task hound
       # At your feet
       try goto $kind_ones walk within 2.5 timeout=4s
       calm_arms
+      run tag @s add mobs.pastime
       play hound rest 8s
-      run tag @s remove mobs.busy
+      run function mobs:rig/rouse
     else
       wander walk within 12 for 7s
       play hound sniff 2s
