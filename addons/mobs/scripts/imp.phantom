@@ -31,7 +31,7 @@ task torment(enemy:who)
         during play imp slash 0.9s
           look $enemy for 0.3s
       else
-        slip_away
+        blink_away
     else if near $enemy within 16 and sees $enemy
       if chance 25%
         during play imp volley 1.7s
@@ -42,14 +42,14 @@ task torment(enemy:who)
       else if chance 20%
         play imp laugh 1.4s
       else if chance 25%
-        slip_away
+        blink_away
       else
         strafe $enemy for 1.2s
       get_away $enemy 6 for 1s if near $enemy within 4
     else
       close_on $enemy 9
 
-task slip_away
+task blink_away
   play imp vanish 0.6s
   run function mobs:imp/gone
   play imp appear 0.6s

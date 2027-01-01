@@ -56,8 +56,9 @@ task crush(enemy:who)
   repeat until not entity $enemy or not entity @a[gamemode=!creative,gamemode=!spectator,distance=..40]
     calm_arms
     if entity @s[tag=mobs.sightless]
-      run function mobs:cyclops/stagger_about
-      wait 4s
+      repeat 2
+        run function mobs:cyclops/stagger_about
+        wait 2s
       run function mobs:cyclops/sees_again
       play cyclops roar 2s
     else if health below 55 and entity @e[type=sheep,distance=..14] and $meals below 2

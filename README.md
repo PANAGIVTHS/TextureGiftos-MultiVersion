@@ -12,7 +12,7 @@ Works on every version from **1.20.1 to 26.4.1**.
 - [Runes](addons/runes/README.md): stats for weapons, and runes that make them stronger
 - [Dragonslayer](addons/dragonslayer/README.md): a huge sword that gets stronger with every boss it kills
 - [Weapon tooltips](addons/tooltips/README.md): animated tooltips for all the other weapons
-- [Mobs](addons/mobs/README.md): 33 fantasy mobs that live in the world, from rats and bandits to six bosses and a skinwalker that looks like you, for 26.1 and newer
+- [Mobs](addons/mobs/README.md): 48 fantasy mobs that live in the world, from rats and bandits to nine bosses and a skinwalker that looks like you, for 26.1 and newer
 - [If something does not work](#if-something-does-not-work)
 - [How the project works](#how-the-project-works): for changing the tools
 

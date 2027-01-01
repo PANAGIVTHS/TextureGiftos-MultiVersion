@@ -51,7 +51,29 @@ Ten are Blockbench models of our own, each on top of an invisible NPC:
 | The Grave Warden | 520 | A boss. His bell wakes ghouls. Sinks into the ground, where nothing can hit him, and comes up below you: watch the moving earth. Hands come up in a row before him. The light of his lamp weakens you, a wall protects you from it |
 | The Ash Wyrm | 480 | A boss. Travels under the ground, breaks out below you, and can only be hurt properly while it is up. Breathes fire from side to side, and lets slag rain down where the ground glows |
 
-Bandits, pilgrims, the gravedigger, the headsman, knights, cultists, assassins, doctors and archers also fight zombies, skeletons and other monsters of the game.
+Bandits, pilgrims, the gravedigger, the piper, the headsman, knights, cultists, assassins, doctors and archers also fight zombies, skeletons and other monsters of the game.
+
+### Fifteen more, and three of them are bosses
+
+| Mob | Health | What it does |
+|---|---|---|
+| Mandrake | 20 | Only leaves, until you step on them or hit them. Sneak past it, or throw it bone meal. Its scream makes you dizzy and wakes every other one around. By day it sits in the sun |
+| Kobold | 14 | The egg makes three. Mines ore, tells the others where it is, and carries what it finds: you get that when you kill it. Throws bombs. Alone, it is afraid. Throw it ore or ingots to trade, and it remembers you |
+| Ember Imp | 18 | Throws fire, vanishes when you swing, and laughs. Lights campfires. Rain and water hurt it |
+| Tomb Scorpion | 34 | Waits under the sand. Rattles before it attacks: step back. Holds you with its pincers, and then the sting comes |
+| Grave Beetle | 46 | Pushes its ball around and leaves you alone by day. Rolls at you: if it hits a wall, it lies on its back, without armour. Sprays acid |
+| Harpy | 32 | Takes everything that glitters to her nest. Dives, throws feathers, and her song pulls you to her. Her shriek calls her sisters |
+| Severed Hand | 10 | Lies there like something you could pick up. Leaps at your face, and plays dead again when it is hurt |
+| Haunted Armour | 60 | Stands at its post like an armour stand. Sneak in front of it, and it salutes and lets you pass. Throws its own head. Falls apart up to two times: hit the heap before it stands up again |
+| Marsh Hag | 54 | Brews at her kettle. Asks you for something that is still missing: throw it to her for a good drink, and she stays your friend. Otherwise she throws potions and turns you into a toad for a while |
+| Cyclops | 140 | Looks after its sheep by day and sleeps at night. Throws boulders. After every 40 damage it cannot see for 4 seconds, and hits what it hears. Eats a sheep to heal |
+| Draugr | 48 | Stands in ice until you come near, and then wakes the others. His shout throws you back, and his axe slows you down |
+| The Piper | 36 | His rats follow him. Give him gold or emeralds, and he leaves you something. Otherwise he sends the rats, and makes your feet dance. Fights zombies |
+| The Blood Countess | 420 | A boss. Becomes bats and is behind you. Her look pulls you to her until you look away. Rows of blood spikes come out of the ground. Below half of her health her cloak opens into wings. Has no armour under the open sky by day |
+| The Bone Colossus | 560 | A boss. A heap of bones until you come near. Jump over the wave of its foot, and stay very close or far away when its ribs turn. Throws its skull. At half of its health an arm comes off and goes on alone. Eats bones on the ground to heal, so take them away |
+| The Antlered One | 500 | A boss, and peaceful. Looks at you, bows, and may leave you something. It hunts you when you hit it, come within 5 blocks, or cut a tree within 40 blocks. Roots, cages of thorns, crows that cannot follow you under a roof, and a totem that heals it: break that first |
+
+The eggs and `/function mobs:mandrake/summon` work like for the others. The names are `mandrake`, `kobold`, `imp`, `scorpion`, `beetle`, `harpy`, `hand`, `armor`, `hag`, `cyclops`, `draugr`, `piper`, `countess`, `colossus` and `antlered`.
 
 ### They appear by themselves
 
