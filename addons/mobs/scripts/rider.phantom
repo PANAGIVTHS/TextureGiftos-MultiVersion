@@ -1,5 +1,6 @@
-# Boss. Charges with the lance, turns, and charges again. Between two charges is your time.
-# Below half of his health his horse burns: he is faster, and throws three spears instead of one.
+# Boss. Charges with the lance, turns, and charges again. Lead him into a wall: then his horse goes down, and he is open for a while.
+# He circles you, leaps, calls hounds or two dead riders, and lets a row of dead horses run over you.
+# Below half of his health his horse burns: what it runs over keeps burning, and he throws three spears instead of one.
 
 task rider
   when sees @a[gamemode=!creative,gamemode=!spectator,distance=..48] or @p[gamemode=!creative,gamemode=!spectator,distance=..28]
@@ -17,28 +18,58 @@ task ride_down(enemy:who)
     play rider rear 2s
   repeat until not entity $enemy or not entity @a[gamemode=!creative,gamemode=!spectator,distance=..64]
     calm_arms
-    if health below 225 and not entity @s[tag=mobs.broken]
+    if entity @s[tag=mobs.crashed]
+      run function mobs:rider/recover
+    else if health below 225 and not entity @s[tag=mobs.broken]
       run function mobs:rider/pale
       play rider rear 2s
+      stampede_over $enemy
+    else if chance 14% and not knows dead_called
+      remember dead_called 1 for 24s
+      play rider call 2.2s
+    else if near $enemy within 30 and sees $enemy and chance 16% and not knows horses_ran
+      stampede_over $enemy
     else if near $enemy within 4
-      if chance 45%
+      if chance 40%
         during play rider stomp 1.4s
           look $enemy for 0.5s
       else
         during play rider sweep 1.3s
           look $enemy for 0.4s
       # Room for the next charge
-      get_away $enemy 12 for 2s if chance 45%
-    else if near $enemy within 24 and sees $enemy and not near $enemy within 6 and chance 60%
+      get_away $enemy 13 for 2s if chance 60%
+    else if near $enemy within 24 and sees $enemy and not near $enemy within 6 and chance 55%
       with_lance $enemy
+      with_lance $enemy if sees $enemy and not near $enemy within 5 and chance 45%
       with_lance $enemy if entity @s[tag=mobs.broken] and sees $enemy and not near $enemy within 5
+    else if near $enemy within 13 and sees $enemy and not near $enemy within 5 and chance 45%
+      during play rider leap 1.7s
+        look $enemy for 0.45s
+    else if near $enemy within 18 and sees $enemy and chance 45%
+      ride_around $enemy
     else if near $enemy within 26 and sees $enemy and chance 45%
       during play rider throw 1.5s
         look $enemy for 0.65s
-    else if chance 15% and not entity @e[type=mannequin,tag=mobs.hound,distance=..32]
-      play rider call 2.2s
     else
       close_on $enemy 7
+
+# Around you at a gallop, and out of that the lance
+task ride_around(enemy:selector)
+  let side 0
+  let side 1 if chance 50%
+  during look $enemy for 2.4s
+    if $side is 1
+      press left forward sprint for 2.4s
+    else
+      press right forward sprint for 2.4s
+  with_lance $enemy if near $enemy within 20
+
+# They come from where you look
+task stampede_over(enemy:selector)
+  remember horses_ran 1 for 26s
+  during play rider rear 2s
+    look $enemy for 0.4s
+    run function mobs:rider/stampede
 
 task with_lance(enemy:selector)
   calm_arms
@@ -47,6 +78,10 @@ task with_lance(enemy:selector)
   run function mobs:rider/charge_start
   repeat until not entity @s[tag=mobs.charging]
     wait 0.1s
-  if near $enemy within 3.6
+  if entity @s[tag=mobs.crashed]
+    # This is your moment
+    wait 2.5s
+    run function mobs:rider/recover
+  else if near $enemy within 3.6
     during play rider sweep 1.3s
       look $enemy for 0.4s

@@ -28,6 +28,8 @@ task bandit
     serve $it $skills $job
   when sees @a[gamemode=!creative,gamemode=!spectator,distance=..14] except $paid_up
     stop_them $it
+  when sees @e[type=#mobs:foes,tag=!mobs.minion,distance=..14]
+    fend_off $it
   learn_trade
   repeat
     try

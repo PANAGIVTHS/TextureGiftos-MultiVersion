@@ -6,6 +6,8 @@ task archer
     hunt_down $it
   when attacked
     hunt_down $it
+  when sees @e[type=#mobs:foes,tag=!mobs.minion,distance=..20]
+    shoot_down $it
   repeat
     wander walk within 8 for 10s
     look_around for 3s
@@ -53,3 +55,14 @@ task trick(enemy:selector)
       press left for 0.7s
     run execute as $enemy run tag @s add mobs.aim
     run function mobs:archer/rain_start
+
+# A zombie or the like: from a distance, until it lies there
+task shoot_down(foe:who)
+  let shots 0
+  repeat until not entity $foe or not near $foe within 30 or $shots above 12
+    add 1 to shots
+    get_away $foe 11 for 2s if near $foe within 5
+    if sees $foe within 27
+      shoot $foe
+    else
+      find_view $foe 25 for 3s

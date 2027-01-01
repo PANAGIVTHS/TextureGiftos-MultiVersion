@@ -39,17 +39,19 @@ Ten are Blockbench models of our own, each on top of an invisible NPC:
 | Grave Spider | 24 | Webs slow you down. Keeps away from a torch or lantern in your hand |
 | Bandit | 24 | The egg makes three. They guard their camp, sit by the fire, sharpen blades and sleep. They ask for gold or emeralds before they attack. Hurt one, and all of them remember you |
 | Bandit Chief | 60 | Comes with three bandits, and gives them their work. His horn makes them stronger |
-| Gravedigger | 34 | Peaceful. Digs graves and looks after them. Bring him bones or rotten flesh, and he gives you what he found. Hit him, and he wakes the dead |
+| Gravedigger | 34 | Peaceful. Now and then he digs a grave out of real blocks, with a coffin under the coarse dirt, and looks after it. At most five are near each other, and none with `mobGriefing` off. Bring him bones or rotten flesh, and he gives you what he found. Hit him or open a grave, and he wakes the dead |
 | Ashen Pilgrim | 22 | Peaceful. The egg makes three, who walk behind each other and pray. Give them bread for a blessing and a gift. Hit one, and fire falls on you |
 | Scarecrow | 44 | Tends the field by day: crops around it grow faster. Comes for you at night, or when you cut crops within 20 blocks of it |
 | Lost Lantern | 16 | Wants you to follow its light. At the end there is a treasure, or an ambush |
 | Gargoyle | 70 | A statue by day. At night it dives at you, breathes embers and blows you away with its wings |
 | Weeping Maiden | 44 | Weeps until you come within 5 blocks. Go away at once, and she weeps on. Otherwise she wails, and appears behind you |
 | The Headsman | 110 | Chooses one player and remembers them. Pulls you in with a rope. Below 4 hearts, his big blow kills: step aside when he lifts the axe |
-| The Pale Rider | 450 | A boss. Charges with his lance, throws spears and calls hounds. Below half, his horse burns and he throws three |
+| The Pale Rider | 450 | A boss. Charges with his lance, circles you, leaps and throws spears. Calls hounds or two dead riders, and sends a row of dead horses through you. Make him charge into a wall, and he is open for a while. Below half, his horse leaves fire behind and he throws three spears. His horse is yours afterwards |
 | The Broodmother | 380 | A boss. Webs, venom, and eggs that hatch after 6 seconds: hit them before that. Her young die with her |
-| The Grave Warden | 520 | A boss. His bell wakes ghouls. Sinks into the ground and comes up below you: keep moving |
+| The Grave Warden | 520 | A boss. His bell wakes ghouls. Sinks into the ground, where nothing can hit him, and comes up below you: watch the moving earth |
 | The Ash Wyrm | 480 | A boss. Travels under the ground, breaks out below you, and can only be hurt properly while it is up |
+
+Bandits, pilgrims, the gravedigger, the headsman, knights, cultists, assassins, doctors and archers also fight zombies, skeletons and other monsters of the game.
 
 ### They appear by themselves
 

@@ -1,1 +1,1 @@
-$function mobs:hollow/home/empty {pos:"$(house)"}
+$scoreboard players remove @s mobs.near 4 if $(enemy) in victims

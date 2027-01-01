@@ -5,6 +5,8 @@ task assassin
     stalk $it
   when attacked
     stalk $it
+  when sees @e[type=#mobs:foes,tag=!mobs.minion,distance=..12]
+    fend_off $it
   repeat
     wander walk within 8 for 10s
     look_around for 3s

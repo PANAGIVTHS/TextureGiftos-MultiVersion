@@ -49,7 +49,8 @@ task from_below(enemy:selector)
   calm_arms
   play warden sink 1.6s
   run tag @s add mobs.locked
-  wait 0.8s to 1.6s
+  # The ground moves where he digs his way to you
+  wait 1s to 1.8s
   run function mobs:warden/surface
   # Just enough time to step aside
   wait 0.5s

@@ -526,6 +526,8 @@
     "box": [2, 1.2],
     "bar": 4.75,
     "lance": 16,
+    "trample": 9,
+    "embers": 2,
     "stomp": 10,
     "sweep": 11,
     "spear": 10,
