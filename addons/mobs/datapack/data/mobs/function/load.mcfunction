@@ -46,3 +46,12 @@ scoreboard players set #-1 mobs.x -1
 execute unless score #next mobs.id matches 0.. run scoreboard players set #next mobs.id 0
 schedule function mobs:check_engine 5s
 function mobs:despawn/defaults
+# The newer mobs: ticks that someone hangs in a web or on a rope, and how many crops a player has cut
+scoreboard objectives add mobs.webbed dummy
+scoreboard objectives add mobs.noosed dummy
+scoreboard objectives add mobs.cut_wheat minecraft.mined:minecraft.wheat
+scoreboard objectives add mobs.cut_carrots minecraft.mined:minecraft.carrots
+scoreboard objectives add mobs.cut_potatoes minecraft.mined:minecraft.potatoes
+scoreboard objectives add mobs.cut_beetroots minecraft.mined:minecraft.beetroots
+scoreboard objectives add mobs.reaped dummy
+function mobs:spawn/load

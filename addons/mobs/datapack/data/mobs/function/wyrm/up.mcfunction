@@ -1,0 +1,5 @@
+tag @s remove mobs.sunken
+function mobs:rig/show
+function mobs:rig/labels
+execute unless entity @s[tag=mobs.broken] run attribute @s armor base set $WYRM_ARMOR
+execute if entity @s[tag=mobs.broken] run attribute @s armor base set 2

@@ -1,0 +1,46 @@
+# Boss. Lays eggs that hatch after six seconds: hit them before that. Her young die with her.
+# Below half of her health she is faster, and lays two eggs at once.
+
+task brood
+  when sees @a[gamemode=!creative,gamemode=!spectator,distance=..36] or @p[gamemode=!creative,gamemode=!spectator,distance=..20]
+    devour_them $it
+  when attacked
+    devour_them $it
+  remember den ~ ~ ~ if not knows den
+  repeat
+    wander walk near $den within 10 for 8s
+    look_around for 2s
+
+task devour_them(enemy:who)
+  calm_arms
+  if not knows met
+    remember met 1
+    play brood rear 1.5s
+  repeat until not entity $enemy or not entity @a[gamemode=!creative,gamemode=!spectator,distance=..48]
+    calm_arms
+    if health below 190 and not entity @s[tag=mobs.broken]
+      play brood rear 1.5s
+      run function mobs:brood/fury
+    else if near $enemy within 4.2
+      if chance 35%
+        during play brood rear 1.5s
+          look $enemy for 0.7s
+      else
+        during play brood bite 0.9s
+          look $enemy for 0.35s
+    else if chance 22% and not entity @e[type=marker,tag=mobs.egg_sac,distance=..24]
+      get_away $enemy 9 for 1.5s
+      calm_arms
+      play brood lay 2.4s
+    else if near $enemy within 18 and sees $enemy and chance 60%
+      if chance 40%
+        during play brood spray 1.8s
+          look $enemy for 1.3s
+      else if chance 50%
+        during play brood web 1.2s
+          look $enemy for 0.5s
+      else if near $enemy within 11
+        during play brood leap 1s
+          look $enemy for 0.3s
+    else
+      close_on $enemy 3.6

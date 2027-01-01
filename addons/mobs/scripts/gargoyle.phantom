@@ -1,0 +1,37 @@
+# A statue by day, and nothing but stone: hitting it only makes it angry. At night it wakes when you come near. At dawn it flies home.
+
+task gargoyle
+  remember ledge ~ ~ ~ if not knows ledge
+  repeat
+    if entity @s[tag=mobs.stone]
+      repeat until hurt or entity @s[tag=mobs.called]
+        wait 0.25s
+        if score #day mobs.time matches 0 and entity @a[gamemode=!creative,gamemode=!spectator,distance=..14]
+          run tag @s add mobs.called
+      run function mobs:gargoyle/stir
+      wait 1.8s
+    repeat until not entity @a[gamemode=!creative,gamemode=!spectator,distance=..40]
+      swoop_on @p[gamemode=!creative,gamemode=!spectator,distance=..44]
+    calm_arms
+    try goto $ledge sprint within 1 timeout=10s
+    play gargoyle perch 1.4s
+    run function mobs:gargoyle/sit
+
+task swoop_on(enemy:who)
+  calm_arms
+  if near $enemy within 2.9
+    if chance 25%
+      during play gargoyle gust 1.4s
+        look $enemy for 0.5s
+    else
+      during play gargoyle claw 1.1s
+        look $enemy for 0.35s
+  else if near $enemy within 12 and sees $enemy and not near $enemy within 4 and chance 65%
+    if chance 55%
+      during play gargoyle dive 2s
+        look $enemy for 1s
+    else
+      during play gargoyle breath 1.6s
+        look $enemy for 1.2s
+  else
+    close_on $enemy 2.6

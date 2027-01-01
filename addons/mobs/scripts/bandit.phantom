@@ -1,0 +1,134 @@
+# A band with a camp. By day each has something to do: watch the surroundings, sit by the fire, sharpen the blade, or sleep.
+# They ask for gold or emeralds first. Pay, and they let you go. Hurt one of them, and every one of them remembers you.
+
+memory grudges holds 6 persistent
+memory paid_up holds 6 for 600s
+memory rounds holds 4
+memory duties holds 1
+
+message to_arms(at foe:selector)
+
+task bandit
+  when attacked and health below 7 and not knows limped
+    remember limped 1
+    remember $it in grudges
+    tell @e[type=mannequin,tag=mobs.band,distance=..32] to_arms at $it
+    get_away $it 14 for 4s
+  when attacked
+    remember $it in grudges
+    forget $it from paid_up
+    tell @e[type=mannequin,tag=mobs.band,distance=..32] to_arms at $it
+    rob $it
+  when told to_arms
+    remember $foe in grudges
+    rob $foe
+  when sees $grudges
+    rob $it
+  when told
+    serve $it $skills $job
+  when sees @a[gamemode=!creative,gamemode=!spectator,distance=..14] except $paid_up
+    stop_them $it
+  learn_trade
+  repeat
+    try
+      each $duty in $duties
+        do $duty for 25s
+    else
+      wander walk near $camp within 8 for 8s
+    next_duty
+
+task learn_trade
+  remember camp ~ ~ ~ if not knows camp
+  remember stand_watch in skills
+  remember by_the_fire in skills
+  remember whet in skills
+  remember nap in skills
+  remember stand_watch in duties
+  forget rounds
+  repeat 4
+    try remember random within 12 of $camp in rounds
+
+task next_duty
+  if score #day mobs.time matches 0 and chance 50%
+    remember nap in duties
+  else if chance 35%
+    remember by_the_fire in duties
+  else if chance 40%
+    remember whet in duties
+  else
+    remember stand_watch in duties
+
+task stand_watch
+  patrol $rounds
+  look_around for 3s
+
+task by_the_fire
+  goto $camp within 3 timeout=8s
+  repeat 5
+    during sit for 4s
+      run function mobs:bandit/fire
+      wait 2s
+      run function mobs:bandit/fire
+
+task whet
+  goto $camp within 4 timeout=8s
+  repeat 5
+    press crouch for 0.6s
+    run function mobs:bandit/whet
+    wait 0.6s to 1.4s
+
+task nap
+  goto $camp within 5 timeout=8s
+  sleep for 16s to 24s
+
+# First they ask
+task stop_them(mark:who)
+  if $mark in grudges
+    rob $mark
+  else
+    try goto $mark sprint within 5 timeout=5s
+    run function mobs:bandit/demand if not entity @e[type=mannequin,tag=mobs.asking,distance=..20]
+    run tag @s add mobs.asking
+    let waited 0
+    repeat until $waited above 13 or entity @s[tag=mobs.bribed] or not near $mark within 16
+      add 1 to waited
+      try
+        find item #mobs:bribes within 8
+        goto $found sprint within 1.8 timeout=3s
+        run function mobs:bandit/paid
+      else
+        strafe $mark for 0.5s
+    run tag @s remove mobs.asking
+    if entity @s[tag=mobs.bribed]
+      run tag @s remove mobs.bribed
+      remember $mark in paid_up
+      forget $mark from grudges
+    else
+      tell @e[type=mannequin,tag=mobs.band,distance=..32] to_arms at $mark
+      rob $mark
+
+task rob(enemy:who)
+  run tag @s remove mobs.asking
+  repeat until not entity $enemy or not entity @a[gamemode=!creative,gamemode=!spectator,distance=..48] or entity @s[tag=mobs.bribed]
+    if near $enemy within 3.8
+      if chance 18%
+        # The torch into your face, and away
+        look $enemy for 0.1s
+        run function mobs:bandit/torch
+        during look $enemy for 0.6s
+          press back jump for 0.6s
+      else if chance 50%
+        try exchange $enemy left
+      else
+        try exchange $enemy right
+      strafe $enemy for 0.5s if chance 35%
+    else if near $enemy within 8 and entity @e[type=mannequin,tag=mobs.band,distance=..10] and chance 35%
+      # Around you, while another one has your attention
+      during look $enemy for 1.5s
+        if chance 50%
+          press forward left sprint for 0.9s
+        else
+          press forward right sprint for 0.9s
+    else
+      close_on $enemy 3.4
+  run tag @s remove mobs.bribed

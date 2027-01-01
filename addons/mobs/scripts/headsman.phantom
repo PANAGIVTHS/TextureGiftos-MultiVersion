@@ -1,0 +1,57 @@
+# He chooses one player and hunts only that one, also days later. He never hurries, until he is close. Almost dead? Then do not let him hit you.
+
+memory condemned holds 1 persistent
+
+task headsman
+  when sees $condemned
+    execute_them $it
+  when attacked
+    execute_them $it
+  when sees @a[gamemode=!creative,gamemode=!spectator,distance=..30] and not knows condemned
+    remember $it in condemned
+    look $it for 1s
+    run function mobs:headsman/mark
+    wait 0.8s
+    execute_them $it
+  when sees @a[gamemode=!creative,gamemode=!spectator,distance=..10] or @p[gamemode=!creative,gamemode=!spectator,distance=..6]
+    execute_them $it
+  repeat
+    if knows condemned
+      try goto $condemned walk within 4 timeout=10s
+      else wander walk within 12 for 8s
+    else
+      wander walk within 12 for 8s
+    look_around for 2s
+
+task execute_them(enemy:who)
+  repeat until not entity $enemy or not entity @a[gamemode=!creative,gamemode=!spectator,distance=..56]
+    if near $enemy within 3.4
+      if chance 45%
+        bring_axe_down $enemy
+      else if chance 50%
+        try exchange $enemy left
+      else
+        try exchange $enemy right
+    else if near $enemy within 13 and not near $enemy within 5 and sees $enemy and chance 35%
+      # The rope
+      during look $enemy for 0.7s
+        press crouch for 0.7s
+      run function mobs:headsman/noose
+      during look $enemy for 0.6s
+        wait 0.6s
+      bring_axe_down $enemy if near $enemy within 4.5
+    else if near $enemy within 12
+      close_on $enemy 3
+    else
+      # No need to run
+      run function mobs:headsman/step
+      until near $enemy within 12
+        try goto $enemy walk within 10 timeout=1.5s
+        else wait 0.2s
+
+task bring_axe_down(enemy:selector)
+  run function mobs:headsman/lift
+  during look $enemy for 0.55s
+    press crouch for 0.8s
+  run function mobs:headsman/fall
+  wait 0.5s

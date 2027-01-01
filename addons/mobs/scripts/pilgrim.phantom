@@ -1,0 +1,92 @@
+# Three of them walk one behind the other, stop, and pray. They hurt nobody who does not hurt them.
+# Give them bread and they bless you, and remember it. Hit one, and the fire on their heads falls on you.
+
+memory benefactors holds 6 persistent
+memory sinners holds 6 persistent
+
+message struck_down(by sinner:selector)
+message wounded
+
+task pilgrim
+  when attacked
+    forget $it from benefactors
+    remember $it in sinners
+    tell @e[type=mannequin,tag=mobs.pilgrim,distance=..24] struck_down by $it
+    atone $it
+  when told struck_down
+    remember $sinner in sinners
+    atone $sinner
+  when told wounded
+    lay_hands $it
+  when near item #mobs:alms within 8
+    give_blessing $it
+  when sees $sinners
+    atone $it
+  when sees @a[gamemode=!creative,gamemode=!spectator,distance=..5] except $benefactors
+    nod $it
+  repeat
+    if entity @s[tag=mobs.leads]
+      lead_on
+    else if entity @e[type=mannequin,tag=mobs.leads,distance=..32]
+      follow @n[type=mannequin,tag=mobs.leads] for 8s
+      kneel_down if not entity @e[type=mannequin,tag=mobs.leads,distance=6..]
+    else
+      run function mobs:pilgrim/first
+      mourn
+
+task lead_on
+  repeat 2
+    try goto random within 24 timeout=12s
+  kneel_down
+
+task kneel_down
+  during look ^ ^-3 ^2 for 6s
+    repeat 3
+      run function mobs:pilgrim/pray
+      press crouch for 1.4s
+      wait 0.5s
+
+task mourn
+  during look ^ ^-3 ^1 for 3s
+    run function mobs:pilgrim/mourn
+    press crouch for 2.5s
+
+task nod(stranger:selector)
+  during look $stranger for 1.4s
+    wait 0.4s
+    press crouch for 0.4s
+
+task give_blessing(alms:thing)
+  goto $alms within 1.8 for 6s
+  remember @p[distance=..14] in benefactors if entity @p[distance=..14]
+  look @p[distance=..14] for 0.5s if entity @p[distance=..14]
+  run function mobs:pilgrim/bless
+  kneel_down
+
+task lay_hands(friend:who)
+  skip if not entity $friend
+  try goto $friend sprint within 3 timeout=4s
+  during look $friend for 0.8s
+    press crouch for 0.8s
+  run function mobs:pilgrim/mend
+
+task atone(enemy:who)
+  repeat until not entity $enemy or not entity @a[gamemode=!creative,gamemode=!spectator,distance=..32]
+    if health below 10 and not knows begged
+      remember begged 1
+      tell @e[type=mannequin,tag=mobs.pilgrim,distance=..20] wounded
+      get_away $enemy 9 for 2s
+    else if near $enemy within 3.4 and chance 70%
+      if chance 50%
+        try exchange $enemy left
+      else
+        try exchange $enemy right
+    else if near $enemy within 16 and sees $enemy and chance 45%
+      during look $enemy for 1.1s
+        press crouch for 1.1s
+      run function mobs:pilgrim/smite
+      strafe $enemy for 0.8s
+    else if near $enemy within 5
+      get_away $enemy 7 for 1s
+    else
+      close_on $enemy 3.4

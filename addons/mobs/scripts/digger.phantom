@@ -1,0 +1,75 @@
+# He has nothing against you. He digs his graves and remembers where they are. Bring him bones or rotten flesh, and he gives you what he found.
+# But do not stand on a grave for long, and do not hit him: then he knocks on the ground, and somebody answers.
+
+memory graves holds 5
+memory customers holds 6 persistent
+
+task digger
+  when attacked
+    bury_them $it
+  when near item #mobs:bones within 10
+    swap_goods $it
+  when near item #mobs:carrion within 10
+    swap_goods $it
+  when knows graves and entity @a[gamemode=!creative,gamemode=!spectator,distance=..7]
+    guard_grave @p[gamemode=!creative,gamemode=!spectator,distance=..7]
+  repeat
+    if chance 60% or not knows graves
+      try dig_grave
+      else wander walk within 14 for 6s
+    else
+      try visit_graves
+      else wander walk within 14 for 6s
+    look_around for 3s
+
+task dig_grave
+  let place random within 14
+  goto $place timeout=12s
+  repeat 7
+    during look ^ ^-1 ^1.2 for 0.7s
+      press crouch for 0.3s
+      run function mobs:digger/dig
+      wait 0.4s
+  run function mobs:digger/grave
+  remember ^ ^ ^1.2 in graves
+  wait 1s
+
+task visit_graves
+  each $grave in $graves
+    goto $grave within 2.5 timeout=10s
+    during look $grave for 2.5s
+      press crouch for 1.5s
+
+task swap_goods(goods:thing)
+  goto $goods within 1.8 for 6s
+  remember @p[distance=..14] in customers if entity @p[distance=..14]
+  press crouch for 0.8s
+  look @p[distance=..14] for 0.4s if entity @p[distance=..14]
+  run function mobs:digger/find
+  wait 1s
+
+task guard_grave(who_is_it:who)
+  skip if $who_is_it in customers
+  each $grave in $graves
+    if entity @p[distance=..7] and near $grave within 6
+      look $who_is_it for 1s
+      run function mobs:digger/warn if chance 30%
+
+task bury_them(enemy:who)
+  forget $enemy from customers
+  repeat until not entity $enemy or not entity @a[gamemode=!creative,gamemode=!spectator,distance=..40]
+    if $knocked below 3 and chance 20%
+      add 1 to knocked
+      during look ^ ^-2 ^1 for 0.9s
+        press crouch for 0.9s
+      run function mobs:digger/wake_dead
+    else if near $enemy within 4.5 and chance 25%
+      run function mobs:digger/throw_dirt
+      strafe $enemy for 0.5s
+    else if near $enemy within 3.6
+      if chance 50%
+        try exchange $enemy left
+      else
+        try exchange $enemy right
+    else
+      close_on $enemy 3.2

@@ -1,0 +1,71 @@
+# Lies under the ground until someone walks over it. Meat on the ground is dearer to it than you are. It also hunts your animals.
+
+task ghoul
+  repeat
+    if entity @s[tag=mobs.buried]
+      repeat until hurt or entity @s[tag=mobs.called] or entity @a[gamemode=!creative,gamemode=!spectator,distance=..5]
+        wait 0.25s
+      run function mobs:ghoul/get_up
+      run tag @s remove mobs.called
+      wait 2.2s
+    until entity @s[tag=mobs.buried]
+      prowl_night
+
+task prowl_night
+  when attacked
+    rend_open $it
+  when near item #mobs:carrion within 12
+    feast $it
+  when sees @a[gamemode=!creative,gamemode=!spectator,distance=..20] or @p[gamemode=!creative,gamemode=!spectator,distance=..9]
+    rend_open $it
+  when sees @e[type=#mobs:livestock,distance=..14]
+    slaughter $it
+  repeat 3
+    wander walk within 9 for 9s
+    look_around for 2s
+  # Nobody around: back into the ground, here
+  calm_arms
+  if not entity @a[gamemode=!creative,gamemode=!spectator,distance=..14]
+    play ghoul bury 1.6s
+    run function mobs:ghoul/lie
+
+task feast(meal:thing)
+  calm_arms
+  goto $meal sprint within 1.5 for 6s
+  play ghoul feed 3s
+  run function mobs:more/eat
+
+task slaughter(prey:who)
+  run function mobs:more/hold_aim
+  repeat 4
+    skip if not entity $prey
+    goto $prey chase within 1.6 for 4s
+    during play ghoul claw 0.8s
+      look $prey for 0.3s
+  run function mobs:more/free_aim
+  play ghoul feed 3s if not entity $prey
+
+task rend_open(enemy:who)
+  run function mobs:more/free_aim
+  calm_arms
+  if not knows shrieked
+    remember shrieked 1
+    play ghoul shriek 1.6s if entity @e[type=mannequin,tag=mobs.buried,distance=..20]
+  repeat until not entity $enemy or not entity @a[gamemode=!creative,gamemode=!spectator,distance=..40]
+    calm_arms
+    if health below 9 and not knows sated and chance 60%
+      # Away, and it comes back angrier
+      remember sated 1
+      get_away $enemy 9 for 2s
+      play ghoul shriek 1.6s
+    else if near $enemy within 2.2
+      during play ghoul claw 0.8s
+        look $enemy for 0.3s
+      if chance 30%
+        during look $enemy for 0.4s
+          press back jump for 0.4s
+    else if near $enemy within 7 and sees $enemy and chance 55%
+      during play ghoul leap 1.1s
+        look $enemy for 0.3s
+    else
+      close_on $enemy 2

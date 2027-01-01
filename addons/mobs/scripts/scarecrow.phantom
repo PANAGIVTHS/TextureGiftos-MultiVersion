@@ -1,0 +1,55 @@
+# By day it stands on its post, and climbs down to tend the field when nobody is near: crops around it grow faster.
+# At night, or when somebody cuts the crops, it comes down for another reason.
+
+memory tended holds 6 for 45s
+
+task scarecrow
+  remember post_here ~ ~ ~ if not knows post_here
+  repeat
+    if entity @s[tag=mobs.posted]
+      let idle_for 0
+      repeat until hurt or entity @s[tag=mobs.called] or $idle_for above 60
+        wait 0.25s
+        add 1 to idle_for
+        if score #day mobs.time matches 0 and entity @a[gamemode=!creative,gamemode=!spectator,distance=..12]
+          run tag @s add mobs.called
+      if score #day mobs.time matches 1 and not hurt and not entity @s[tag=mobs.called]
+        until entity @s[tag=mobs.called] or hurt or entity @a[gamemode=!creative,gamemode=!spectator,distance=..9]
+          try tend_field
+        calm_arms
+        if not entity @s[tag=mobs.called] and not hurt
+          try goto $post_here within 0.8 timeout=6s
+          run function mobs:scarecrow/stand
+      else if hurt or entity @s[tag=mobs.called]
+        run function mobs:scarecrow/get_down
+        wait 1.6s
+    if not entity @s[tag=mobs.posted]
+      run tag @s remove mobs.called
+      repeat until not entity @a[gamemode=!creative,gamemode=!spectator,distance=..32]
+        thresh @p[gamemode=!creative,gamemode=!spectator,distance=..40]
+      calm_arms
+      try goto $post_here within 0.8 timeout=10s
+      run function mobs:scarecrow/stand
+
+task tend_field
+  find block #minecraft:crops within 8 except $tended
+  run function mobs:scarecrow/climb_down
+  remember $found in tended
+  goto $found within 1.6 timeout=8s
+  look $found for 0.4s
+  play scarecrow tend 2s
+  run function mobs:scarecrow/grow
+
+task thresh(enemy:who)
+  calm_arms
+  if near $enemy within 2.7
+    if chance 35%
+      play scarecrow spin 1.5s
+    else
+      during play scarecrow reap 1s
+        look $enemy for 0.4s
+  else if near $enemy within 13 and not near $enemy within 5 and sees $enemy and chance 30%
+    during play scarecrow crows 1.6s
+      look $enemy for 1.2s
+  else
+    close_on $enemy 2.4

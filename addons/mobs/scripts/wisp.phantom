@@ -1,0 +1,71 @@
+# A light that wants you to follow it. Sometimes there is gold where it leads, and sometimes there is something else.
+
+task wisp
+  when attacked
+    defend_light $it
+  when sees @a[gamemode=!creative,gamemode=!spectator,distance=..22]
+    lure $it if not knows finished
+    shy_away $it if knows finished
+  repeat
+    wander walk within 9 for 7s
+    play wisp sob 2s
+    look_around for 2s
+
+task lure(guest:who)
+  calm_arms
+  let steps 0
+  remember goal away from $guest by 34 if not knows goal
+  repeat until $steps above 5 or not entity $guest or not near $guest within 30
+    calm_arms
+    during play wisp beckon 1.8s
+      look $guest for 1.6s
+    run function mobs:wisp/follow_me if chance 50%
+    # It waits until you come closer, and then it is off again
+    let patience 0
+    repeat until near $guest within 7 or $patience above 7
+      add 1 to patience
+      during look $guest for 0.8s
+        press back for 0.2s if near $guest within 9
+        wait 0.5s
+    if $patience above 7
+      try goto $guest walk within 9 timeout=3s
+    else
+      calm_arms
+      add 1 to steps
+      until not near $guest within 13
+        try goto $goal sprint within 3 timeout=4s
+        else
+          get_away $guest 13 for 2s
+  skip if not entity $guest or not near $guest within 30
+  remember finished 1
+  calm_arms
+  during play wisp beckon 1.8s
+    look $guest for 1.6s
+  if chance 60%
+    run function mobs:wisp/reward
+  else
+    run function mobs:wisp/trap
+    play wisp flare 1.2s if near $guest within 5
+
+task shy_away(guest:who)
+  repeat until not entity $guest or not near $guest within 12
+    calm_arms
+    during look $guest for 0.5s
+      wait 0.5s
+    get_away $guest 9 for 1.5s if near $guest within 6
+    wander walk within 8 for 3s
+
+task defend_light(enemy:who)
+  remember finished 1
+  repeat until not entity $enemy or not entity @a[gamemode=!creative,gamemode=!spectator,distance=..20]
+    calm_arms
+    if near $enemy within 4
+      play wisp flare 1.2s
+      play wisp blink 0.8s
+    else if near $enemy within 9
+      play wisp blink 0.8s if chance 30%
+      get_away $enemy 10 for 1.5s
+    else if chance 35%
+      play wisp sob 2s
+    else
+      try goto $enemy sprint within 3 timeout=2s

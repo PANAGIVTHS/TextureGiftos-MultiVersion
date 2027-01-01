@@ -1,0 +1,57 @@
+# Boss. His bell wakes the dead around you. He sinks into the ground and comes up below your feet: keep moving while the earth trembles.
+# Below half of his health his armour is off, and he strikes faster.
+
+task warden
+  when sees @a[gamemode=!creative,gamemode=!spectator,distance=..36] or @p[gamemode=!creative,gamemode=!spectator,distance=..22]
+    toll_for $it
+  when attacked
+    toll_for $it
+  repeat
+    wander walk within 12 for 9s
+    look_around for 3s
+
+task toll_for(enemy:who)
+  calm_arms
+  if not knows met
+    remember met 1
+    play warden roar 2s
+  repeat until not entity $enemy or not entity @a[gamemode=!creative,gamemode=!spectator,distance=..56]
+    calm_arms
+    if entity @s[tag=mobs.sunken]
+      run function mobs:warden/come_up
+      wait 1.8s
+    else if health below 260 and not entity @s[tag=mobs.broken]
+      run function mobs:warden/broken
+      play warden roar 2s
+      play warden toll 3s
+    else if near $enemy within 4.6
+      if chance 50%
+        during play warden smash 1.9s
+          look $enemy for 0.75s
+      else
+        during play warden sweep 1.7s
+          look $enemy for 0.55s
+      # Once more without a break
+      if entity @s[tag=mobs.broken] and near $enemy within 4.6 and chance 50%
+        during play warden sweep 1.7s
+          look $enemy for 0.5s
+    else if near $enemy within 30 and chance 30%
+      from_below $enemy
+    else if near $enemy within 24 and sees $enemy and chance 45%
+      during play warden lob 1.6s
+        look $enemy for 0.7s
+    else if chance 22% and not entity @e[type=mannequin,tag=mobs.ghoul,distance=..32]
+      play warden toll 3s
+    else
+      close_on $enemy 4.2
+
+task from_below(enemy:selector)
+  calm_arms
+  play warden sink 1.6s
+  run tag @s add mobs.locked
+  wait 0.8s to 1.6s
+  run function mobs:warden/surface
+  # Just enough time to step aside
+  wait 0.5s
+  run function mobs:warden/come_up
+  wait 1.8s

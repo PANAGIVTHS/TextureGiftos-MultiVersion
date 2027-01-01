@@ -45,7 +45,7 @@ LEAD = 'hips'  # the part that stands for the whole model
 STEP = {'idle': 5}  # ticks between two poses, the game moves the parts in between
 ENTER = 4  # ticks to get from one animation into the next
 GAITS = ('idle', 'walk', 'run')
-HITS = ('_hit', '/jump', '/throw_rock', '/throw_stone', '/coin', '/loose')  # what ends the aiming in the timeline of a move
+HITS = ('_hit', '/jump', '/throw_rock', '/throw_stone', '/coin', '/loose', '/throw', '/lob', '/spit', '/web', '/wail')  # what ends the aiming in the timeline of a move
 DODGE = 4  # ticks before that, a mob does not turn any more: time to step aside
 MODELLED = {name: mob for name, mob in SETTINGS.items() if 'size' in mob}  # with a Blockbench model, the others have a skin
 
@@ -278,6 +278,38 @@ def mob_functions(name, mob):
     return files
 
 
+def spawning():
+    """Where the mobs appear by themselves, from "spawns" in settings.json: how often in which place."""
+    files = {'spawn/defaults': ['# Every mob appears by itself, except those somebody switched off'] + [
+        f'execute unless score #{name} mobs.spawns matches 0..1 run scoreboard players set #{name} mobs.spawns 1' for name, mob in SETTINGS.items() if 'spawns' in mob]}
+    bosses = [name for name, mob in SETTINGS.items() if mob.get('boss')]
+    for place in sorted({place for mob in SETTINGS.values() for place in mob.get('spawns', {})}):
+        lines, total = [], 0
+        for name, mob in SETTINGS.items():
+            share = round(mob.get('spawns', {}).get(place, 0) * 10)  # tenths, so that a boss can have 0.3
+            if share:
+                lines.append(f'execute if score #pick mobs.x matches {total + 1}..{total + share} run return run function mobs:spawn/of/{name}')
+                total += share
+        files[f'spawn/in/{place}'] = ['# At the place where something appears: what?', f'execute store result score #pick mobs.x run random value 1..{total}', *lines]
+    for name, mob in SETTINGS.items():
+        if 'spawns' not in mob:
+            continue
+        of = ['# At the place where it appears', f'execute unless score #{name} mobs.spawns matches 1 run return 0']
+        if mob.get('boss'):
+            of += ['# One boss at a time'] + [f'execute if entity @e[type=mannequin,tag=mobs.{boss}] run return 0' for boss in bosses] + [
+                'title @a[distance=..64] actionbar ' + snbt({'text': mob['name'] + ' is near', 'color': 'dark_red'}),
+                'playsound minecraft:entity.wither.spawn hostile @a[distance=..64] ~ ~ ~ 4 0.5']
+        elif 'alone' in mob:
+            of.append(f'execute if entity @e[type=mannequin,tag=mobs.{name},distance=..{mob["alone"]}] run return 0')
+        files[f'spawn/of/{name}'] = of + [f'function mobs:{name}/{"group" if written(name, "group") else "summon"}']
+        files[f'spawn/{name}'] = [
+            '# Switches on or off that it appears by itself', f'scoreboard players add #{name} mobs.spawns 1',
+            f'execute if score #{name} mobs.spawns matches 2.. run scoreboard players set #{name} mobs.spawns 0',
+            f'execute if score #{name} mobs.spawns matches 1 run tellraw @a {snbt({"text": "[Mobs] " + mob["name"] + ": appears by itself", "color": "green"})}',
+            f'execute if score #{name} mobs.spawns matches 0 run tellraw @a {snbt({"text": "[Mobs] " + mob["name"] + ": only from eggs and commands", "color": "yellow"})}']
+    return files
+
+
 def generated():
     """The functions that are made from settings.json and the Blockbench files as {path: bytes}."""
     files = {
@@ -299,7 +331,8 @@ def generated():
             f'execute if entity @s[tag=mobs.spawn_{name}] run function mobs:{name}/{"group" if written(name, "group") else "summon"}' for name in SETTINGS] + ['kill @s'],
         'give': ['# The spawn eggs'] + [
             f'give @s {mob["egg"][0]}_spawn_egg[item_name={snbt({"text": mob["name"] + " Spawn Egg", "color": mob["egg"][1]})},'
-            f'entity_data={{id:"minecraft:marker",Tags:["mobs.egg","mobs.spawn_{name}"]}}]' for name, mob in SETTINGS.items()] + ['function mobs:check_engine']}
+            f'entity_data={{id:"minecraft:marker",Tags:["mobs.egg","mobs.spawn_{name}"]}}]' for name, mob in SETTINGS.items()] + ['function mobs:check_engine'],
+        **spawning()}
     for name, mob in SETTINGS.items():
         files[f'despawn/{name}'] = [
             '# Switches it on or off', f'scoreboard players add #{name} mobs.despawn 1',

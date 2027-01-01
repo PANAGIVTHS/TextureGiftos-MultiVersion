@@ -1,0 +1,48 @@
+# Five rats that act as one. They live on what others drop, and run from you, until they are hungry enough or there are more of them.
+
+task rats
+  when attacked
+    scurry $it if health below 7
+    swarm_over $it if not health below 7
+  when near item #mobs:food within 10
+    nibble $it
+  when sees @a[gamemode=!creative,gamemode=!spectator,distance=..9] or @p[gamemode=!creative,gamemode=!spectator,distance=..4]
+    face_up $it
+  repeat
+    wander walk within 10 for 8s
+    look_around for 1.5s
+
+# Eats it, and is braver afterwards
+task nibble(crumbs:thing)
+  calm_arms
+  goto $crumbs sprint within 1.5 for 5s
+  play rats feed 2s
+  run function mobs:more/eat
+  add 1 to meals
+
+task face_up(enemy:who)
+  if entity @e[type=mannequin,tag=mobs.rats,distance=..10] or $meals above 1 or score #day mobs.time matches 0
+    swarm_over $enemy
+  else
+    scurry $enemy
+
+task scurry(enemy:selector)
+  calm_arms
+  get_away $enemy 12 for 4s
+
+task swarm_over(enemy:who)
+  repeat until not entity $enemy or not entity @a[gamemode=!creative,gamemode=!spectator,distance=..24]
+    calm_arms
+    if health below 7 and not knows fled
+      remember fled 1
+      scurry $enemy
+    else if near $enemy within 1.8
+      during play rats bite 0.7s
+        look $enemy for 0.3s
+      if chance 30%
+        strafe $enemy for 0.5s
+    else if near $enemy within 4 and chance 50%
+      during play rats wave 1.5s
+        look $enemy for 0.6s
+    else
+      close_on $enemy 1.5

@@ -1,0 +1,60 @@
+# Gives his band their work, and blows his horn when it gets serious. His axe comes down hard, but slowly.
+
+memory feuds holds 6 persistent
+
+task chief
+  when attacked
+    remember $it in feuds
+    tell @e[type=mannequin,tag=mobs.bandit,distance=..32] to_arms at $it
+    bring_down $it
+  when told to_arms
+    remember $foe in feuds
+    bring_down $foe
+  when sees $feuds
+    bring_down $it
+  remember hall ~ ~ ~ if not knows hall
+  repeat
+    give_orders
+    wander walk near $hall within 7 for 9s
+    try goto $hall within 2 timeout=5s
+    sit for 6s to 12s
+
+# Asks whoever is free. If nobody wants to, he grumbles and tries again later
+task give_orders
+  skip if not entity @e[type=mannequin,tag=mobs.bandit,distance=..24]
+  look @n[type=mannequin,tag=mobs.bandit] for 0.8s
+  if chance 50%
+    try ask @e[type=mannequin,tag=mobs.bandit,distance=..24] stand_watch for 20s
+  else
+    try ask @e[type=mannequin,tag=mobs.bandit,distance=..24] whet for 20s
+
+task bring_down(enemy:who)
+  repeat until not entity $enemy or not entity @a[gamemode=!creative,gamemode=!spectator,distance=..48] or entity @s[tag=mobs.bribed]
+    if health below 30 and not knows blown
+      remember blown 1
+      get_away $enemy 8 for 1.5s
+      during look $enemy for 1.2s
+        run function mobs:chief/horn
+        wait 1.2s
+    else if near $enemy within 3.6
+      if chance 40%
+        # Lifts the axe with both hands: step aside now
+        run function mobs:chief/lift
+        during look $enemy for 0.7s
+          press crouch for 0.7s
+        run function mobs:chief/cleave
+        wait 0.5s
+      else if chance 50%
+        try exchange $enemy left
+      else
+        try exchange $enemy right
+    else if near $enemy within 8 and sees $enemy and chance 35%
+      # Jumps at you, axe first
+      run function mobs:chief/lift
+      during look $enemy for 0.9s
+        press forward sprint for 0.4s
+        press forward jump for 0.5s
+      run function mobs:chief/cleave
+    else
+      close_on $enemy 3.2
+  run tag @s remove mobs.bribed

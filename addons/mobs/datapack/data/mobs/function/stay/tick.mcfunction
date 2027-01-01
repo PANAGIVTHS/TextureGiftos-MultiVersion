@@ -5,3 +5,4 @@ execute as @e[type=zombified_piglin,tag=phantom_driver,scores={phantom.mode=0}] 
 execute as @e[type=mannequin,tag=mobs.mob,scores={phantom.lost=20..}] at @s run function mobs:stay/alone
 execute as @e[type=zombified_piglin,tag=mobs.driver,scores={phantom.lost=20..}] at @s run function mobs:stay/alone
 execute as @e[type=mannequin,tag=mobs.mob] at @s unless entity @a[distance=..96] run function mobs:despawn/check
+execute as @e[type=mannequin,tag=mobs.natural] at @s run function mobs:spawn/gone

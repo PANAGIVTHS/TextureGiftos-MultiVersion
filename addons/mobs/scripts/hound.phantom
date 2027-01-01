@@ -1,0 +1,60 @@
+# Hunts as a pack: who finds you tells the others, one comes from the front and the others around the sides.
+# Throw a bone: it buries it, and never forgets who was so kind.
+
+memory kind_ones holds 6 persistent
+
+message prey(at victim:selector)
+
+task hound
+  when near item #mobs:bones within 10
+    bury_bone $it
+  when attacked
+    forget $it from kind_ones
+    hunt_it $it
+  when told prey
+    hunt_it $victim if $victim not in kind_ones
+  when sees @a[gamemode=!creative,gamemode=!spectator,distance=..26] except $kind_ones or @p[gamemode=!creative,gamemode=!spectator,distance=..12] except $kind_ones
+    hunt_it $it
+  repeat
+    if knows kind_ones and entity @a[gamemode=!creative,gamemode=!spectator,distance=..24]
+      try goto $kind_ones sprint within 5 timeout=3s
+    wander walk within 12 for 7s
+    play hound sniff 2s
+    look_around for 2s
+
+task bury_bone(bone:thing)
+  calm_arms
+  goto $bone sprint within 1.5 for 5s
+  remember @p[distance=..14] in kind_ones if entity @p[distance=..14]
+  play hound dig 2s
+  run function mobs:hound/hide_bone
+
+task hunt_it(enemy:who)
+  calm_arms
+  if not knows howled
+    remember howled 1
+    tell @e[type=mannequin,tag=mobs.hound,distance=..36] prey at $enemy
+    play hound howl 1.8s if not near $enemy within 6
+  let side 0
+  let side 1 if chance 50%
+  repeat until not entity $enemy or not entity @a[gamemode=!creative,gamemode=!spectator,distance=..48] or $enemy in kind_ones
+    calm_arms
+    if near $enemy within 2.3
+      during play hound bite 0.7s
+        look $enemy for 0.3s
+      if chance 55%
+        get_away $enemy 5 for 0.7s
+    else if near $enemy within 7 and sees $enemy and chance 50%
+      during play hound leap 1s
+        look $enemy for 0.3s
+    else if near $enemy within 9 and entity @e[type=mannequin,tag=mobs.hound,distance=..14] and chance 60%
+      round_up $enemy $side
+    else
+      close_on $enemy 4
+
+task round_up(enemy:selector, side:int)
+  during look $enemy for 2s
+    if $side is 1
+      press forward left sprint for 0.9s
+    else
+      press forward right sprint for 0.9s

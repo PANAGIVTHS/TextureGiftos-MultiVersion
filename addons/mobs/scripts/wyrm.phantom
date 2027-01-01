@@ -1,0 +1,56 @@
+# Boss. Travels below the ground, where you only see its back. Then it breaks out below you, strikes a few times, and dives again.
+# It can only be hurt properly while it is up.
+
+task wyrm
+  when sees @a[gamemode=!creative,gamemode=!spectator,distance=..48] or @p[gamemode=!creative,gamemode=!spectator,distance=..30]
+    hunt_above $it
+  when attacked
+    hunt_above $it
+  repeat
+    wander walk within 18 for 10s
+    wait 1s
+
+task hunt_above(enemy:who)
+  calm_arms
+  repeat until not entity $enemy or not entity @a[gamemode=!creative,gamemode=!spectator,distance=..64]
+    if entity @s[tag=mobs.sunken]
+      let hurry 0
+      repeat until near $enemy within 2.6 or $hurry above 7
+        add 1 to hurry
+        try goto $enemy sprint within 2.2 timeout=1s
+        else wait 0.1s
+      # The ground trembles first
+      run function mobs:wyrm/crumble
+      wait 0.4s
+      play wyrm burst 1.8s
+      run function mobs:wyrm/up
+    let blows 0
+    let most 3
+    let most 5 if entity @s[tag=mobs.broken]
+    repeat until $blows above $most or not entity $enemy
+      add 1 to blows
+      calm_arms
+      if health below 240 and not entity @s[tag=mobs.broken]
+        run function mobs:wyrm/molten
+        play wyrm roar 2s
+      else if near $enemy within 3.2
+        if chance 45%
+          play wyrm sweep 1.9s
+        else
+          during play wyrm bite 1.3s
+            look $enemy for 0.45s
+      else if near $enemy within 6.2
+        if chance 60%
+          during play wyrm slam 1.9s
+            look $enemy for 0.7s
+        else
+          play wyrm sweep 1.9s
+      else if near $enemy within 26 and chance 70%
+        during play wyrm spit 1.7s
+          look $enemy for 1s
+      else
+        let blows 9
+    # Before it dives it is out of breath for a moment
+    play wyrm sway 2s if chance 60%
+    play wyrm dive 1.3s
+    run function mobs:wyrm/under
