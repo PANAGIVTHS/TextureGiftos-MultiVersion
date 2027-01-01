@@ -59,19 +59,29 @@ task haunt(enemy:who)
       else
         look $enemy for 0.3s
     run function mobs:hollow/leave
-    repeat until not entity @s[tag=mobs.in_yard] or entity @s[tag=mobs.restless]
-      look $enemy for 0.3s
+    calm_climb
+
+# Until it is through the window or the door
+task calm_climb
+  repeat until not entity @s[tag=mobs.climbing]
+    wait 0.1s
 
 task rage(enemy:who)
-  run function mobs:hollow/rage
-  if entity @s[tag=mobs.low]
+  if entity @s[tag=mobs.climbing]
+    calm_climb
+    run function mobs:hollow/rage
+  else if entity @s[tag=mobs.low]
+    run function mobs:hollow/rage
     run function mobs:hollow/scream
     wait 0.8s
   else
+    run function mobs:hollow/rage
     play hollow reveal 2.4s
   remember trail position of $enemy
   repeat until not entity $enemy or score @s mobs.state matches 340.. or entity @s[tag=mobs.fed] or entity @s[tag=mobs.wounded]
+    calm_climb
     calm_arms
+    run function mobs:hollow/hunt/walled
     remember trail position of $enemy if sees $enemy
     if entity @s[tag=mobs.below] and not entity @s[tag=mobs.low]
       pull_down $enemy
@@ -86,6 +96,14 @@ task rage(enemy:who)
         look $enemy for 0.35s
     else if entity @s[tag=mobs.no_way]
       break_in $enemy
+    # Behind a wall: it does not run around the house for long
+    else if near $enemy within 9 and entity @s[tag=mobs.walled] and not sees $enemy and chance 50%
+      run function mobs:hollow/way_in
+      if entity @s[tag=mobs.has_way]
+        break_in $enemy
+      else
+        run function mobs:hollow/forget_way
+        close_on $enemy 2.8 for 1.5s
     else
       close_on $enemy 2.8 for 1.5s
   if entity @s[tag=mobs.fed]
@@ -165,7 +183,11 @@ task break_in(enemy:selector)
     calm_arms
     look $enemy for 0.2s
     if entity @s[tag=mobs.at_window]
-      run function mobs:hollow/bash_window
+      if entity @s[tag=mobs.climbs]
+        run function mobs:hollow/climb/reach
+        wait 0.8s
+      run function mobs:hollow/climb/window
+      calm_climb
     calm_arms
     run function mobs:hollow/forget_way
   else

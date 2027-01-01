@@ -172,6 +172,14 @@ class MobTests(unittest.TestCase):
             scale = model.pose('fold', part, events['skin_on'] / 20 + 0.1, 1.8)[2]
             self.assertLess(scale, 0.45 if not part.startswith(('arm', 'fore', 'hand')) else 1.1, part)
 
+    def test_the_skinwalker_has_its_own_head_without_a_skin(self):
+        events = {command.split('/')[-1]: tick for tick, command in self.models['skinwalker'].events('unfold')}
+        self.assertLess(events['skin_off'], events['lose_face'])
+        own = self.files['data/mobs/function/skinwalker/own_face.mcfunction'].decode()
+        self.assertIn('mobs:skinwalker/face', own)
+        # Also when something interrupted the animation
+        self.assertIn('skinwalker/own_face', self.files['data/mobs/function/skinwalker/hunt.mcfunction'].decode())
+
     def test_the_skinwalker_can_be_hit_after_it_changed_back(self):
         setting = mobs.SETTINGS['skinwalker']
         text = self.files['data/mobs/function/skinwalker/skin_off.mcfunction'].decode()
@@ -183,9 +191,9 @@ class MobTests(unittest.TestCase):
         read = lambda path: self.files[f'data/mobs/function/hollow/{path}.mcfunction'].decode()
         self.assertEqual(read('window/row').count('#mobs:window positioned'), 19)
         self.assertEqual(read('window/layer').count('window/row'), 19)
-        for path in ('snuff', 'door_opens'):  # nothing in the world changes without mob_griefing
+        for path in ('snuff', 'door', 'climb/window'):  # nothing in the world changes without mob_griefing
             self.assertIn('gamerule mob_griefing', read(path))
-        for name in ('lean2', 'wave', 'cling', 'hang', 'bedside', 'feed', 'bury', 'drag', 'slam', 'reach_up'):
+        for name in ('lean2', 'sneak', 'climb_in', 'drop_in', 'squeeze_door', 'cling', 'hang', 'bedside', 'feed', 'bury', 'drag', 'slam', 'reach_up'):
             self.assertIn(f'data/mobs/function/hollow/anim/{name}/play.mcfunction' if name != 'drag' else
                           'data/mobs/function/hollow/kill/pull.mcfunction', self.files)
         script = (mobs.MODELS.parent / 'scripts/hollow.phantom').read_text()

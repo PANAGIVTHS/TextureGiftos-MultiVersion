@@ -1,4 +1,10 @@
 execute if score #hurt mobs.hurt matches 9.. run tag @s add mobs.angry
+# It never opens a door. What walks for it believes that it already has one open
+scoreboard players operation #new mobs.id = @s phantom.id
+execute as @e[type=zombified_piglin,tag=phantom_driver,distance=..3] if score @s phantom.id = #new mobs.id run scoreboard players set @s phantom.door 1
+execute if entity @s[tag=mobs.climbing] run return run function mobs:hollow/climb/tick
+# A door in its way gets broken, also when it does not hunt
+execute unless entity @s[tag=mobs.angry] unless entity @s[tag=mobs.stalking] unless entity @s[tag=mobs.busy] unless entity @s[tag=mobs.bashing] if score @s mobs.gait matches 1.. run function mobs:hollow/door
 execute if score @s mobs.dark matches 1.. run function mobs:hollow/in_the_dark
 execute if score #beat20 mobs.time matches 0 run function mobs:hollow/each_second
 execute if entity @s[tag=mobs.stalking,tag=!mobs.angry,tag=!mobs.at_bed,tag=!mobs.unseen] run function mobs:hollow/stalk

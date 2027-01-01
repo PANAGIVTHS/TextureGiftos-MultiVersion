@@ -1,0 +1,2 @@
+summon item_display ~0 ~0.04 ~0 {Tags:["mobs.zone_part"],item:{id:"minecraft:cobweb",count:1},transformation:{translation:[0f,0f,0f],left_rotation:[0.6964f,0.1228f,-0.1228f,0.6964f],right_rotation:[0f,0f,0f,1f],scale:[1.9f,1.9f,1.9f]}}
+summon item_display ~0.3 ~0.06 ~0.2 {Tags:["mobs.zone_part"],item:{id:"minecraft:cobweb",count:1},transformation:{translation:[0f,0f,0f],left_rotation:[0.5964f,0.3799f,-0.3799f,0.5964f],right_rotation:[0f,0f,0f,1f],scale:[1.3f,1.3f,1.3f]}}

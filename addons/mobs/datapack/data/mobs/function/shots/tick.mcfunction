@@ -15,6 +15,10 @@ execute if entity @s[tag=mobs.shot_ember] at @s run particle minecraft:smoke ~ ~
 execute if entity @s[tag=mobs.shot_spear] at @s run particle minecraft:soul_fire_flame ^ ^ ^-0.4 0 0 0 0 2
 execute if entity @s[tag=mobs.shot_spear] at @s run particle minecraft:crit ^ ^ ^0.4 0.05 0.05 0.05 0 3
 execute if entity @s[tag=mobs.shot_spear] at @s run particle minecraft:end_rod ~ ~ ~ 0 0 0 0 1
+execute if entity @s[tag=mobs.shot_shard] at @s run particle minecraft:block{block_state:"minecraft:cobbled_deepslate"} ~ ~ ~ 0.08 0.08 0.08 0 4
+execute if entity @s[tag=mobs.shot_shard] at @s run particle minecraft:crit ~ ~ ~ 0.05 0.05 0.05 0 2
+execute if entity @s[tag=mobs.shot_pumpkin] at @s run particle minecraft:flame ~ ~ ~ 0.15 0.15 0.15 0.01 4
+execute if entity @s[type=item_display] at @s run particle minecraft:crit ~ ~ ~ 0.1 0.1 0.1 0 1
 # The light of the lantern is slow and comes after you
 execute if entity @s[tag=mobs.shot_light] at @s run particle minecraft:end_rod ~ ~ ~ 0.05 0.05 0.05 0.01 2
 function mobs:wild/looks

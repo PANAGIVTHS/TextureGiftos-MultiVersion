@@ -1,3 +1,5 @@
+scoreboard players operation #new mobs.id = @s phantom.id
+execute as @e[type=zombified_piglin,tag=phantom_driver,distance=..3] if score @s phantom.id = #new mobs.id at @s run function mobs:hollow/pace
 execute if score @s mobs.full matches 1.. run scoreboard players remove @s mobs.full 20
 execute if score @s mobs.fled matches 1.. run scoreboard players remove @s mobs.fled 20
 # A tree that is not hungry does not care who walks by

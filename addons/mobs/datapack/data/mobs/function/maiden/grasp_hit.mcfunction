@@ -1,3 +1,4 @@
+execute if entity @s[tag=mobs.image] run return 0
 # She takes what life there is
 function mobs:rig/strike {ahead:1.3,range:1.6,damage:$MAIDEN_GRASP}
 execute if entity @e[tag=mobs.struck,distance=..12] run effect give @s instant_health 1 0 true

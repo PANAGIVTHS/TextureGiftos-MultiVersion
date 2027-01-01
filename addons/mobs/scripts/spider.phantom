@@ -3,6 +3,10 @@
 task spider
   when attacked
     hunt_prey $it
+  # Something hangs in its net
+  when score @s mobs.wait matches 1..
+    run scoreboard players set @s mobs.wait 0
+    hunt_prey @p[gamemode=!creative,gamemode=!spectator,distance=..32]
   when sees @a[gamemode=!creative,gamemode=!spectator,distance=..18] or @p[gamemode=!creative,gamemode=!spectator,distance=..8]
     hunt_prey $it
   when sees @e[type=#mobs:livestock,distance=..10]
@@ -11,7 +15,9 @@ task spider
   repeat
     wander walk near $nest within 9 for 8s
     look_around for 2s
-    run function mobs:spider/wrap if near $nest within 4
+    if near $nest within 9 and chance 55%
+      # A net for whoever comes along
+      play spider weave 2s
 
 task wrap_up(prey:who)
   run function mobs:more/hold_aim
@@ -38,13 +44,22 @@ task hunt_prey(enemy:who)
       remember crawled_off 1
       try goto $nest sprint within 2 timeout=3s
       else get_away $enemy 12 for 2s
+    else if not knows drummed and entity @e[type=mannequin,tag=mobs.spider,distance=3..40]
+      remember drummed 1
+      play spider drum 1.4s
+    else if near $enemy within 5 and hurt and chance 60%
+      during play spider skitter 0.6s
+        look $enemy for 0.5s
     else if near $enemy within 2.2
       if chance 25%
         play spider rear 1.5s
       else
         during play spider bite 0.7s
           look $enemy for 0.25s
-      get_away $enemy 5 for 0.6s if chance 35%
+      if chance 30%
+        # Backs off, and leaves a net between you
+        get_away $enemy 6 for 0.7s
+        play spider weave 2s if not near $enemy within 4
     else if near $enemy within 12 and not near $enemy within 4 and sees $enemy and chance 35%
       during play spider web 1.2s
         look $enemy for 0.5s

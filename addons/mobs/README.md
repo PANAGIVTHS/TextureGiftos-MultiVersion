@@ -33,23 +33,23 @@ Ten are Blockbench models of our own, each on top of an invisible NPC:
 
 | Mob | Health | What it does |
 |---|---|---|
-| Rat Swarm | 16 | Five rats that eat what you drop, and run from you by day. At night, fed, or with more of them around, they attack. One rat after the other dies |
-| Ghoul | 26 | Lies under the ground until you walk over it. Hunts your animals. Drop meat, and it eats that first |
-| Bone Hound | 18 | The egg makes three. They call each other and come from the sides. Throw a bone: whoever did is their friend for good, until they hit one |
-| Grave Spider | 24 | Webs slow you down. Keeps away from a torch or lantern in your hand |
-| Bandit | 24 | The egg makes three. They guard their camp, sit by the fire, sharpen blades and sleep. They ask for gold or emeralds before they attack. Hurt one, and all of them remember you |
-| Bandit Chief | 60 | Comes with three bandits, and gives them their work. His horn makes them stronger |
-| Gravedigger | 34 | Peaceful. Now and then he digs a grave out of real blocks, with a coffin under the coarse dirt, and looks after it. At most five are near each other, and none with `mobGriefing` off. Bring him bones or rotten flesh, and he gives you what he found. Hit him or open a grave, and he wakes the dead |
-| Ashen Pilgrim | 22 | Peaceful. The egg makes three, who walk behind each other and pray. Give them bread for a blessing and a gift. Hit one, and fire falls on you |
-| Scarecrow | 44 | Tends the field by day: crops around it grow faster. Comes for you at night, or when you cut crops within 20 blocks of it |
-| Lost Lantern | 16 | Wants you to follow its light. At the end there is a treasure, or an ambush |
-| Gargoyle | 70 | A statue by day. At night it dives at you, breathes embers and blows you away with its wings |
-| Weeping Maiden | 44 | Weeps until you come within 5 blocks. Go away at once, and she weeps on. Otherwise she wails, and appears behind you |
-| The Headsman | 110 | Chooses one player and remembers them. Pulls you in with a rope. Below 4 hearts, his big blow kills: step aside when he lifts the axe |
+| Rat Swarm | 16 | Five rats that eat what you drop, and run from you by day. At night, fed, or with more of them around, they attack. One rat after the other dies. Scatters when hit, and steals the food out of your hand |
+| Ghoul | 26 | Lies under the ground until you walk over it. Hunts your animals. Drop meat, and it eats that first. Reaches for your feet before it comes up. Spits bile, and plays dead once |
+| Bone Hound | 18 | The egg makes three. They call each other and come from the sides. Throw a bone: whoever did is their friend for good, until they hit one. Falls apart once and puts itself together again: hit the heap. Holds you while the others bite |
+| Grave Spider | 24 | Webs slow you down. Keeps away from a torch or lantern in your hand. Leaves nets on the ground, and knows when you step into one |
+| Bandit | 24 | The egg makes three. They guard their camp, sit by the fire, sharpen blades and sleep. They ask for gold or emeralds before they attack. Hurt one, and all of them remember you. They gamble, strew iron thorns, and get away in smoke to drink a potion |
+| Bandit Chief | 60 | Comes with three bandits, and gives them their work. His horn makes them stronger. Throws his axe, and rams you |
+| Gravedigger | 34 | Peaceful. Now and then he digs a grave out of real blocks, with a coffin under the coarse dirt, and looks after it. At most five are near each other, and none with `mobGriefing` off. Bring him bones or rotten flesh, and he gives you what he found. Hit him or open a grave, and he wakes the dead. He throws skulls, and his shovel sends you flying |
+| Ashen Pilgrim | 22 | Peaceful. The egg makes three, who walk behind each other and pray. Give them bread for a blessing and a gift. Hit one, and fire falls on you. A ring of fire protects them, and the last one of them burns for revenge |
+| Scarecrow | 44 | Tends the field by day: crops around it grow faster. Comes for you at night, or when you cut crops within 20 blocks of it. By day its head may turn to you. Throws burning pumpkins, and falls into straw to appear behind you |
+| Lost Lantern | 16 | Wants you to follow its light. At the end there is a treasure, or an ambush. Three false lights hide it. Draws the life out of you |
+| Gargoyle | 70 | A statue by day. At night it dives at you, breathes embers and blows you away with its wings. Turns to stone behind its wings: step back before it bursts. Its fists shake the ground |
+| Weeping Maiden | 44 | Weeps until you come within 5 blocks. Go away at once, and she weeps on. Otherwise she wails, and appears behind you. Hands come out of the ground for you. Two false ones vanish at the first blow |
+| The Headsman | 110 | Chooses one player and remembers them. Pulls you in with a rope. Below 4 hearts, his big blow kills: step aside when he lifts the axe. Throws his axe, and is faster below half |
 | The Pale Rider | 450 | A boss. Charges with his lance, circles you, leaps and throws spears. Calls hounds or two dead riders, and sends a row of dead horses through you. Make him charge into a wall, and he is open for a while. Below half, his horse leaves fire behind and he throws three spears. His horse is yours afterwards |
-| The Broodmother | 380 | A boss. Webs, venom, and eggs that hatch after 6 seconds: hit them before that. Her young die with her |
-| The Grave Warden | 520 | A boss. His bell wakes ghouls. Sinks into the ground, where nothing can hit him, and comes up below you: watch the moving earth |
-| The Ash Wyrm | 480 | A boss. Travels under the ground, breaks out below you, and can only be hurt properly while it is up |
+| The Broodmother | 380 | A boss. Webs, venom, and eggs that hatch after 6 seconds: hit them before that. Her young die with her. Jumps out of sight: run from her shadow. Spreads nets around her |
+| The Grave Warden | 520 | A boss. His bell wakes ghouls. Sinks into the ground, where nothing can hit him, and comes up below you: watch the moving earth. Hands come up in a row before him. The light of his lamp weakens you, a wall protects you from it |
+| The Ash Wyrm | 480 | A boss. Travels under the ground, breaks out below you, and can only be hurt properly while it is up. Breathes fire from side to side, and lets slag rain down where the ground glows |
 
 Bandits, pilgrims, the gravedigger, the headsman, knights, cultists, assassins, doctors and archers also fight zombies, skeletons and other monsters of the game.
 
@@ -110,14 +110,15 @@ default of a kind in new worlds.
 
 ### The Hollow
 
-It looks like a dead tree, and only moves while nobody looks at it. Every time it is closer, in another pose, until it
-stands behind you.
+It looks like a dead tree, and only moves while nobody looks at it. It sneaks up on you, bent low, and stops in the middle of
+a step when you turn around. Every time it is closer, in another pose, until it stands behind you.
 
 **While it stalks you**
 
 - **Windows:** in a house, it finds the real windows around you, looks in through one, and takes another one next time.
-  Upstairs, it climbs the wall. If you look back for too long, it hits the glass.
-- **Doors:** it knocks. Sometimes the door opens by itself a little later, and it stands a few steps back.
+  Upstairs, it climbs the wall. If you look back for too long, its hand breaks the glass and it crawls in. Sometimes it also
+  comes in while you are not looking, and stays stuck halfway if you turn around.
+- **Doors:** it knocks. It never opens a door, it only breaks them.
 - **Trees and ceilings:** it leans out from behind trunks. In high rooms and caves it hangs above you, and lets go when you look up.
 - **Light:** it puts out torches and lanterns near you (they drop). It stays at least 9 blocks away from a light in your hand.
 - **Your bed:** if you sleep near it, it may wake you, and be gone a moment later.
@@ -128,7 +129,8 @@ stands behind you.
 **When it hunts you**
 
 It hunts you when you glance at it too often, stare at it for a few seconds, hit it or touch it. Then it breaks doors and
-windows, runs bent over under low ceilings, squeezes through gaps one block high and pulls you down from pillars.
+windows. It does not fit through them, so it grips the frame and drags itself in, which takes 4 to 7 seconds: your chance to
+get away. It runs bent over under low ceilings, squeezes through gaps one block high and pulls you down from pillars.
 To get away, break its line of sight, move and sneak: it goes where it saw you last, listens, and gives up sooner.
 Badly hurt, it flees into the dark to heal. Hit it on the way, and it turns around.
 
@@ -137,25 +139,36 @@ Badly hurt, it flees into the dark to heal. Hit it on the way, and it turns arou
 It eats, drags the body to the darkest spot under the trees it can find, and buries it there. For 3 minutes it is only a tree, unless
 you hit it. It remembers its last 6 victims, and starts closer to them. The body is only for show: your items drop as always.
 
-With the game rule `mob_griefing` off, it breaks nothing, opens no doors and puts out no lights.
+With the game rule `mob_griefing` off, it breaks nothing, puts out no lights, and closed doors and windows keep it out.
 
 ### The Skinwalker
 
-It grows somebody's head, folds up, and then it is that player: same skin, name, armour and item in the hand. It copies
-somebody who is far away from you if it can, otherwise you.
+It grows somebody's head, folds up, and then it is that player: same skin, name, armour and item in the hand. When the skin
+comes off again, the stolen head bursts, and its own is below: the skull of a dog with somebody's hair.
 
-Then it acts like a player. It runs up to you and crouches to say hello, copies your crouching and jumping, punches you and
-runs, hits trees, throws you a present, writes in the chat, or runs ahead and waits for you to follow.
+**Whom it copies**, never the same one twice in a row: somebody who is far away, or else somebody who played in this world before and is
+offline now, or else somebody close by. If nobody else ever played here, it is a stranger, and one time in four it is you.
+
+**It hides from the one it copied.** When they look at it, it gets out of their sight, and may change its face there. It only goes
+for others. If it is you, and you are alone, it follows you out of sight: behind trees, in your steps, or standing far away
+until you look.
+
+With everyone else it acts like a player. It runs up to you and crouches to say hello, copies your crouching and jumping,
+punches you and runs, hits trees, throws you a present, writes in the chat, sits down, eats, lies on the ground, knocks on
+doors, and comes closer while you look away. It fights zombies, skeletons and spiders, and runs from creepers.
 
 **What gives it away:** its steps make no sound, trees do not break when it hits them, its bones crack now and then, and
 wolves growl and cats hiss at it.
 
-It takes the skin off when you hit it three times, when you turn your back on it while it is close (after about 25 seconds), or
-after 75 seconds near you. Nearly dead, it runs off and comes back as a player. If it kills you, it takes your skin,
-and waits where you died.
+It takes the skin off when you hit it three times, when you turn your back on it while it is close (after about 25 seconds),
+after 75 seconds near you, or when the one it copied has seen it for too long.
 
-It drops the head it wore half of the time. In `settings.json`, `patience` is the number of seconds, and `chats` how often it
-writes, from 0 to 1.
+**The fight:** claws, a bite, a jump, a leap back, and a tongue that pulls you in from 6 blocks. It runs as fast as you. Below half of its health it flees.
+30 blocks away it puts on another face, heals, and comes back. It does that twice, then it fights to the end. If it
+kills you, it takes your skin, and waits where you died.
+
+It drops the head it wore half of the time. In `settings.json`, `patience` is the number of seconds, `chats` how often it
+writes and `as_you` how often it is you when you are alone, both from 0 to 1.
 
 ## Install
 

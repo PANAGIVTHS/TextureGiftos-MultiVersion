@@ -23,12 +23,33 @@ task headsman
       else wander walk within 12 for 8s
     else
       wander walk within 12 for 8s
+    if chance 45%
+      # He sharpens the axe
+      repeat 5
+        press crouch for 0.5s
+        run function mobs:headsman/whet
+        wait 0.5s to 1s
     look_around for 2s
 
 task execute_them(enemy:who)
   repeat until not entity $enemy or not entity @a[gamemode=!creative,gamemode=!spectator,distance=..56]
-    if near $enemy within 3.4
-      if chance 45%
+    if health below 55 and not entity @s[tag=mobs.broken]
+      during look $enemy for 0.9s
+        press crouch for 0.8s
+      run function mobs:headsman/verdict
+      wait 0.4s
+    else if near $enemy within 18 and not near $enemy within 6 and sees $enemy and chance 25%
+      during look $enemy for 0.8s
+        press back for 0.3s
+      run function mobs:headsman/hurl
+      wait 0.3s
+    else if near $enemy within 3.4
+      if chance 25%
+        during look $enemy for 0.4s
+          press crouch for 0.4s
+        run function mobs:headsman/whirl
+        wait 0.3s
+      else if chance 45%
         bring_axe_down $enemy
       else if chance 50%
         try exchange $enemy left
