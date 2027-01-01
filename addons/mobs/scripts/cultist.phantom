@@ -1,0 +1,23 @@
+# One alone is weak. But whoever of them dies makes the others stronger: see cultist/count.
+
+message blood(at victim:selector)
+
+task cultist
+  when sees @a[gamemode=!creative,gamemode=!spectator,distance=..20]
+    sacrifice $it
+  when attacked
+    sacrifice $it
+  when told blood
+    sacrifice $victim
+  repeat
+    wander walk within 8 for 10s
+    look_around for 3s
+
+task sacrifice(enemy:who)
+  tell @e[type=mannequin,tag=mobs.cultist,distance=..20] blood at $enemy
+  repeat until not entity $enemy
+    try goto $enemy sprint within 3.5 timeout=2.5s if not near $enemy within 4
+    if chance 50%
+      try exchange $enemy left
+    else
+      try exchange $enemy right

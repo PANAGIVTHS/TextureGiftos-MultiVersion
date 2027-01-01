@@ -1,0 +1,9 @@
+execute if entity @s[tag=mobs.is_mail] run kill @s
+execute if entity @s[tag=mobs.is_mail_arm_r] run kill @s
+execute if entity @s[tag=mobs.is_mail_arm_l] run kill @s
+execute if entity @s[tag=mobs.is_mail_fore_r] run kill @s
+execute if entity @s[tag=mobs.is_mail_fore_l] run kill @s
+execute if entity @s[tag=mobs.is_mail_shin_r] run kill @s
+execute if entity @s[tag=mobs.is_mail_shin_l] run kill @s
+execute if entity @s[tag=mobs.is_mask] run kill @s
+execute if entity @s[tag=mobs.is_skirt] run kill @s

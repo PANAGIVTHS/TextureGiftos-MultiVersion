@@ -1,0 +1,26 @@
+# Lets the dead fight for it. Alone and up close, it is helpless.
+
+task necromancer
+  when sees @a[gamemode=!creative,gamemode=!spectator,distance=..24]
+    curse $it
+  when attacked
+    curse $it
+  repeat
+    wander walk within 8 for 10s
+    look_around for 3s
+
+task curse(enemy:who)
+  repeat until not entity $enemy
+    if near $enemy within 6
+      try goto away from $enemy by 9 sprint timeout=2.5s
+    if not entity @e[type=skeleton,tag=mobs.minion,distance=..32]
+      look $enemy for 0.4s
+      wait 0.5s
+      run function mobs:necromancer/raise
+      wait 1s
+    else if sees $enemy within 18
+      look $enemy for 0.5s
+      run function mobs:necromancer/cast
+      wait 1.6s to 2.6s
+    else
+      try goto $enemy walk within 12 timeout=2.5s

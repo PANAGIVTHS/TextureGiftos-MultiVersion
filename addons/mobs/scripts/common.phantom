@@ -1,0 +1,11 @@
+# What the mobs with a Blockbench model have in common
+
+# An animation runs by itself, the mob only has to stand still meanwhile
+task play(mob:name, name:name, long:time)
+  run function mobs:$mob/anim/$name/play
+  wait $long
+
+# Something interrupted it in the middle of a blow: that one comes to its end first
+task calm_arms
+  repeat until not entity @s[tag=mobs.busy]
+    wait 0.1s

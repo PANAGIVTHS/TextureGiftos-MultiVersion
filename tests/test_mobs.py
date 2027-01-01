@@ -18,7 +18,7 @@ class MobTests(unittest.TestCase):
         cls.files = mobs.datapack('26.4.1')
         cls.pack = collect('26.4.1')
         cls.source = '\n'.join(data.decode() for path, data in cls.files.items() if path.endswith('.mcfunction'))
-        cls.troll = Blockbench(mobs.MODELS / 'troll.bbmodel')
+        cls.models = {name: Blockbench(mobs.MODELS / f'{name}.bbmodel') for name in mobs.MODELLED}
 
     def test_committed_zips_are_up_to_date(self):
         for version in mobs.ADDON.versions:
@@ -28,7 +28,8 @@ class MobTests(unittest.TestCase):
                                 f'{target.name} is out of date. Run: python tools/mobs.py')
 
     def test_every_function_exists(self):
-        used = set(re.findall(r'function mobs:([\w/]+)(?![\w/$])', self.source)) - {'troll/anim/'}
+        used = set(re.findall(r'function mobs:([\w/]+)(?![\w/$])', self.source))
+        used = {name for name in used if not name.endswith('/')}  # the rest is filled in later
         self.assertIn('troll/smash_hit', used)  # only the timeline in the Blockbench file calls it
         for name in used:
             self.assertIn(f'data/mobs/function/{name}.mcfunction', self.files)
@@ -49,7 +50,8 @@ class MobTests(unittest.TestCase):
 
     def test_every_look_is_in_the_pack(self):
         used = set(re.findall(r'"minecraft:item_model"(?::| set value )"mobs:([\w/]+)"', self.source))
-        self.assertTrue({f'troll/{part}' for part in self.troll.parts} <= used)
+        for mob, model in self.models.items():
+            self.assertTrue({f'{mob}/{part}' for part in model.parts} <= used)
         for name in used:
             self.assertIn(f'assets/mobs/items/{name}.json', self.pack)
         for texture in re.findall(r'(?:texture|cape):"mobs:([\w/]+)"', self.source):
@@ -61,11 +63,21 @@ class MobTests(unittest.TestCase):
                 json.loads(data)
 
     def test_loops_end_where_they_begin(self):
-        for name in mobs.GAITS:
-            for part in self.troll.parts:
-                start, end = (self.troll.pose(name, part, time, 3) for time in (0, self.troll.ticks(name) / 20))
-                for a, b in zip((*start[0], *start[1]), (*end[0], *end[1])):
-                    self.assertAlmostEqual(a, b, places=4, msg=f'{name}: {part}')
+        for mob, model in self.models.items():
+            for name in mobs.GAITS:
+                for part in model.parts:
+                    start, end = (model.pose(name, part, time, 3) for time in (0, model.ticks(name) / 20))
+                    for a, b in zip((*start[0], *start[1]), (*end[0], *end[1])):
+                        self.assertAlmostEqual(a, b, places=4, msg=f'{mob} {name}: {part}')
+
+    def test_every_mob_is_complete(self):
+        for mob in mobs.SETTINGS:
+            for file in (f'function/{mob}/summon.mcfunction', f'function/{mob}/tick.mcfunction', f'loot_table/{mob}.json'):
+                self.assertIn(f'data/mobs/{file}', self.files)
+            self.assertIn(f'mobs:{mob}"', self.source)  # its task
+        for model in self.models:
+            self.assertIn(f'data/mobs/function/{model}/die.mcfunction', self.files)
+        self.assertNotRegex(self.source, r'\$[A-Z]+_[A-Z]+')  # every setting was filled in
 
     def test_older_versions_do_not_have_them(self):
         self.assertFalse(any('assets/mobs/' in path for path in collect('1.21.11')))

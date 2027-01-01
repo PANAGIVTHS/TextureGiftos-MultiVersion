@@ -1,0 +1,3 @@
+execute if score @s mobs.rest matches 1.. run scoreboard players remove @s mobs.rest 1
+execute if score #beat4 mobs.time matches 0 run particle minecraft:entity_effect{color:[0.4,0.9,0.3,1.0]} ~ ~0.9 ~ 0.3 0.3 0.3 1 1
+execute if score #beat4 mobs.time matches 0 run effect clear @e[type=mannequin,tag=mobs.mob,distance=..24] poison

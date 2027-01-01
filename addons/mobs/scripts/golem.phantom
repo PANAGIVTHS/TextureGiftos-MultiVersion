@@ -1,0 +1,24 @@
+# A heap of stones, until you come close. Its armour lets nothing through, except while its chest is open after a quake.
+
+task golem
+  repeat
+    repeat until entity @a[gamemode=!creative,gamemode=!spectator,distance=..5] or hurt
+      wait 0.25s
+    run function mobs:golem/wake_up
+    wait 2.2s
+    repeat until not entity @a[gamemode=!creative,gamemode=!spectator,distance=..32]
+      grind @p[gamemode=!creative,gamemode=!spectator]
+    calm_arms
+    run function mobs:golem/sleep
+
+task grind(enemy:who)
+  calm_arms
+  if near $enemy within 4
+    if chance 40%
+      play golem quake 4.6s
+    else
+      during play golem punch 1.5s
+        look $enemy for 0.6s
+      wait 0.3s to 0.9s
+  else
+    try goto $enemy sprint within 3.4 timeout=2s

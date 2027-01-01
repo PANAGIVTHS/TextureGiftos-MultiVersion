@@ -17,8 +17,10 @@ task duel(enemy:who)
       behind_shield $enemy
       try lunge $enemy
     else
-      try exchange $enemy left if chance 50%
-      else exchange $enemy right
+      if chance 50%
+        try exchange $enemy left
+      else
+        try exchange $enemy right
 
 task close_in(enemy:selector)
   try goto $enemy sprint within 4 timeout=5s

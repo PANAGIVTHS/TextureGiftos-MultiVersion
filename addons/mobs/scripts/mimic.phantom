@@ -1,0 +1,24 @@
+# A chest, until someone opens it or hits it.
+
+task mimic
+  repeat
+    repeat until not entity @s[tag=mobs.hidden]
+      wait 0.2s
+    wait 1s
+    repeat until not entity @a[gamemode=!creative,gamemode=!spectator,distance=..24]
+      devour @p[gamemode=!creative,gamemode=!spectator]
+    calm_arms
+    # Nobody left: a chest again
+    run function mobs:mimic/born
+
+task devour(enemy:who)
+  calm_arms
+  if near $enemy within 2.3
+    during play mimic bite 0.9s
+      look $enemy for 0.35s
+    wait 0.2s to 0.6s
+  else if near $enemy within 5 and sees $enemy and chance 60%
+    during play mimic lash 1.3s
+      look $enemy for 0.45s
+  else
+    try goto $enemy sprint within 1.9 timeout=1.5s

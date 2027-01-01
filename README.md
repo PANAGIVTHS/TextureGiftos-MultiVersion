@@ -11,7 +11,7 @@ Works on every version from **1.20.1 to 26.4.1**.
 - [Health bars](addons/health_bars/README.md): see how much health a mob has left
 - [Runes](addons/runes/README.md): stats for weapons, and runes that make them stronger
 - [Dragonslayer](addons/dragonslayer/README.md): a huge sword that gets stronger with every boss it kills
-- [Mobs](addons/mobs/README.md): a knight and a troll to fight, for 26.1 and newer
+- [Mobs](addons/mobs/README.md): 14 fantasy mobs to fight, from goblins to a boss, for 26.1 and newer
 - [If something does not work](#if-something-does-not-work)
 - [How the project works](#how-the-project-works): for changing the tools
 
@@ -247,7 +247,7 @@ Edit `assets/` and `pack.json`. The tools turn them into one ZIP per Minecraft v
 | `addons/health_bars/` | Health bars: art for the pack, and a separate datapack with its own guide |
 | `addons/dragonslayer/` | The Dragonslayer for survival: art for the pack, and a separate datapack with its own guide |
 | `addons/runes/` | Runes and the rune table: art for the pack, and a separate datapack with its own guide |
-| `addons/mobs/` | The knight and the troll: Blockbench files, their behaviour, and a separate datapack with its own guide |
+| `addons/mobs/` | The mobs: Blockbench files, their behaviour, and a separate datapack with its own guide |
 | `tools/setup.py` | Installs the packs for one world |
 | `versions/` | The finished packs. Generated, so never edit them |
 | `tools/weapons.py` | Command to add and move weapons |

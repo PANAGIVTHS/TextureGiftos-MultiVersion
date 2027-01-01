@@ -1,0 +1,43 @@
+# Charges in a straight line. Step aside in front of a wall, and it is stunned and without armour for 3 seconds.
+
+task minotaur
+  when sees @a[gamemode=!creative,gamemode=!spectator,distance=..24]
+    rampage $it
+  when attacked
+    rampage $it
+  repeat
+    wander walk within 8 for 10s
+    look_around for 3s
+
+task rampage(enemy:who)
+  repeat until not entity $enemy
+    calm_arms
+    if entity @s[tag=mobs.crashed]
+      run function mobs:minotaur/recover
+    if near $enemy within 3.6
+      cleave $enemy
+    else if near $enemy within 18 and sees $enemy and chance 55%
+      charge $enemy
+    else
+      try goto $enemy sprint within 3.2 timeout=2s
+
+task cleave(enemy:selector)
+  if chance 50%
+    during play minotaur chop 1.5s
+      look $enemy for 0.55s
+  else
+    during play minotaur swing 1.3s
+      look $enemy for 0.45s
+  wait 0.3s to 0.8s
+
+task charge(enemy:selector)
+  during play minotaur paw 1.4s
+    look $enemy for 1.35s
+  run function mobs:minotaur/charge_start
+  repeat until not entity @s[tag=mobs.charging]
+    wait 0.1s
+  if entity @s[tag=mobs.crashed]
+    wait 3s
+    run function mobs:minotaur/recover
+  else
+    wait 0.5s

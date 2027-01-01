@@ -19982,7 +19982,7 @@
        "channel": "timeline",
        "data_points": [
         {
-         "script": "function mobs:troll/vanish"
+         "script": "function mobs:rig/vanish"
         }
        ],
        "uuid": "8f923c5d-7b79-5a73-8f3d-8f136cc02802",

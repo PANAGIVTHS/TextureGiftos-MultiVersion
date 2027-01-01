@@ -1,0 +1,31 @@
+# Keeps its distance and shoots. Come close, and it runs.
+
+task archer
+  when sees @a[gamemode=!creative,gamemode=!spectator,distance=..28]
+    hunt_down $it
+  when attacked
+    hunt_down $it
+  repeat
+    wander walk within 8 for 10s
+    look_around for 3s
+
+task hunt_down(enemy:who)
+  repeat until not entity $enemy
+    if near $enemy within 3 and chance 35%
+      # No way out: it hits with the bow
+      try exchange $enemy left
+    else if near $enemy within 7
+      try goto away from $enemy by 9 sprint timeout=2s
+      look $enemy for 0.2s
+    else if sees $enemy within 26
+      during use at $enemy for 1.1s
+        run function mobs:archer/draw
+      # Never stands on one spot for long
+      during wait 0.3s to 0.7s
+        if chance 50%
+          press left
+        else
+          press right
+    else
+      look $enemy for 0.2s
+      try goto $enemy sprint within 14 timeout=2s if not sees $enemy within 26

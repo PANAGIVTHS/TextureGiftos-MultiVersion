@@ -1,0 +1,43 @@
+# A dead tree. It only moves while nobody looks at it: that part is in hollow/stalk, which runs every tick.
+# mobs.angry is there when it was hit, stared at for too long, or got to you. Then looking does not help any more.
+
+task hollow
+  repeat
+    repeat until entity @a[gamemode=!creative,gamemode=!spectator,distance=..18] or entity @s[tag=mobs.angry]
+      wait 0.5s
+    run function mobs:hollow/uproot
+    repeat until not entity @a[gamemode=!creative,gamemode=!spectator,distance=..48]
+      if entity @s[tag=mobs.angry]
+        rage @p[gamemode=!creative,gamemode=!spectator]
+      else
+        creep @p[gamemode=!creative,gamemode=!spectator]
+    calm_arms
+    run function mobs:hollow/plant
+
+task creep(enemy:who)
+  until entity @s[tag=mobs.angry]
+    if near $enemy within 2.8
+      run tag @s add mobs.angry
+    else if entity @s[tag=mobs.frozen]
+      wait 0.1s
+    else
+      try goto $enemy walk within 2.5 timeout=1.5s
+
+# For 12 seconds it does not hide
+task rage(enemy:who)
+  run function mobs:hollow/rage
+  play hollow reveal 2.4s
+  repeat until not entity $enemy or score @s mobs.state matches 290..
+    calm_arms
+    if near $enemy within 3.4
+      if chance 35%
+        during play hollow grab 2.4s
+          look $enemy for 0.5s
+      else
+        during play hollow claw 1.2s
+          look $enemy for 0.45s
+      wait 0.1s to 0.4s
+    else
+      try goto $enemy sprint within 2.8 timeout=1.5s
+  calm_arms
+  run function mobs:hollow/calm

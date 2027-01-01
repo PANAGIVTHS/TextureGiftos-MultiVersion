@@ -1,0 +1,36 @@
+# Flasks of poison from a distance, and a cloud that heals everyone on its side.
+
+task doctor
+  when sees @a[gamemode=!creative,gamemode=!spectator,distance=..22]
+    treat $it
+  when attacked
+    treat $it
+  repeat
+    wander walk within 8 for 10s
+    look_around for 3s
+
+task treat(patient:who)
+  repeat until not entity $patient
+    if score @s mobs.rest matches 0
+      run scoreboard players set @s mobs.rest 180
+      wait 0.3s
+      run function mobs:doctor/mend
+      wait 0.6s
+    else if near $patient within 5
+      try goto away from $patient by 7 sprint timeout=2s
+      pour $patient
+    else if sees $patient within 12
+      pour $patient
+      during wait 1.2s to 1.9s
+        if chance 50%
+          press back left
+        else
+          press back right
+    else
+      try goto $patient sprint within 9 timeout=2.5s
+
+task pour(patient:selector)
+  look $patient for 0.4s
+  run execute as $patient run tag @s add mobs.aim
+  run function mobs:doctor/throw
+  wait 0.4s

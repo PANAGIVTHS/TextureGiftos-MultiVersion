@@ -1,0 +1,39 @@
+# Runs on all fours and jumps at you. Its howl calls every other werewolf around.
+
+task werewolf
+  when sees @a[gamemode=!creative,gamemode=!spectator,distance=..26]
+    savage $it
+  when attacked
+    savage $it
+  when entity @s[tag=mobs.called] and entity @a[gamemode=!creative,gamemode=!spectator,distance=..48]
+    savage @p[gamemode=!creative,gamemode=!spectator]
+  repeat
+    wander walk within 8 for 10s
+    look_around for 3s
+
+task savage(enemy:who)
+  run tag @s remove mobs.called
+  calm_arms
+  if not knows howled
+    remember howled 1
+    play werewolf howl 2.6s
+    run tag @s remove mobs.called
+  repeat until not entity $enemy
+    calm_arms
+    if near $enemy within 2.8
+      during play werewolf claws 1.3s
+        look $enemy for 0.9s
+      wait 0.1s to 0.5s
+      # Out of reach, for the next jump
+      if chance 35%
+        try goto away from $enemy by 6 sprint timeout=1.2s
+    else if near $enemy within 8 and chance 75%
+      look $enemy for 0.1s
+      during play werewolf leap 1.3s
+        look $enemy for 0.35s
+      wait 0.2s to 0.5s
+    else
+      if near $enemy within 6
+        try goto $enemy sprint within 2.5 timeout=1s
+      else
+        try goto $enemy sprint within 6 timeout=1.5s

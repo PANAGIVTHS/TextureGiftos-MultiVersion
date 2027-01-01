@@ -1,0 +1,31 @@
+# Gone in smoke, then right behind you. Turn around in time, and its blade finds nothing.
+
+task assassin
+  when sees @a[gamemode=!creative,gamemode=!spectator,distance=..20]
+    stalk $it
+  when attacked
+    stalk $it
+  repeat
+    wander walk within 8 for 10s
+    look_around for 3s
+
+task stalk(enemy:who)
+  repeat until not entity $enemy
+    run function mobs:assassin/vanish
+    try goto away from $enemy by 7 sprint timeout=1.5s
+    wait 0.6s to 1.6s
+    run function mobs:assassin/behind
+    run function mobs:assassin/appear
+    # A moment to hear it
+    look $enemy for 0.45s
+    if near $enemy within 2.6
+      run function mobs:assassin/stab
+    wait 0.3s
+    # Then it can be fought for a moment
+    repeat 2
+      if chance 50%
+        try exchange $enemy left
+      else
+        try exchange $enemy right
+  if entity @s[tag=mobs.gone]
+    run function mobs:assassin/appear

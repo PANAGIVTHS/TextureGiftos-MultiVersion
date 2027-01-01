@@ -21,7 +21,7 @@ task greet(enemy:selector)
   remember angry 1
   calm_arms
   look $enemy for 0.5s
-  play roar 2.2s
+  play troll roar 2.2s
 
 task brawl(enemy:who)
   remember angry 1
@@ -39,10 +39,10 @@ task brawl(enemy:who)
 task strike(enemy:selector)
   look $enemy for 0.15s
   if chance 50%
-    during play smash 1.9s
+    during play troll smash 1.9s
       look $enemy for 0.75s
   else
-    during play sweep 1.5s
+    during play troll sweep 1.5s
       look $enemy for 0.5s
   # Out of breath: now is the time to hit it
   wait 0.3s to 0.9s
@@ -50,16 +50,6 @@ task strike(enemy:selector)
 task hurl(enemy:selector)
   look $enemy for 0.2s
   run execute as $enemy run tag @s add mobs.aim
-  during play throw 2.1s
+  during play troll throw 2.1s
     look $enemy for 1.4s
   wait 0.2s to 0.6s
-
-# The animation runs by itself, the troll only has to stand still meanwhile
-task play(name:name, long:time)
-  run function mobs:troll/play {name:"$name"}
-  wait $long
-
-# Something interrupted it in the middle of a blow: that one comes to its end first
-task calm_arms
-  repeat until not entity @s[tag=mobs.busy]
-    wait 0.1s

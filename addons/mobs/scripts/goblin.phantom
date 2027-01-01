@@ -1,0 +1,34 @@
+# Small, quick, and a thief: it takes what you hold and runs. Kill it to get that back.
+
+task goblin
+  when sees @a[gamemode=!creative,gamemode=!spectator,distance=..18]
+    pester $it
+  when attacked
+    pester $it
+  repeat
+    wander walk within 8 for 10s
+    look_around for 3s
+
+task pester(enemy:who)
+  repeat until not entity $enemy
+    calm_arms
+    if entity @s[tag=mobs.thief] and not knows enjoyed
+      escape $enemy
+    else if near $enemy within 2
+      if not entity @s[tag=mobs.thief] and chance 45%
+        during play goblin steal 0.9s
+          look $enemy for 0.4s
+      else
+        during play goblin stab 0.8s
+          look $enemy for 0.35s
+        # In and out again
+        try goto away from $enemy by 4 sprint timeout=0.8s if chance 60%
+    else
+      try goto $enemy sprint within 1.5 timeout=2s
+
+# Away with it, and a laugh from where it is safe
+task escape(enemy:selector)
+  flee $enemy sprint within 20 for 7s
+  look $enemy for 0.3s
+  play goblin laugh 1.4s
+  remember enjoyed 1

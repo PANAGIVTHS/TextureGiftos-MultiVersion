@@ -1,0 +1,46 @@
+# The lord of the ashen knights. Below half of his health his armour bursts: then he is faster, burns, and whirls.
+
+task king
+  when sees @a[gamemode=!creative,gamemode=!spectator,distance=..32]
+    judge $it
+  when attacked
+    judge $it
+  repeat
+    wander walk within 8 for 10s
+    look_around for 3s
+
+task judge(enemy:who)
+  calm_arms
+  if not knows met
+    remember met 1
+    look $enemy for 0.5s
+    play king call 2.2s
+  repeat until not entity $enemy
+    calm_arms
+    if health below 150 and not entity @s[tag=mobs.broken]
+      play king burst 3.4s
+    else if near $enemy within 4.2
+      punish $enemy
+      wait 0.3s to 0.8s if not entity @s[tag=mobs.broken]
+    else if near $enemy within 14 and sees $enemy and chance 40%
+      slam $enemy
+    else if chance 8%
+      play king call 2.2s
+    else
+      try goto $enemy sprint within 3.8 timeout=2s
+
+task punish(enemy:selector)
+  if entity @s[tag=mobs.broken] and chance 35%
+    play king whirl 1.9s
+  else if chance 25%
+    slam $enemy
+  else if chance 50%
+    during play king slash 1.3s
+      look $enemy for 0.5s
+  else
+    during play king backhand 1.2s
+      look $enemy for 0.45s
+
+task slam(enemy:selector)
+  during play king slam 2s
+    look $enemy for 0.8s
