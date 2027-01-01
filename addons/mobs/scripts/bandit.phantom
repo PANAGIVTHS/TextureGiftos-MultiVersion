@@ -13,7 +13,14 @@ task bandit
     remember limped 1
     remember $it in grudges
     tell @e[type=mannequin,tag=mobs.band,distance=..32] to_arms at $it
-    get_away $it 14 for 4s
+    # Smoke, thorns behind him, and a bottle when he is far enough away
+    run function mobs:bandit/smoke
+    get_away $it 9 for 1.5s
+    run function mobs:bandit/scatter
+    get_away $it 16 for 3s
+    during look $it for 1.4s
+      press crouch for 1.2s
+    run function mobs:bandit/drink
   when attacked
     remember $it in grudges
     forget $it from paid_up
@@ -45,6 +52,7 @@ task learn_trade
   remember by_the_fire in skills
   remember whet in skills
   remember nap in skills
+  remember throw_dice in skills
   remember stand_watch in duties
   forget rounds
   repeat 4
@@ -55,6 +63,8 @@ task next_duty
     remember nap in duties
   else if chance 35%
     remember by_the_fire in duties
+  else if chance 40% and entity @e[type=mannequin,tag=mobs.band,distance=2..16]
+    remember throw_dice in duties
   else if chance 40%
     remember whet in duties
   else
@@ -78,6 +88,15 @@ task whet
     press crouch for 0.6s
     run function mobs:bandit/whet
     wait 0.6s to 1.4s
+
+# Who pays for the next round?
+task throw_dice
+  goto $camp within 3 timeout=8s
+  repeat 4
+    during look @n[type=mannequin,tag=mobs.band,distance=1..12] for 2.5s
+      press crouch for 0.5s
+      run function mobs:bandit/dice
+      wait 1s
 
 task nap
   goto $camp within 5 timeout=8s
@@ -124,6 +143,9 @@ task rob(enemy:who)
       else
         try exchange $enemy right
       strafe $enemy for 0.5s if chance 35%
+    else if near $enemy within 7 and chance 9%
+      run function mobs:bandit/scatter
+      get_away $enemy 9 for 1s
     else if near $enemy within 8 and entity @e[type=mannequin,tag=mobs.band,distance=..10] and chance 35%
       # Around you, while another one has your attention
       during look $enemy for 1.5s

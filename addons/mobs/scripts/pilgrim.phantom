@@ -92,11 +92,25 @@ task lay_hands(friend:who)
   run function mobs:pilgrim/mend
 
 task atone(enemy:who)
+  remember lost_someone 1 if entity @e[type=mannequin,tag=mobs.pilgrim,distance=1..32]
   repeat until not entity $enemy or not entity @a[gamemode=!creative,gamemode=!spectator,distance=..32]
     if health below 10 and not knows begged
       remember begged 1
       tell @e[type=mannequin,tag=mobs.pilgrim,distance=..20] wounded
       get_away $enemy 9 for 2s
+    else if not knows avenging and knows lost_someone and not entity @e[type=mannequin,tag=mobs.pilgrim,distance=1..32]
+      # The last one of them has nothing left to lose
+      remember avenging 1
+      run function mobs:pilgrim/avenge
+      wait 0.5s
+    else if near $enemy within 4 and chance 18% and not knows ringed
+      remember ringed 1 for 10s
+      during look $enemy for 0.7s
+        press crouch for 0.7s
+      run function mobs:pilgrim/ring
+    else if entity @e[type=mannequin,tag=mobs.pilgrim,distance=1..6] and chance 12%
+      run function mobs:pilgrim/incense
+      strafe $enemy for 0.6s
     else if near $enemy within 3.4 and chance 70%
       if chance 50%
         try exchange $enemy left

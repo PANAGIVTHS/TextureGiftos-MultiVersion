@@ -38,6 +38,22 @@ task bring_down(enemy:who)
       during look $enemy for 1.2s
         run function mobs:chief/horn
         wait 1.2s
+    else if near $enemy within 8 and chance 12% and not knows shouted
+      remember shouted 1 for 18s
+      look $enemy for 0.2s
+      run function mobs:chief/shout
+      wait 0.6s
+    else if near $enemy within 16 and not near $enemy within 6 and sees $enemy and chance 30%
+      # He has more than one axe
+      during look $enemy for 0.7s
+        press crouch for 0.6s
+      run function mobs:chief/hurl
+      strafe $enemy for 0.5s
+    else if near $enemy within 7 and not near $enemy within 3 and sees $enemy and chance 30%
+      # With his shoulder
+      during look $enemy for 0.8s
+        press forward sprint for 0.8s
+      run function mobs:chief/ram
     else if near $enemy within 3.6
       if chance 40%
         # Lifts the axe with both hands: step aside now

@@ -33,23 +33,23 @@ Ten are Blockbench models of our own, each on top of an invisible NPC:
 
 | Mob | Health | What it does |
 |---|---|---|
-| Rat Swarm | 16 | Five rats that eat what you drop, and run from you by day. At night, fed, or with more of them around, they attack. One rat after the other dies |
-| Ghoul | 26 | Lies under the ground until you walk over it. Hunts your animals. Drop meat, and it eats that first |
-| Bone Hound | 18 | The egg makes three. They call each other and come from the sides. Throw a bone: whoever did is their friend for good, until they hit one |
-| Grave Spider | 24 | Webs slow you down. Keeps away from a torch or lantern in your hand |
-| Bandit | 24 | The egg makes three. They guard their camp, sit by the fire, sharpen blades and sleep. They ask for gold or emeralds before they attack. Hurt one, and all of them remember you |
-| Bandit Chief | 60 | Comes with three bandits, and gives them their work. His horn makes them stronger |
-| Gravedigger | 34 | Peaceful. Now and then he digs a grave out of real blocks, with a coffin under the coarse dirt, and looks after it. At most five are near each other, and none with `mobGriefing` off. Bring him bones or rotten flesh, and he gives you what he found. Hit him or open a grave, and he wakes the dead |
-| Ashen Pilgrim | 22 | Peaceful. The egg makes three, who walk behind each other and pray. Give them bread for a blessing and a gift. Hit one, and fire falls on you |
-| Scarecrow | 44 | Tends the field by day: crops around it grow faster. Comes for you at night, or when you cut crops within 20 blocks of it |
-| Lost Lantern | 16 | Wants you to follow its light. At the end there is a treasure, or an ambush |
-| Gargoyle | 70 | A statue by day. At night it dives at you, breathes embers and blows you away with its wings |
-| Weeping Maiden | 44 | Weeps until you come within 5 blocks. Go away at once, and she weeps on. Otherwise she wails, and appears behind you |
-| The Headsman | 110 | Chooses one player and remembers them. Pulls you in with a rope. Below 4 hearts, his big blow kills: step aside when he lifts the axe |
+| Rat Swarm | 16 | Five rats that eat what you drop, and run from you by day. At night, fed, or with more of them around, they attack. One rat after the other dies. Scatters when hit, and steals the food out of your hand |
+| Ghoul | 26 | Lies under the ground until you walk over it. Hunts your animals. Drop meat, and it eats that first. Reaches for your feet before it comes up. Spits bile, and plays dead once |
+| Bone Hound | 18 | The egg makes three. They call each other and come from the sides. Throw a bone: whoever did is their friend for good, until they hit one. Falls apart once and puts itself together again: hit the heap. Holds you while the others bite |
+| Grave Spider | 24 | Webs slow you down. Keeps away from a torch or lantern in your hand. Leaves nets on the ground, and knows when you step into one |
+| Bandit | 24 | The egg makes three. They guard their camp, sit by the fire, sharpen blades and sleep. They ask for gold or emeralds before they attack. Hurt one, and all of them remember you. They gamble, strew iron thorns, and get away in smoke to drink a potion |
+| Bandit Chief | 60 | Comes with three bandits, and gives them their work. His horn makes them stronger. Throws his axe, and rams you |
+| Gravedigger | 34 | Peaceful. Now and then he digs a grave out of real blocks, with a coffin under the coarse dirt, and looks after it. At most five are near each other, and none with `mobGriefing` off. Bring him bones or rotten flesh, and he gives you what he found. Hit him or open a grave, and he wakes the dead. He throws skulls, and his shovel sends you flying |
+| Ashen Pilgrim | 22 | Peaceful. The egg makes three, who walk behind each other and pray. Give them bread for a blessing and a gift. Hit one, and fire falls on you. A ring of fire protects them, and the last one of them burns for revenge |
+| Scarecrow | 44 | Tends the field by day: crops around it grow faster. Comes for you at night, or when you cut crops within 20 blocks of it. By day its head may turn to you. Throws burning pumpkins, and falls into straw to appear behind you |
+| Lost Lantern | 16 | Wants you to follow its light. At the end there is a treasure, or an ambush. Three false lights hide it. Draws the life out of you |
+| Gargoyle | 70 | A statue by day. At night it dives at you, breathes embers and blows you away with its wings. Turns to stone behind its wings: step back before it bursts. Its fists shake the ground |
+| Weeping Maiden | 44 | Weeps until you come within 5 blocks. Go away at once, and she weeps on. Otherwise she wails, and appears behind you. Hands come out of the ground for you. Two false ones vanish at the first blow |
+| The Headsman | 110 | Chooses one player and remembers them. Pulls you in with a rope. Below 4 hearts, his big blow kills: step aside when he lifts the axe. Throws his axe, and is faster below half |
 | The Pale Rider | 450 | A boss. Charges with his lance, circles you, leaps and throws spears. Calls hounds or two dead riders, and sends a row of dead horses through you. Make him charge into a wall, and he is open for a while. Below half, his horse leaves fire behind and he throws three spears. His horse is yours afterwards |
-| The Broodmother | 380 | A boss. Webs, venom, and eggs that hatch after 6 seconds: hit them before that. Her young die with her |
-| The Grave Warden | 520 | A boss. His bell wakes ghouls. Sinks into the ground, where nothing can hit him, and comes up below you: watch the moving earth |
-| The Ash Wyrm | 480 | A boss. Travels under the ground, breaks out below you, and can only be hurt properly while it is up |
+| The Broodmother | 380 | A boss. Webs, venom, and eggs that hatch after 6 seconds: hit them before that. Her young die with her. Jumps out of sight: run from her shadow. Spreads nets around her |
+| The Grave Warden | 520 | A boss. His bell wakes ghouls. Sinks into the ground, where nothing can hit him, and comes up below you: watch the moving earth. Hands come up in a row before him. The light of his lamp weakens you, a wall protects you from it |
+| The Ash Wyrm | 480 | A boss. Travels under the ground, breaks out below you, and can only be hurt properly while it is up. Breathes fire from side to side, and lets slag rain down where the ground glows |
 
 Bandits, pilgrims, the gravedigger, the headsman, knights, cultists, assassins, doctors and archers also fight zombies, skeletons and other monsters of the game.
 

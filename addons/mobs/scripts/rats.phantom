@@ -10,7 +10,11 @@ task rats
     face_up $it
   repeat
     wander walk within 10 for 8s
-    look_around for 1.5s
+    if chance 50%
+      # Up on their hind legs: what was that?
+      play rats perch 1.8s
+    else
+      look_around for 1.5s
 
 # Eats it, and is braver afterwards
 task nibble(crumbs:thing)
@@ -36,6 +40,16 @@ task swarm_over(enemy:who)
     if health below 7 and not knows fled
       remember fled 1
       scurry $enemy
+    else if hurt and chance 45%
+      # In every direction at once
+      play rats scatter 1.1s
+    else if near $enemy within 2.4 and chance 22%
+      during play rats steal 1s
+        look $enemy for 0.4s
+      # And there it lies
+      try
+        find item #mobs:food within 5
+        nibble $found
     else if near $enemy within 1.8
       during play rats bite 0.7s
         look $enemy for 0.3s

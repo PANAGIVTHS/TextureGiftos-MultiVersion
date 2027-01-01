@@ -35,6 +35,16 @@ task toll_for(enemy:who)
       if entity @s[tag=mobs.broken] and near $enemy within 4.6 and chance 50%
         during play warden sweep 1.7s
           look $enemy for 0.5s
+    else if near $enemy within 11 and not near $enemy within 5 and sees $enemy and chance 30%
+      during play warden ram 1.7s
+        look $enemy for 0.45s
+    else if near $enemy within 14 and sees $enemy and chance 35%
+      during play warden hands 2.1s
+        look $enemy for 0.8s
+    else if near $enemy within 16 and sees $enemy and chance 25% and not knows shone
+      remember shone 1 for 15s
+      during play warden beacon 2.2s
+        look $enemy for 2s
     else if near $enemy within 30 and chance 30%
       from_below $enemy
     else if near $enemy within 24 and sees $enemy and chance 45%

@@ -5,6 +5,8 @@ task maiden
     if entity @s[tag=mobs.weeping]
       repeat until hurt or entity @a[gamemode=!creative,gamemode=!spectator,distance=..5]
         wait 0.25s
+      # Whoever hits her first does not get that chance
+      remember wronged 1 if hurt
       run function mobs:maiden/look_up
       wait 2.2s
     # One chance to leave
@@ -20,7 +22,22 @@ task maiden
 
 task haunt_them(enemy:who)
   calm_arms
-  if health below 15 and not knows fled_once
+  if entity @s[tag=mobs.image]
+    # One that is not her
+    if near $enemy within 2.5
+      play maiden claws 1.5s
+    else
+      close_on $enemy 2
+  else if health below 30 and not knows mirrored
+    remember mirrored 1 for 25s
+    play maiden mirror 1.2s
+  else if near $enemy within 16 and not near $enemy within 4 and sees $enemy and chance 25%
+    during play maiden raise 1.9s
+      look $enemy for 0.6s
+  else if near $enemy within 2.6 and chance 45%
+    during play maiden claws 1.5s
+      look $enemy for 0.9s
+  else if health below 15 and not knows fled_once
     # She leaves you alone, and weeps somewhere else. Her wounds close meanwhile
     remember fled_once 1
     play maiden fade 0.8s

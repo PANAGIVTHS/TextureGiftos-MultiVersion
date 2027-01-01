@@ -59,7 +59,13 @@ task defend_light(enemy:who)
   remember finished 1
   repeat until not entity $enemy or not entity @a[gamemode=!creative,gamemode=!spectator,distance=..20]
     calm_arms
-    if near $enemy within 4
+    if health below 10 and not knows many
+      remember many 1
+      play wisp split 1.2s
+    else if near $enemy within 8 and sees $enemy and chance 35%
+      during play wisp drain 2s
+        look $enemy for 1.8s
+    else if near $enemy within 4
       play wisp flare 1.2s
       play wisp blink 0.8s
     else if near $enemy within 9

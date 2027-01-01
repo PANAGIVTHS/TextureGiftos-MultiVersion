@@ -18,9 +18,16 @@ task hound
   repeat
     if knows kind_ones and entity @a[gamemode=!creative,gamemode=!spectator,distance=..24]
       try goto $kind_ones sprint within 5 timeout=3s
-    wander walk within 12 for 7s
-    play hound sniff 2s
-    look_around for 2s
+    if knows kind_ones and near $kind_ones within 9 and chance 50%
+      # At your feet
+      try goto $kind_ones walk within 2.5 timeout=4s
+      calm_arms
+      play hound rest 8s
+      run tag @s remove mobs.busy
+    else
+      wander walk within 12 for 7s
+      play hound sniff 2s
+      look_around for 2s
 
 task bury_bone(bone:thing)
   calm_arms
@@ -39,7 +46,15 @@ task hunt_it(enemy:who)
   let side 1 if chance 50%
   repeat until not entity $enemy or not entity @a[gamemode=!creative,gamemode=!spectator,distance=..48] or $enemy in kind_ones
     calm_arms
-    if near $enemy within 2.3
+    if health below 8 and not knows fell_apart
+      remember fell_apart 1
+      run function mobs:hound/fall_apart
+      wait 3.4s
+    else if near $enemy within 2.3 and chance 28%
+      # Holds on. The others have you now
+      during play hound shake 1.6s
+        look $enemy for 0.3s
+    else if near $enemy within 2.3
       during play hound bite 0.7s
         look $enemy for 0.3s
       if chance 55%
@@ -49,6 +64,7 @@ task hunt_it(enemy:who)
         look $enemy for 0.3s
     else if near $enemy within 9 and entity @e[type=mannequin,tag=mobs.hound,distance=..14] and chance 60%
       round_up $enemy $side
+      play hound bark 1s if chance 35%
     else
       close_on $enemy 4
 

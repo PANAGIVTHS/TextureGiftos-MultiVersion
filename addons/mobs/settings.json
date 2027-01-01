@@ -316,6 +316,7 @@
     "bar": 2.5,
     "claw": 5,
     "leap": 6,
+    "spew": 4,
     "spawns": {"night": 14, "cave": 8, "swamp": 10, "cold": 8, "desert": 12}
   },
   "hound": {
@@ -333,6 +334,7 @@
     "bar": 1.75,
     "bite": 4,
     "leap": 5,
+    "tear": 2,
     "spawns": {"night": 10, "cold": 14, "desert": 8, "nether": 10, "forest": 6}
   },
   "bandit": {
@@ -346,6 +348,7 @@
     "cape": true,
     "sounds": {"hurt": [["entity.player.hurt", 0.7, 0.8]]},
     "wears": {"mainhand": ["iron_sword", "bandit_falchion", null], "offhand": ["stick", "bandit_torch", null], "head": ["leather_helmet", "bandit_hood", null], "chest": ["leather_chestplate", null, "mobs:bandit"], "legs": ["leather_leggings", null, "mobs:bandit"], "feet": ["leather_boots", null, "mobs:bandit"]},
+    "caltrops": 2,
     "spawns": {"day": 6, "forest": 5, "night": 4}
   },
   "chief": {
@@ -362,6 +365,7 @@
     "sounds": {"hurt": [["entity.pillager.hurt", 0.8, 0.6]]},
     "wears": {"mainhand": ["iron_axe", "chief_axe", null], "offhand": ["goat_horn", "chief_horn", null], "head": ["leather_helmet", "chief_helm", null], "chest": ["leather_chestplate", null, "mobs:chief"], "legs": ["leather_leggings", null, "mobs:chief"], "feet": ["leather_boots", null, "mobs:chief"]},
     "cleave": 11,
+    "axe": 7,
     "spawns": {"day": 2, "forest": 2}
   },
   "digger": {
@@ -375,6 +379,8 @@
     "cape": true,
     "sounds": {"hurt": [["entity.villager.hurt", 0.7, 0.5]], "ambient": ["entity.wandering_trader.ambient", 0.4, 0.5]},
     "wears": {"mainhand": ["iron_shovel", "digger_shovel", null], "offhand": ["lantern", "digger_lantern", null], "head": ["leather_helmet", "digger_hat", null], "chest": ["leather_chestplate", null, "mobs:digger"], "legs": ["leather_leggings", null, "mobs:digger"], "feet": ["leather_boots", null, "mobs:digger"]},
+    "skull": 4,
+    "flip": 4,
     "spawns": {"day": 4, "night": 4, "swamp": 5}
   },
   "scarecrow": {
@@ -395,6 +401,7 @@
     "reap": 7,
     "spin": 5,
     "crows": 3,
+    "pumpkin": 5,
     "spawns": {"day": 5, "night": 3}
   },
   "pilgrim": {
@@ -426,6 +433,7 @@
     "box": [0.95, 0.75],
     "bar": 2.25,
     "flare": 5,
+    "drain": 2,
     "spawns": {"swamp": 14, "forest": 6, "night": 2}
   },
   "spider": {
@@ -468,6 +476,7 @@
     "dive": 13,
     "ember": 3,
     "gust": 3,
+    "pound": 9,
     "spawns": {"mountain": 9, "cold": 3, "nether": 6, "night": 2, "cave": 2}
   },
   "maiden": {
@@ -487,6 +496,7 @@
     "bar": 2.5,
     "wail": 7,
     "grasp": 8,
+    "claw": 4,
     "spawns": {"swamp": 6, "night": 2, "forest": 2, "cold": 3},
     "alone": 64
   },
@@ -506,6 +516,8 @@
     "cleave": 15,
     "finish": 30,
     "chain": 3,
+    "axe": 9,
+    "whirl": 8,
     "spawns": {"night": 2, "forest": 1, "cold": 1},
     "alone": 160
   },
@@ -555,6 +567,7 @@
     "slam": 14,
     "web": 3,
     "venom": 3,
+    "plunge": 15,
     "spawns": {"cave": 0.5, "forest": 0.3},
     "boss": true
   },
@@ -578,6 +591,9 @@
     "toll": 6,
     "soul": 7,
     "erupt": 13,
+    "hands": 7,
+    "light": 2,
+    "ram": 11,
     "spawns": {"night": 0.3, "swamp": 0.5},
     "boss": true
   },
@@ -603,6 +619,9 @@
     "slam": 17,
     "slag": 6,
     "sweep": 11,
+    "fire": 2,
+    "breath": 3,
+    "whirl": 7,
     "spawns": {"desert": 0.6, "night": 0.2, "nether": 0.5},
     "boss": true
   },

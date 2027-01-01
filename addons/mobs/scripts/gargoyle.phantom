@@ -19,7 +19,17 @@ task gargoyle
 
 task swoop_on(enemy:who)
   calm_arms
-  if near $enemy within 2.9
+  if health below 35 and not knows hardened
+    # Stone again. Do not waste your blade on it, and step back before it bursts
+    remember hardened 1 for 30s
+    play gargoyle guard 2.6s
+  else if near $enemy within 4.5 and chance 25%
+    during play gargoyle pound 1.6s
+      look $enemy for 0.5s
+  else if near $enemy within 16 and not near $enemy within 6 and sees $enemy and chance 30%
+    during play gargoyle shards 1.4s
+      look $enemy for 1s
+  else if near $enemy within 2.9
     if chance 25%
       during play gargoyle gust 1.4s
         look $enemy for 0.5s

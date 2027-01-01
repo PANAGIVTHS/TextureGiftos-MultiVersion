@@ -1,0 +1,6 @@
+summon item_display ~0.4 ~0.04 ~0.1 {Tags:["mobs.zone_part"],item:{id:"minecraft:iron_nugget",count:1},transformation:{translation:[0f,0f,0f],left_rotation:[0.6964f,0.1228f,-0.1228f,0.6964f],right_rotation:[0f,0f,0f,1f],scale:[0.45f,0.45f,0.45f]}}
+summon item_display ~-0.3 ~0.04 ~0.4 {Tags:["mobs.zone_part"],item:{id:"minecraft:iron_nugget",count:1},transformation:{translation:[0f,0f,0f],left_rotation:[0.5417f,0.4545f,-0.4545f,0.5417f],right_rotation:[0f,0f,0f,1f],scale:[0.45f,0.45f,0.45f]}}
+summon item_display ~-0.2 ~0.04 ~-0.4 {Tags:["mobs.zone_part"],item:{id:"minecraft:iron_nugget",count:1},transformation:{translation:[0f,0f,0f],left_rotation:[0.2418f,0.6645f,-0.6645f,0.2418f],right_rotation:[0f,0f,0f,1f],scale:[0.45f,0.45f,0.45f]}}
+summon item_display ~0.2 ~0.04 ~-0.1 {Tags:["mobs.zone_part"],item:{id:"minecraft:iron_nugget",count:1},transformation:{translation:[0f,0f,0f],left_rotation:[-0.1830f,0.6830f,-0.6830f,-0.1830f],right_rotation:[0f,0f,0f,1f],scale:[0.45f,0.45f,0.45f]}}
+summon item_display ~0.05 ~0.04 ~0.5 {Tags:["mobs.zone_part"],item:{id:"minecraft:iron_nugget",count:1},transformation:{translation:[0f,0f,0f],left_rotation:[-0.4545f,0.5417f,-0.5417f,-0.4545f],right_rotation:[0f,0f,0f,1f],scale:[0.45f,0.45f,0.45f]}}
+playsound minecraft:block.chain.place hostile @a ~ ~ ~ 0.8 1.6

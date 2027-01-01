@@ -11,6 +11,12 @@ task scarecrow
       repeat until hurt or entity @s[tag=mobs.called] or $idle_for above 60
         wait 0.25s
         add 1 to idle_for
+        if score #day mobs.time matches 1 and entity @a[gamemode=!creative,gamemode=!spectator,distance=..6] and chance 3%
+          # Did it just look at you?
+          run function mobs:scarecrow/anim/stare/play
+          wait 3s
+          run function mobs:scarecrow/anim/post/play
+          run tag @s add mobs.locked
         if score #day mobs.time matches 0 and entity @a[gamemode=!creative,gamemode=!spectator,distance=..12]
           run tag @s add mobs.called
       if score #day mobs.time matches 1 and not hurt and not entity @s[tag=mobs.called]
@@ -42,7 +48,15 @@ task tend_field
 
 task thresh(enemy:who)
   calm_arms
-  if near $enemy within 2.7
+  if near $enemy within 3 and hurt and chance 30%
+    # Only straw where it was, and it is behind you
+    play scarecrow straw 1s
+    run function mobs:scarecrow/elsewhere
+    play scarecrow stuffed 0.9s
+  else if near $enemy within 18 and not near $enemy within 6 and sees $enemy and chance 35%
+    during play scarecrow lob 1.5s
+      look $enemy for 0.7s
+  else if near $enemy within 2.7
     if chance 35%
       play scarecrow spin 1.5s
     else

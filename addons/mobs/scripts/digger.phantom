@@ -75,6 +75,7 @@ task visit_graves
     goto $grave within 2.5 timeout=10s
     during look $grave for 2.5s
       press crouch for 1.5s
+      run function mobs:digger/lament
 
 task swap_goods(goods:thing)
   goto $goods within 1.8 for 6s
@@ -99,6 +100,15 @@ task bury_them(enemy:who)
       during look ^ ^-2 ^1 for 0.9s
         press crouch for 0.9s
       run function mobs:digger/wake_dead
+    else if near $enemy within 14 and not near $enemy within 5 and sees $enemy and chance 35%
+      during look $enemy for 0.6s
+        press back for 0.3s
+      run function mobs:digger/hurl
+    else if near $enemy within 3 and chance 22%
+      during look $enemy for 0.5s
+        press crouch for 0.5s
+      run function mobs:digger/flip
+      get_away $enemy 7 for 1s
     else if near $enemy within 4.5 and chance 25%
       run function mobs:digger/throw_dirt
       strafe $enemy for 0.5s

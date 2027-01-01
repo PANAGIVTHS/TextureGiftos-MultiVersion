@@ -21,6 +21,16 @@ task devour_them(enemy:who)
     if health below 190 and not entity @s[tag=mobs.broken]
       play brood rear 1.5s
       run function mobs:brood/fury
+    else if near $enemy within 26 and chance 24% and not knows plunged
+      # Straight up, and then there is a shadow under your feet
+      remember plunged 1 for 14s
+      play brood plunge 3s
+    else if near $enemy within 14 and chance 14% and not knows wove
+      remember wove 1 for 20s
+      play brood weave 2s
+    else if near $enemy within 6 and hurt and chance 30%
+      during play brood skitter 0.6s
+        look $enemy for 0.5s
     else if near $enemy within 4.2
       if chance 35%
         during play brood rear 1.5s
