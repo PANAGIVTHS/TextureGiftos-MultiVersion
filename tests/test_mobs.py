@@ -177,6 +177,13 @@ class MobTests(unittest.TestCase):
             scale = model.pose('fold', part, events['skin_on'] / 20 + 0.1, 1.8)[2]
             self.assertLess(scale, 0.45 if not part.startswith(('arm', 'fore', 'hand')) else 1.1, part)
 
+    def test_the_skinwalker_is_only_a_stranger_if_there_is_nobody_else(self):
+        text = self.files['data/mobs/function/skinwalker/choose_face.mcfunction'].decode()
+        last_look = text.rindex('run function mobs:skinwalker/choose_real')
+        self.assertLess(text.index('#old mobs.as -1'), last_look)
+        found = text.index('execute if score #found mobs.x matches 1 run return')
+        self.assertTrue(last_look < found < text.index('people/stranger'))
+
     def test_the_skinwalker_has_its_own_head_without_a_skin(self):
         events = {command.split('/')[-1]: tick for tick, command in self.models['skinwalker'].events('unfold')}
         self.assertLess(events['skin_off'], events['lose_face'])

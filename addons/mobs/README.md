@@ -168,8 +168,9 @@ With the game rule `mob_griefing` off, it breaks nothing, puts out no lights, an
 It grows somebody's head, folds up, and then it is that player: same skin, name, armour and item in the hand. When the skin
 comes off again, the stolen head bursts, and its own is below: the skull of a dog with somebody's hair.
 
-**Whom it copies**, never the same one twice in a row: somebody who is far away, or else somebody who played in this world before and is
-offline now, or else somebody close by. If nobody else ever played here, it is a stranger, and one time in four it is you.
+**Whom it copies**: only real players of your world, and not the same one twice in a row if there is a choice. Best is somebody
+who is far away, then somebody who played here before and is offline now, then somebody close by. Only if nobody else
+ever played here, it is a stranger, and one time in four it is you.
 
 **It hides from the one it copied.** When they look at it, it gets out of their sight, and may change its face there. It only goes
 for others. If it is you, and you are alone, it follows you out of sight: behind trees, in your steps, or standing far away

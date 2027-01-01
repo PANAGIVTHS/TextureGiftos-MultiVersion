@@ -3707,7 +3707,7 @@ data modify storage phantom:registry actions."mobs:lure/4" set value {required:[
 # wisp.phantom:30
 data modify storage phantom:registry actions."mobs:lure/7" set value {required:[],defaults:{},do:[{do:"phantom:goto",pace:"walk",range:9,bind:[{to:"pos",from:"guest"}],timeout:60,optional:1b}]}
 # wisp.phantom:35
-data modify storage phantom:registry actions."mobs:lure/9" set value {required:[],defaults:{},do:[{do:"phantom:goto",pace:"sprint",range:3,bind:[{to:"pos",from:"goal"}],timeout:80,optional:1b,or:{do:"mobs:get_away",far:13,bind:[{to:"enemy",from:"guest"}],timeout:40,lasts:40}}],when:[{if:{check:"phantom:near_who",range:13,bind:[{to:"target",from:"guest"}],not:1b},until:1b}]}
+data modify storage phantom:registry actions."mobs:lure/9" set value {required:[],defaults:{},do:[{do:"phantom:goto",pace:"sprint",range:3,bind:[{to:"pos",from:"goal"}],timeout:80,optional:1b,or:{do:"mobs:glide_off",far:13,bind:[{to:"enemy",from:"guest"}],timeout:40,lasts:40}}],when:[{if:{check:"phantom:near_who",range:13,bind:[{to:"target",from:"guest"}],not:1b},until:1b}]}
 # wisp.phantom:32
 data modify storage phantom:registry actions."mobs:lure/8" set value {required:[],defaults:{},do:[{do:"mobs:calm_arms"},{do:"phantom:add",by:1,key:"own_mobs_lure_steps"},{do:"mobs:lure/9",bind:[{to:"guest",from:"guest"}]}]}
 # wisp.phantom:18
@@ -3728,35 +3728,44 @@ data modify storage phantom:registry actions."mobs:shy_away/3" set value {requir
 # wisp.phantom:53
 data modify storage phantom:registry actions."mobs:shy_away/2" set value {required:[],defaults:{},do:[{do:"phantom:look",ticks:10,bind:[{to:"pos",from:"guest"}]}],with:[{do:"mobs:shy_away/3",bind:[{to:"guest",from:"guest"}]}]}
 # wisp.phantom:51
-data modify storage phantom:registry actions."mobs:shy_away/1" set value {required:[],defaults:{},do:[{do:"mobs:calm_arms"},{do:"mobs:shy_away/2",bind:[{to:"guest",from:"guest"}]},{do:"mobs:get_away",far:9,bind:[{to:"enemy",from:"guest"}],if:{check:"phantom:near_who",range:6,bind:[{to:"target",from:"guest"}]},timeout:30,lasts:30},{do:"std:wander",pace:"walk",range:8,timeout:60,lasts:60}],loop:1b,when:[{if:{any:[{check:"mobs:generated/test_17",bind:[{to:"guest",from:"guest"}]},{check:"phantom:near_who",range:12,bind:[{to:"target",from:"guest"}],not:1b}]},until:1b}]}
+data modify storage phantom:registry actions."mobs:shy_away/1" set value {required:[],defaults:{},do:[{do:"mobs:calm_arms"},{do:"mobs:shy_away/2",bind:[{to:"guest",from:"guest"}]},{do:"mobs:glide_off",far:9,bind:[{to:"enemy",from:"guest"}],if:{check:"phantom:near_who",range:6,bind:[{to:"target",from:"guest"}]},timeout:30,lasts:30},{do:"std:wander",pace:"walk",range:8,timeout:60,lasts:60}],loop:1b,when:[{if:{any:[{check:"mobs:generated/test_17",bind:[{to:"guest",from:"guest"}]},{check:"phantom:near_who",range:12,bind:[{to:"target",from:"guest"}],not:1b}]},until:1b}]}
 # wisp.phantom:50
 data modify storage phantom:registry actions."mobs:shy_away" set value {required:["guest"],defaults:{},who:"guest",do:[{do:"mobs:shy_away/1",bind:[{to:"guest",from:"guest"}]}]}
 data modify storage phantom:registry jobs."shy_away" set value {task:"mobs:shy_away"}
-# wisp.phantom:62
-data modify storage phantom:registry actions."mobs:defend_light/2" set value {required:[],defaults:{},do:[{do:"phantom:remember",key:"many",value:1},{do:"mobs:play",mob:"wisp",name:"split",long:24}]}
-# wisp.phantom:67
-data modify storage phantom:registry actions."mobs:defend_light/6" set value {required:[],defaults:{},do:[{do:"phantom:look",ticks:36,bind:[{to:"pos",from:"enemy"}]}]}
-# wisp.phantom:66
-data modify storage phantom:registry actions."mobs:defend_light/5" set value {required:[],defaults:{},do:[{do:"mobs:play",mob:"wisp",name:"drain",long:40}],with:[{do:"mobs:defend_light/6",bind:[{to:"enemy",from:"enemy"}]}]}
-# wisp.phantom:65
-data modify storage phantom:registry actions."mobs:defend_light/4" set value {required:[],defaults:{},do:[{do:"mobs:defend_light/5",bind:[{to:"enemy",from:"enemy"}]}]}
-# wisp.phantom:68
-data modify storage phantom:registry actions."mobs:defend_light/8" set value {required:[],defaults:{},do:[{do:"mobs:play",mob:"wisp",name:"flare",long:24},{do:"mobs:play",mob:"wisp",name:"blink",long:16}]}
-# wisp.phantom:71
-data modify storage phantom:registry actions."mobs:defend_light/10" set value {required:[],defaults:{},do:[{do:"mobs:play",mob:"wisp",name:"blink",long:16,if:{check:"phantom:chance",percent:30}},{do:"mobs:get_away",far:10,bind:[{to:"enemy",from:"enemy"}],timeout:30,lasts:30}]}
-# wisp.phantom:76
-data modify storage phantom:registry actions."mobs:defend_light/12" set value {required:[],defaults:{},do:[{do:"phantom:goto",pace:"sprint",range:3,bind:[{to:"pos",from:"enemy"}],timeout:40,optional:1b}]}
-# wisp.phantom:74
-data modify storage phantom:registry actions."mobs:defend_light/11" set value {required:[],defaults:{},do:[{do:"mobs:play",mob:"wisp",name:"sob",long:40,if:{check:"phantom:chance",percent:35},else:{do:"mobs:defend_light/12",bind:[{to:"enemy",from:"enemy"}]}}]}
-# wisp.phantom:71
-data modify storage phantom:registry actions."mobs:defend_light/9" set value {required:[],defaults:{},do:[{do:"mobs:defend_light/10",bind:[{to:"enemy",from:"enemy"}],if:{check:"phantom:near_who",range:9,bind:[{to:"target",from:"enemy"}]},else:{do:"mobs:defend_light/11",bind:[{to:"enemy",from:"enemy"}]}}]}
-# wisp.phantom:68
-data modify storage phantom:registry actions."mobs:defend_light/7" set value {required:[],defaults:{},do:[{do:"mobs:defend_light/8",bind:[{to:"enemy",from:"enemy"}],if:{check:"phantom:near_who",range:4,bind:[{to:"target",from:"enemy"}]},else:{do:"mobs:defend_light/9",bind:[{to:"enemy",from:"enemy"}]}}]}
-# wisp.phantom:65
-data modify storage phantom:registry actions."mobs:defend_light/3" set value {required:[],defaults:{},do:[{do:"mobs:defend_light/4",bind:[{to:"enemy",from:"enemy"}],if:{all:[{check:"phantom:near_who",range:8,bind:[{to:"target",from:"enemy"}]},{check:"phantom:sees",bind:[{to:"target",from:"enemy"}]},{check:"phantom:chance",percent:35}]},else:{do:"mobs:defend_light/7",bind:[{to:"enemy",from:"enemy"}]}}]}
+# wisp.phantom:61
+data modify storage phantom:registry actions."mobs:glide_off/2" set value {required:[],defaults:{},do:[{do:"phantom:remember_place",key:"own_mobs_glide_off_spot",pick:[{to:"pos",place:"phantom:away",range:14,bind:[{to:"target",from:"enemy"}]}]},{do:"phantom:goto",pace:"sprint",range:2,bind:[{to:"pos",from:"own_mobs_glide_off_spot"}],timeout:60}]}
+# wisp.phantom:64
+data modify storage phantom:registry actions."mobs:glide_off/3" set value {required:[],defaults:{},do:[{do:"phantom:goto",pace:"sprint",pick:[{to:"pos",place:"phantom:random",range:12}],timeout:40,optional:1b,or:{do:"phantom:press",keys:{forward:1b,sprint:1b},timeout:10,lasts:10}}]}
 # wisp.phantom:60
+data modify storage phantom:registry actions."mobs:glide_off/1" set value {required:[],defaults:{},do:[{do:"mobs:glide_off/2",bind:[{to:"enemy",from:"enemy"},{to:"far",from:"far"}],optional:1b,or:{do:"mobs:glide_off/3",bind:[{to:"enemy",from:"enemy"},{to:"far",from:"far"}]}}],loop:1b,when:[{if:{check:"phantom:near_who",bind:[{to:"target",from:"enemy"},{to:"range",from:"far"}],not:1b},until:1b}]}
+# wisp.phantom:59
+data modify storage phantom:registry actions."mobs:glide_off" set value {required:["enemy"],defaults:{far:12},who:"enemy",do:[{do:"mobs:glide_off/1",bind:[{to:"enemy",from:"enemy"},{to:"far",from:"far"}]}],own:["own_mobs_glide_off_spot"]}
+data modify storage phantom:registry jobs."glide_off" set value {task:"mobs:glide_off"}
+# wisp.phantom:73
+data modify storage phantom:registry actions."mobs:defend_light/2" set value {required:[],defaults:{},do:[{do:"phantom:remember",key:"many",value:1},{do:"mobs:play",mob:"wisp",name:"split",long:24}]}
+# wisp.phantom:78
+data modify storage phantom:registry actions."mobs:defend_light/6" set value {required:[],defaults:{},do:[{do:"phantom:look",ticks:36,bind:[{to:"pos",from:"enemy"}]}]}
+# wisp.phantom:77
+data modify storage phantom:registry actions."mobs:defend_light/5" set value {required:[],defaults:{},do:[{do:"mobs:play",mob:"wisp",name:"drain",long:40}],with:[{do:"mobs:defend_light/6",bind:[{to:"enemy",from:"enemy"}]}]}
+# wisp.phantom:76
+data modify storage phantom:registry actions."mobs:defend_light/4" set value {required:[],defaults:{},do:[{do:"mobs:defend_light/5",bind:[{to:"enemy",from:"enemy"}]}]}
+# wisp.phantom:79
+data modify storage phantom:registry actions."mobs:defend_light/8" set value {required:[],defaults:{},do:[{do:"mobs:play",mob:"wisp",name:"flare",long:24},{do:"mobs:play",mob:"wisp",name:"blink",long:16}]}
+# wisp.phantom:82
+data modify storage phantom:registry actions."mobs:defend_light/10" set value {required:[],defaults:{},do:[{do:"mobs:play",mob:"wisp",name:"blink",long:16,if:{check:"phantom:chance",percent:30}},{do:"mobs:glide_off",far:10,bind:[{to:"enemy",from:"enemy"}],timeout:30,lasts:30}]}
+# wisp.phantom:87
+data modify storage phantom:registry actions."mobs:defend_light/12" set value {required:[],defaults:{},do:[{do:"phantom:goto",pace:"sprint",range:3,bind:[{to:"pos",from:"enemy"}],timeout:40,optional:1b}]}
+# wisp.phantom:85
+data modify storage phantom:registry actions."mobs:defend_light/11" set value {required:[],defaults:{},do:[{do:"mobs:play",mob:"wisp",name:"sob",long:40,if:{check:"phantom:chance",percent:35},else:{do:"mobs:defend_light/12",bind:[{to:"enemy",from:"enemy"}]}}]}
+# wisp.phantom:82
+data modify storage phantom:registry actions."mobs:defend_light/9" set value {required:[],defaults:{},do:[{do:"mobs:defend_light/10",bind:[{to:"enemy",from:"enemy"}],if:{check:"phantom:near_who",range:9,bind:[{to:"target",from:"enemy"}]},else:{do:"mobs:defend_light/11",bind:[{to:"enemy",from:"enemy"}]}}]}
+# wisp.phantom:79
+data modify storage phantom:registry actions."mobs:defend_light/7" set value {required:[],defaults:{},do:[{do:"mobs:defend_light/8",bind:[{to:"enemy",from:"enemy"}],if:{check:"phantom:near_who",range:4,bind:[{to:"target",from:"enemy"}]},else:{do:"mobs:defend_light/9",bind:[{to:"enemy",from:"enemy"}]}}]}
+# wisp.phantom:76
+data modify storage phantom:registry actions."mobs:defend_light/3" set value {required:[],defaults:{},do:[{do:"mobs:defend_light/4",bind:[{to:"enemy",from:"enemy"}],if:{all:[{check:"phantom:near_who",range:8,bind:[{to:"target",from:"enemy"}]},{check:"phantom:sees",bind:[{to:"target",from:"enemy"}]},{check:"phantom:chance",percent:35}]},else:{do:"mobs:defend_light/7",bind:[{to:"enemy",from:"enemy"}]}}]}
+# wisp.phantom:71
 data modify storage phantom:registry actions."mobs:defend_light/1" set value {required:[],defaults:{},do:[{do:"mobs:calm_arms"},{do:"mobs:defend_light/2",bind:[{to:"enemy",from:"enemy"}],if:{all:[{check:"phantom:health",below:10},{check:"phantom:knows",key:"many",not:1b}]},else:{do:"mobs:defend_light/3",bind:[{to:"enemy",from:"enemy"}]}}],loop:1b,when:[{if:{any:[{check:"mobs:generated/test_1",bind:[{to:"enemy",from:"enemy"}]},{test:"unless entity @a[gamemode=!creative,gamemode=!spectator,distance=..20]"}]},until:1b}]}
-# wisp.phantom:58
+# wisp.phantom:69
 data modify storage phantom:registry actions."mobs:defend_light" set value {required:["enemy"],defaults:{},who:"enemy",do:[{do:"phantom:remember",key:"finished",value:1},{do:"mobs:defend_light/1",bind:[{to:"enemy",from:"enemy"}]}]}
 data modify storage phantom:registry jobs."defend_light" set value {task:"mobs:defend_light"}
 # wyrm.phantom:5
