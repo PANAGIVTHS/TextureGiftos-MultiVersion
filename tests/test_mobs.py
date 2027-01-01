@@ -225,6 +225,25 @@ class MobTests(unittest.TestCase):
             self.assertLess(sum(float(part) ** 2 for part in bone) ** 0.5, reach)
         self.assertIn('tag=mobs.zone_part', function('more/second'))  # removes those left by older versions
 
+    def test_no_endless_gifts(self):
+        # What someone gives for a thing must not be a thing that gets you another gift, not from others either
+        takes = {'digger_find': ('bones', 'carrion'), 'pilgrim_gift': ('alms',), 'kobold_trade': ('ores',), 'piper_gift': ('bribes',)}
+        wants = {gift: {item for tag in tags for item in json.loads(self.files[f'data/mobs/tags/item/{tag}.json'])['values']}
+                 for gift, tags in takes.items()}
+        wants['mandrake_gift'] = {'minecraft:bone_meal'}
+        gives = {gift: set(re.findall(r'"name": ?"([^"]+)"', self.files[f'data/mobs/loot_table/{gift}.json'].decode())) for gift in wants}
+        def reached(gift, seen=()):
+            self.assertNotIn(gift, seen, 'goes in circles')
+            for other in wants:
+                if gives[gift] & wants[other]:
+                    reached(other, (*seen, gift))
+        for gift in wants:
+            reached(gift)
+        # And no gift when there was nothing to take
+        for name in ('digger/find', 'pilgrim/bless', 'kobold/trade', 'piper/paid', 'mandrake/fed'):
+            function = self.files[f'data/mobs/function/{name}.mcfunction'].decode()
+            self.assertLess(function.index('unless entity @s[tag=mobs.got_it] run return 0'), function.index('loot spawn'))
+
     def test_older_versions_do_not_have_them(self):
         self.assertFalse(any('assets/mobs/' in path for path in collect('1.21.11')))
 

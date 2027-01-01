@@ -1,4 +1,5 @@
-execute as @n[type=item,distance=..5] if items entity @s contents #mobs:bribes run function mobs:more/eaten
+function mobs:more/take_it {what:"#mobs:bribes",much:"one"}
+execute unless entity @s[tag=mobs.got_it] run return 0
 playsound minecraft:entity.item.pickup hostile @a ~ ~ ~ 1 0.9
 playsound minecraft:entity.wandering_trader.yes hostile @a ~ ~ ~ 1 1.2
 tellraw @a[distance=..14] [{text:"<Piper> ",color:"gray"},{text:"Listen well, this one is for you.",color:"white"}]

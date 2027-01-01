@@ -427,7 +427,7 @@
     "xp": 10,
     "hitbox": 0.95,
     "size": 1,
-    "set": {"sprint_speed": 1.5},
+    "set": {"sprint_speed": 2.6},
     "looks_with": ["head"],
     "sounds": {"hurt": [["block.glass.hit", 1, 1.2], ["entity.allay.hurt", 0.8, 0.7]], "ambient": ["entity.allay.ambient_without_item", 0.5, 0.6]},
     "box": [0.95, 0.75],
