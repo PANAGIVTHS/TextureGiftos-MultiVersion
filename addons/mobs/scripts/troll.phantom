@@ -1,0 +1,65 @@
+# A slow giant. Every blow can be seen coming, and hits whoever is still there when it lands.
+# The blows themselves are animations: their hits are in the timeline of models/troll.bbmodel.
+
+task troll
+  when sees @a[gamemode=!creative,gamemode=!spectator,distance=..22]
+    remember lair ~ ~ ~ if not knows lair
+    greet $it if not knows angry
+    brawl $it
+  when attacked
+    remember lair ~ ~ ~ if not knows lair
+    brawl $it
+  # Nobody around
+  forget angry
+  try goto $lair walk within 4 timeout=15s if knows lair
+  repeat
+    wander walk within 7 for 10s
+    look_around for 3s
+
+# Stops, looks, and roars
+task greet(enemy:selector)
+  remember angry 1
+  calm_arms
+  look $enemy for 0.5s
+  play roar 2.2s
+
+task brawl(enemy:who)
+  remember angry 1
+  repeat until not entity $enemy
+    calm_arms
+    if near $enemy within 3.6
+      strike $enemy
+    else if near $enemy within 7
+      try goto $enemy sprint within 3 timeout=2s
+    else if chance 40%
+      hurl $enemy
+    else
+      try goto $enemy sprint within 3.2 timeout=2.5s
+
+task strike(enemy:selector)
+  look $enemy for 0.15s
+  if chance 50%
+    during play smash 1.9s
+      look $enemy for 0.75s
+  else
+    during play sweep 1.5s
+      look $enemy for 0.5s
+  # Out of breath: now is the time to hit it
+  wait 0.3s to 0.9s
+
+task hurl(enemy:selector)
+  look $enemy for 0.2s
+  run execute as $enemy run tag @s add mobs.aim
+  during play throw 2.1s
+    look $enemy for 1.4s
+  wait 0.2s to 0.6s
+
+# The animation runs by itself, the troll only has to stand still meanwhile
+task play(name:name, long:time)
+  run function mobs:troll/play {name:"$name"}
+  wait $long
+
+# Something interrupted it in the middle of a blow: that one comes to its end first
+task calm_arms
+  repeat until not entity @s[tag=mobs.busy]
+    wait 0.1s

@@ -35,6 +35,8 @@ def rename_loot_keys(value):
 
 
 class Addon:
+    versions = tuple(DATA_FORMATS)  # Minecraft versions it is for
+
     def __init__(self, folder, file_name, title):
         self.folder, self.file_name, self.title = folder, file_name, title
 
@@ -70,14 +72,14 @@ class Addon:
 def run(doc, addon, datapack, argv=None):
     """The command line of an addon's tool."""
     p = argparse.ArgumentParser(description=doc, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument('--version', action='append', choices=DATA_FORMATS, metavar='VERSION',
+    p.add_argument('--version', action='append', choices=addon.versions, metavar='VERSION',
                    help='Minecraft version to build; repeat for several (default: all)')
     p.add_argument('--check', action='store_true', help='check without writing any ZIP')
     p.add_argument('--output-dir', type=Path, help=f'default: addons/{addon.folder.name}/versions/')
     a = p.parse_args(argv)
     for stream in (sys.stdout, sys.stderr):
         stream.reconfigure(errors='replace')  # Windows consoles cannot print every letter
-    for version in a.version or DATA_FORMATS:
+    for version in a.version or addon.versions:
         try:
             files = datapack(version)
         except ValueError as exc:

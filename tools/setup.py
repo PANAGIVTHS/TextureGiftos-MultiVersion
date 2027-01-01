@@ -162,7 +162,7 @@ def install(path, world, version, addons=ADDONS, check=False):
     pack = f'{NAME}_{version}.zip'
     source = ROOT / 'versions' / version / pack
     supported = version in DATA_FORMATS
-    datapacks = {addon.zip_path(version) for addon in addons} if supported else set()
+    datapacks = {addon.zip_path(version) for addon in addons if version in addon.versions}
     for file in (source, *datapacks):
         if not file.is_file():
             raise ValueError(f'{file} is missing. Download the whole project again.')
@@ -188,6 +188,10 @@ def install(path, world, version, addons=ADDONS, check=False):
             if not check:
                 replace_file(target, lambda file: shutil.copyfile(datapack, file))
             done.append(f'{addon.title}: {target}')
+            if addon.folder.name == 'mobs':
+                done.append('The mobs also need the NpcsMC datapack in the same folder: https://github.com/PANAGIVTHS/NpcsMC')
+        elif addon in addons and version not in addon.versions:
+            done.append(f'{addon.title}: not added, needs Minecraft {addon.versions[0]} or newer')
         for old in sorted(target.parent.glob(f'{addon.file_name}_*.zip')):
             if old != target or datapack not in datapacks:
                 if not check:

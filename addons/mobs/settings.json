@@ -1,0 +1,4 @@
+{
+  "troll": {"health": 80, "smash_damage": 14, "sweep_damage": 9, "rock_damage": 8},
+  "knight": {"health": 36}
+}

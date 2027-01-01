@@ -1,0 +1,36 @@
+# Fights like a player who knows how to use a shield: comes closer behind it, strikes when there is an opening, backs off again.
+
+task knight
+  when sees @a[gamemode=!creative,gamemode=!spectator,distance=..20]
+    look $it for 0.3s to 0.7s
+    duel $it
+  when attacked
+    duel $it
+  repeat
+    wander walk within 8 for 12s
+    look_around for 3s
+
+task duel(enemy:who)
+  repeat until not entity $enemy
+    close_in $enemy if not near $enemy within 4.5
+    if chance 45%
+      behind_shield $enemy
+      try lunge $enemy
+    else
+      try exchange $enemy left if chance 50%
+      else exchange $enemy right
+
+task close_in(enemy:selector)
+  try goto $enemy sprint within 4 timeout=5s
+
+# Circles around them with the shield up
+task behind_shield(enemy:selector)
+  during use at $enemy for 1.6s
+    repeat
+      press left for 0.3s to 0.7s
+      press right for 0.3s to 0.7s
+
+# Out of the cover with a long step
+task lunge(enemy:selector)
+  during hit $enemy
+    press forward sprint

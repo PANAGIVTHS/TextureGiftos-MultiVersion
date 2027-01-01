@@ -1,0 +1,8 @@
+{
+  "values": [
+    {
+      "id": "mobs:generated/register",
+      "required": false
+    }
+  ]
+}
