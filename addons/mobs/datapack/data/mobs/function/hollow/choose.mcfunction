@@ -1,19 +1,34 @@
 # Where to next? That place gets a marker with mobs.spot
+tag @s remove mobs.in_yard
 function mobs:hollow/nowhere
 kill @e[type=marker,tag=mobs.spot]
 kill @e[type=marker,tag=mobs.pane]
-tag @p[gamemode=!creative,gamemode=!spectator,distance=..64] add mobs.prey
-# They are in a house, and it is not: to the nearest window
+kill @e[type=marker,tag=mobs.wick]
+tag @p[gamemode=!creative,gamemode=!spectator,distance=..64,tag=mobs.followed] add mobs.prey
+execute unless entity @a[tag=mobs.prey] run tag @p[gamemode=!creative,gamemode=!spectator,distance=..64] add mobs.prey
+# Somebody with a torch in their hand: it keeps away from that
+execute if entity @a[tag=mobs.prey,predicate=mobs:holds_light] if score @s mobs.near matches ..8 run scoreboard players set @s mobs.near 9
 scoreboard players set #in mobs.x 0
 scoreboard players set #i_am_in mobs.x 0
 execute at @a[tag=mobs.prey] store result score #in mobs.x run function mobs:hollow/roof
 execute store result score #i_am_in mobs.x run function mobs:hollow/roof
-execute if score #in mobs.x matches 1 if score #i_am_in mobs.x matches 0 if score @s mobs.near matches 7.. run function mobs:hollow/find_window
+# They are in a house, and it is not: to a window, or to the door
+execute if score #in mobs.x matches 1 if score #i_am_in mobs.x matches 0 run function mobs:hollow/choose_house
+# A torch that is in its way
+execute unless entity @e[type=marker,tag=mobs.spot] if entity @s[tag=!mobs.ground_only] if predicate {condition:"random_chance",type:"random_chance",chance:0.22} at @a[tag=mobs.prey,limit=1] run function mobs:hollow/light/find
+execute if entity @e[type=marker,tag=mobs.wick] if entity @e[type=marker,tag=mobs.spot] run tag @s add mobs.at_light
+# In the same high room or cave: under the ceiling above them
+execute unless entity @e[type=marker,tag=mobs.spot] if entity @s[tag=!mobs.ground_only] if score #in mobs.x = #i_am_in mobs.x if predicate {condition:"random_chance",type:"random_chance",chance:0.35} run function mobs:hollow/choose_above
 # Near enough: right behind them
 execute unless entity @e[type=marker,tag=mobs.spot] if score @s mobs.near matches ..5 at @a[tag=mobs.prey] rotated ~ 0 positioned ^ ^ ^-2.4 if block ~ ~ ~ #mobs:open unless block ~ ~-1 ~ #mobs:open run summon marker ~ ~ ~ {Tags:["mobs.spot","mobs.behind"]}
 execute if entity @e[type=marker,tag=mobs.behind] run tag @s add mobs.looming
+# Behind a tree
+scoreboard players set #tries mobs.x 12
+execute unless entity @e[type=marker,tag=mobs.spot] if score #in mobs.x matches 0 if predicate {condition:"random_chance",type:"random_chance",chance:0.45} at @a[tag=mobs.prey,limit=1] run function mobs:hollow/tree/find
+execute if entity @e[type=marker,tag=mobs.trunk] run tag @s add mobs.at_tree
 # Or somewhere they do not look
 scoreboard players set #tries mobs.x 14
 execute unless entity @e[type=marker,tag=mobs.spot] run function mobs:hollow/around
 execute unless entity @e[type=marker,tag=mobs.spot] run summon marker ~ ~ ~ {Tags:["mobs.spot"]}
 tag @a[tag=mobs.prey] remove mobs.prey
+kill @e[type=marker,tag=mobs.been]

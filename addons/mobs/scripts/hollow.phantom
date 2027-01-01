@@ -1,41 +1,66 @@
 # A dead tree that follows you. It only moves while nobody looks at it, and only hunts when it was noticed: looked at too
 # often, for too long, touched or hit. All of that is in hollow/stalk, which runs every tick. Where it goes is in hollow/choose:
-# behind you, a little closer each time, or to the nearest window if you are in a house.
+# behind you, a little closer each time, to a window if you are in a house, behind a tree, up under the ceiling, to a torch.
+# What it remembers: the windows it used, where you live, whom it killed, and where it is dark.
+
+memory windows holds 3 for 90s
+memory victims holds 6 persistent
 
 task hollow
   repeat
-    repeat until entity @a[gamemode=!creative,gamemode=!spectator,distance=..28] or entity @s[tag=mobs.angry]
+    repeat until entity @s[tag=mobs.curious] or entity @s[tag=mobs.angry] or entity @s[tag=mobs.fed] or entity @s[tag=mobs.wounded]
       wait 0.5s
     run function mobs:hollow/uproot
-    repeat until not entity @a[gamemode=!creative,gamemode=!spectator,distance=..64]
-      if entity @s[tag=mobs.angry]
+    repeat until not entity @a[gamemode=!creative,gamemode=!spectator,distance=..64] and not entity @s[tag=mobs.fed] or score @s mobs.full matches 1..
+      if entity @s[tag=mobs.fed]
+        feast
+      else if entity @s[tag=mobs.wounded]
+        retreat
+      else if entity @s[tag=mobs.angry]
         rage @p[gamemode=!creative,gamemode=!spectator]
       else
-        haunt @p[gamemode=!creative,gamemode=!spectator]
+        run function mobs:hollow/pick
+        haunt @p[tag=mobs.followed]
     calm_arms
     run function mobs:hollow/plant
 
 task haunt(enemy:who)
+  # It remembers whom it killed before. Those do not get much time
+  run scoreboard players remove @s mobs.near 4 if $enemy in victims
   until entity @s[tag=mobs.angry]
     run scoreboard players set @s mobs.state 0
-    run function mobs:hollow/choose
-    remember spot position of @e[type=marker,tag=mobs.spot,limit=1,sort=nearest]
-    repeat until entity @s[tag=mobs.arrived]
-      if entity @s[tag=mobs.frozen]
-        wait 0.1s
-      else
-        try
-          goto $spot walk within 0.8 timeout=2.5s
-          run function mobs:hollow/arrive
+    # Where they live. While they are away, it waits there
+    run function mobs:hollow/home/learn
+    remember house position of $enemy if entity @s[tag=mobs.learned]
+    if knows house and chance 40%
+      run function mobs:hollow/home/empty {pos:"$house"}
+    if entity @s[tag=mobs.house_empty]
+      run function mobs:hollow/home/wait {pos:"$house"}
+    else
+      # Not the same window again
+      each $old in $windows
+        run execute positioned $old run summon marker ~ ~ ~ {Tags:["mobs.been"]}
+      run function mobs:hollow/choose
+      remember spot position of @e[type=marker,tag=mobs.spot,limit=1,sort=nearest]
+      remember $spot in windows if entity @s[tag=mobs.at_window]
+      repeat until entity @s[tag=mobs.arrived]
+        if entity @s[tag=mobs.frozen]
+          wait 0.1s
         else
-          run function mobs:hollow/stuck
+          try
+            goto $spot walk within 0.8 timeout=2.5s
+            run function mobs:hollow/arrive
+          else
+            run function mobs:hollow/stuck
     # There it waits, and watches
     repeat until entity @s[tag=mobs.restless]
-      if entity @s[tag=mobs.frozen]
+      if entity @s[tag=mobs.frozen] or entity @s[tag=mobs.up] or entity @s[tag=mobs.at_bed]
         wait 0.1s
       else
         look $enemy for 0.3s
     run function mobs:hollow/leave
+    repeat until not entity @s[tag=mobs.in_yard] or entity @s[tag=mobs.restless]
+      look $enemy for 0.3s
 
 task rage(enemy:who)
   run function mobs:hollow/rage
@@ -44,9 +69,15 @@ task rage(enemy:who)
     wait 0.8s
   else
     play hollow reveal 2.4s
-  repeat until not entity $enemy or score @s mobs.state matches 340..
+  remember trail position of $enemy
+  repeat until not entity $enemy or score @s mobs.state matches 340.. or entity @s[tag=mobs.fed] or entity @s[tag=mobs.wounded]
     calm_arms
-    if near $enemy within 3.4 and sees $enemy
+    remember trail position of $enemy if sees $enemy
+    if entity @s[tag=mobs.below] and not entity @s[tag=mobs.low]
+      pull_down $enemy
+    else if entity @s[tag=mobs.deaf] and not sees $enemy
+      listen_for $enemy
+    else if near $enemy within 3.4 and sees $enemy
       maul $enemy
       # Out of the gap, instead of clawing from inside it forever
       try goto $enemy sprint within 1 timeout=1.5s if score @s mobs.low matches 2
@@ -57,9 +88,59 @@ task rage(enemy:who)
       break_in $enemy
     else
       close_on $enemy 2.8 for 1.5s
+  if entity @s[tag=mobs.fed]
+    remember $enemy in victims
+  else if not entity @s[tag=mobs.wounded]
+    retreat
+
+# It had enough, or it is badly hurt
+task retreat
   calm_arms
+  play hollow recoil 1s if entity @s[tag=mobs.wounded] and not entity @s[tag=mobs.low]
   run function mobs:hollow/calm
-  try goto away from $enemy by 16 sprint timeout=3s
+  # Whoever runs after it and hits it makes it turn around
+  until entity @s[tag=mobs.angry]
+    if entity @s[tag=mobs.wounded]
+      into_the_dark sprint
+      run function mobs:hollow/hunt/heal
+    else
+      into_the_dark sprint for 8s
+  run function mobs:hollow/hunt/calmed
+
+# The darkest place under trees that it can find. It remembers it for the next time
+task into_the_dark(how:pace)
+  run function mobs:hollow/lair/find
+  remember lair position of @e[type=marker,tag=mobs.lair,limit=1,sort=nearest] if entity @s[tag=mobs.has_lair]
+  try goto $lair $how within 1.5 timeout=25s if knows lair
+
+# Somebody died. It eats, then it takes what is left into the forest, and buries it there
+task feast
+  calm_arms
+  run function mobs:hollow/kill/eat
+  until entity @s[tag=mobs.angry]
+    wait 8s
+    run function mobs:hollow/kill/take
+    into_the_dark walk
+    run function mobs:hollow/kill/bury
+    wait 3.6s
+    run function mobs:hollow/kill/full
+
+# They are up on something. Its arms are longer than they think
+task pull_down(enemy:selector)
+  try goto $enemy sprint within 2.6 timeout=1.2s
+  if entity @a[gamemode=!creative,gamemode=!spectator,distance=..8.5]
+    during play hollow reach_up 1.5s
+      look $enemy for 0.4s
+  else
+    play hollow gaze_up 2s
+
+# Out of sight, and they sneak: it goes where it saw them last, and listens
+task listen_for(enemy:selector)
+  try goto $trail sprint within 1 timeout=2.5s
+  play hollow listen 3.2s if not entity @s[tag=mobs.low]
+  if entity @s[tag=mobs.deaf]
+    run function mobs:hollow/hunt/lost
+    try goto random within 9 walk timeout=2s
 
 task maul(enemy:selector)
   if score @s mobs.low matches 2

@@ -99,6 +99,7 @@ execute at @a[tag=mobs.prey] positioned ~ ~1.6 ~ rotated 337.5 18 run function m
 execute as @e[type=marker,tag=mobs.spot] at @s store result score @s mobs.low run function mobs:hollow/roof
 execute if entity @e[type=marker,tag=mobs.spot,scores={mobs.low=0}] run kill @e[type=marker,tag=mobs.spot,scores={mobs.low=1}]
 # A window rather than a door, and not where it is already
+execute if entity @s[tag=mobs.wants_door] if entity @e[type=marker,tag=mobs.spot,tag=mobs.by_door] run kill @e[type=marker,tag=mobs.spot,tag=mobs.by_window]
 execute if entity @e[type=marker,tag=mobs.spot,tag=mobs.by_window] run kill @e[type=marker,tag=mobs.spot,tag=mobs.by_door]
 execute if entity @e[type=marker,tag=mobs.spot,distance=2..] run kill @e[type=marker,tag=mobs.spot,distance=..2]
 # The nearest one, and sometimes another

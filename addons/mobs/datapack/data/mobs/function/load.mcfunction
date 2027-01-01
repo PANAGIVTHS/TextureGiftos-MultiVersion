@@ -20,6 +20,17 @@ scoreboard objectives add mobs.low dummy
 scoreboard objectives add mobs.near dummy
 scoreboard objectives add mobs.glance dummy
 scoreboard objectives add mobs.wait dummy
+# and: how high it climbs, ticks of darkness, and ticks until it visits a bed again, is hungry again, or flees again
+scoreboard objectives add mobs.lift dummy
+scoreboard objectives add mobs.dark dummy
+scoreboard objectives add mobs.slept dummy
+scoreboard objectives add mobs.full dummy
+scoreboard objectives add mobs.fled dummy
+# About players: whether they died, how far they walked, and how many steps are still to be heard behind them
+scoreboard objectives add mobs.deaths deathCount
+scoreboard objectives add mobs.walk minecraft.custom:minecraft.walk_one_cm
+scoreboard objectives add mobs.sprint minecraft.custom:minecraft.sprint_one_cm
+scoreboard objectives add mobs.echo dummy
 # Parrying: when a player last held a shield up and since when, how long a mob staggers, its health then, and who holds an axe
 scoreboard objectives add mobs.held dummy
 scoreboard objectives add mobs.raised dummy
@@ -41,6 +52,7 @@ team modify mobs.nameless friendlyFire false
 team modify mobs.nameless collisionRule never
 scoreboard players set #20 mobs.time 20
 scoreboard players set #4 mobs.time 4
+scoreboard players set #8 mobs.time 8
 scoreboard players set #2 mobs.x 2
 scoreboard players set #-1 mobs.x -1
 execute unless score #next mobs.id matches 0.. run scoreboard players set #next mobs.id 0

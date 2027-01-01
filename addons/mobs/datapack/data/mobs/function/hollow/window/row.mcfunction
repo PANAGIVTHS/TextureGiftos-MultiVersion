@@ -1,0 +1,20 @@
+# 19 blocks from west to east
+execute if block ~-9 ~ ~ #mobs:window positioned ~-9 ~ ~ run function mobs:hollow/window/found
+execute if block ~-8 ~ ~ #mobs:window positioned ~-8 ~ ~ run function mobs:hollow/window/found
+execute if block ~-7 ~ ~ #mobs:window positioned ~-7 ~ ~ run function mobs:hollow/window/found
+execute if block ~-6 ~ ~ #mobs:window positioned ~-6 ~ ~ run function mobs:hollow/window/found
+execute if block ~-5 ~ ~ #mobs:window positioned ~-5 ~ ~ run function mobs:hollow/window/found
+execute if block ~-4 ~ ~ #mobs:window positioned ~-4 ~ ~ run function mobs:hollow/window/found
+execute if block ~-3 ~ ~ #mobs:window positioned ~-3 ~ ~ run function mobs:hollow/window/found
+execute if block ~-2 ~ ~ #mobs:window positioned ~-2 ~ ~ run function mobs:hollow/window/found
+execute if block ~-1 ~ ~ #mobs:window positioned ~-1 ~ ~ run function mobs:hollow/window/found
+execute if block ~0 ~ ~ #mobs:window positioned ~0 ~ ~ run function mobs:hollow/window/found
+execute if block ~1 ~ ~ #mobs:window positioned ~1 ~ ~ run function mobs:hollow/window/found
+execute if block ~2 ~ ~ #mobs:window positioned ~2 ~ ~ run function mobs:hollow/window/found
+execute if block ~3 ~ ~ #mobs:window positioned ~3 ~ ~ run function mobs:hollow/window/found
+execute if block ~4 ~ ~ #mobs:window positioned ~4 ~ ~ run function mobs:hollow/window/found
+execute if block ~5 ~ ~ #mobs:window positioned ~5 ~ ~ run function mobs:hollow/window/found
+execute if block ~6 ~ ~ #mobs:window positioned ~6 ~ ~ run function mobs:hollow/window/found
+execute if block ~7 ~ ~ #mobs:window positioned ~7 ~ ~ run function mobs:hollow/window/found
+execute if block ~8 ~ ~ #mobs:window positioned ~8 ~ ~ run function mobs:hollow/window/found
+execute if block ~9 ~ ~ #mobs:window positioned ~9 ~ ~ run function mobs:hollow/window/found

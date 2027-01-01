@@ -1,1 +1,1 @@
-$execute as $(enemy) run tag @s add mobs.drained
+$scoreboard players remove @s mobs.near 4 if $(enemy) in victims
