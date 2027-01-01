@@ -32,7 +32,7 @@
     },
     {
       "model": "bows/varus_dusk",
-      "pulling": 11,
+      "pulling": 21,
       "since": "1.21.6",
       "before": "bows/varus",
       "names": ["Varus"],

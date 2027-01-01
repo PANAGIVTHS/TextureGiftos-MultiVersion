@@ -100,10 +100,14 @@ class PackTests(unittest.TestCase):
             files = pack(version)
             doc = load(files, 'assets/minecraft/items/bow.json')
             for picked in ({'name': 'Varus'}, {'code': 123201}):
-                self.assertEqual([modern_pick(doc, drawn=i / 10, **picked) for i in range(11)], frames)
+                self.assertEqual([modern_pick(doc, drawn=i / 20, **picked) for i in range(21)], frames)
             self.assertEqual(modern_pick(doc, name='Old Varus', drawn=1), 'mcd:item/bows/varus')
             for frame in frames:
                 self.assertIn(f'assets/mcd/models/{frame.removeprefix("mcd:")}.json', files)
+            # In the offhand it hangs on the back, until it is drawn
+            hands = [load(files, f'assets/mcd/models/{path.removeprefix("mcd:")}.json')['display']
+                     for path in ('mcd:item/bows/varus_dusk', frames[-1])]
+            self.assertEqual(['thirdperson_lefthand' in display for display in hands], [True, False])
         self.assertFalse([path for path in pack('1.21.5') if 'varus_dusk' in path and path.endswith('.json')])
 
     def test_oversized_icons_only_where_supported(self):

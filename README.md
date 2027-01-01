@@ -62,8 +62,8 @@ Rename the item in an anvil, or use its ID in a command.
 | Ender's Wrath | Eye of ender | `Ender's Wrath` | `123301` |
 | Scanner | Carrot on a stick | `Scanner` | `123401` |
 
-Varus is the bow of the [Dusk Archer](addons/mobs/README.md#the-dusk-archer), with a string and an arrow of light while
-you draw. It needs 1.21.6 or newer. Before that, both names show the old bow.
+Varus is the bow of the [Dusk Archer](addons/mobs/README.md#the-dusk-archer), with a string and an arrow of purple flames
+while you draw. In the offhand it hangs on your back. It needs 1.21.6 or newer. Before that, both names show the old bow.
 
 **Example, Dragonslayer:** put a netherite sword in an anvil, name it
 `Dragonslayer` and take it out.
