@@ -23,7 +23,7 @@ from tenryu import wrap
 ADDON = Addon(ROOT / 'addons/tooltips', 'Weapon_Tooltips_Datapack', 'Weapon tooltips')
 SETTINGS = json.loads((ADDON.folder / 'settings.json').read_text(encoding='utf-8'))
 # Raise this when the tooltips change: weapons that have an older one get the new one
-REVISION = 1
+REVISION = 2
 
 # The art (textures/gui/sprites/tooltip) is drawn for this many lines of text, with one for enchantments.
 # More of those make it longer: the game repeats a few rows of the frame. The first line is a piece of the
@@ -31,6 +31,7 @@ REVISION = 1
 # lower edge, and keep the art from being cut off at the bottom of the screen.
 LINES, NAME_LINE, SUBTITLE_LINE, STORY_LINE, DIVIDER_LINE, STATS_LINE, ENCHANTMENT_LINE = 19, 8, 9, 11, 14, 15, 16
 DIVIDER_START = 18  # its picture is 141 pixels wide
+PICTURE_LINES = 8  # a tooltip without a picture ("picture": false) has so many lines less
 LONGEST_NAME = 84  # what the piece of the picture can hide
 PIECES = ('aatrox', 'guts', 'varus', 'old_varus', 'enders_wrath', 'scanner')  # in textures/font/hide_name.png and hide_edge.png
 COLUMN_GAP = 10
@@ -104,7 +105,19 @@ def lore(key, spec, item):
         part = text(words_, spec['lore_color'], italic=True)
         lines[STORY_LINE + index + (len(story) == 1)] = centred(lower(part) if len(story) == 2 else part)
     lines[STATS_LINE] = base_stats(spec, item, True) if spec['stats'] == 'sword' else facts_line(spec)
+    if spec.get('picture', True):
+        return lines
+    # Here the upper edge of the frame hides the real name. Its pieces hang on lines further down, because
+    # the first line is the visible name already.
+    lines = lines[PICTURE_LINES:]
+    lines[2] = line({**piece, 'text': '\ue080'})
+    lines[DIVIDER_LINE - PICTURE_LINES] = line({**space(0), 'text': '\ue110\ue111'}, {**piece, 'text': '\ue081'},
+                                               space(DIVIDER_START - 1), lines[DIVIDER_LINE - PICTURE_LINES]['extra'][1])
     return lines
+
+
+def moved_up(spec):
+    return 0 if spec.get('picture', True) else PICTURE_LINES
 
 
 def tests(key, names, code):
@@ -139,7 +152,7 @@ def words(version):
                            space(COLUMN_GAP), text('$(name_b)$(level_b)', '$(color_b)'))),
         '$SINGLE': snbt(line({**space(0), 'text': '$(before)'}, text('$(name)$(level)', '$(color)'))),
         '$EMPTY_LINE': snbt(line()),
-        '$WRITE_ENCHANTMENTS': f'[{{{kind}:"minecraft:set_lore",mode:"replace_section",offset:{ENCHANTMENT_LINE},'
+        '$WRITE_ENCHANTMENTS': f'[{{{kind}:"minecraft:set_lore",mode:"replace_section",offset:$(line),'
                                f'size:$(old_rows),lore:$(rows)}},{{{kind}:"minecraft:set_custom_data",'
                                'tag:{tooltips:{rows:$(new_rows),enchantments:[$(enchantments)]}}}]',
         '$STATS_SHOWN': f'{{{kind}:"minecraft:set_custom_data",tag:{{tooltips:{{stats_shown:1b}}}}}}',
@@ -166,7 +179,8 @@ def datapack(version):
         sword = spec['stats'] == 'sword'
         for item, code in items.items():
             name, (wanted, wrong) = f'{key}_{item}', tests(key, names, code)
-            data = {'weapon': key, 'revision': REVISION, 'rows': 1, 'color': spec['enchantment_color'], 'enchantments': [{}]}
+            data = {'weapon': key, 'revision': REVISION, 'rows': 1, 'line': ENCHANTMENT_LINE - moved_up(spec),
+                    'color': spec['enchantment_color'], 'enchantments': [{}]}
             if sword:
                 data.update(label=spec['lore_color'], stats_shown=False)
             give = [{kind: 'minecraft:set_components', 'components': {
@@ -181,7 +195,7 @@ def datapack(version):
                     {kind: 'minecraft:set_custom_data', 'tag': {'tooltips': False}}]
             write = [f'$item modify entity @s $(slot) {snbt(give).replace(": false", ": 0b")}']
             if sword:
-                plain = {kind: 'minecraft:set_lore', 'mode': 'replace_section', 'offset': STATS_LINE, 'size': 1,
+                plain = {kind: 'minecraft:set_lore', 'mode': 'replace_section', 'offset': STATS_LINE - moved_up(spec), 'size': 1,
                          'lore': [base_stats(spec, item, False)]}
                 write.append(f'$execute unless data storage runes: normal run item modify entity @s $(slot) '
                              f'{snbt(plain).replace(": false", ": 0b")}')

@@ -32,7 +32,7 @@
     "stats": [["6-10", "Damage"], ["1.0s", "Draw"]]
   },
   "enders_wrath": {
-    "model": "misc/enders_wrath",
+    "model": "misc/enders_wrath", "picture": false,
     "name": "Ender's Wrath", "name_color": "#DCEC94",
     "subtitle": "It Never Looks Away", "subtitle_color": "#64A052",
     "lore": "Throw it and it shows you the way. Keep it and it watches you sleep.",
