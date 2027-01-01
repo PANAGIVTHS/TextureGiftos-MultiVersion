@@ -22,6 +22,9 @@ task pilgrim
     give_blessing $it
   when sees $sinners
     atone $it
+  # They walk at night, so they can defend themselves
+  when sees @e[type=#mobs:foes,tag=!mobs.minion,distance=..12]
+    drive_out $it
   when sees @a[gamemode=!creative,gamemode=!spectator,distance=..5] except $benefactors
     nod $it
   repeat
@@ -62,6 +65,24 @@ task give_blessing(alms:thing)
   look @p[distance=..14] for 0.5s if entity @p[distance=..14]
   run function mobs:pilgrim/bless
   kneel_down
+
+# The fire comes down on a zombie as well
+task drive_out(foe:who)
+  let blows 0
+  repeat until not entity $foe or not near $foe within 18 or $blows above 12
+    add 1 to blows
+    if health below 9 and near $foe within 5
+      get_away $foe 9 for 2s
+      tell @e[type=mannequin,tag=mobs.pilgrim,distance=..20] wounded
+    else if near $foe within 13 and not near $foe within 3.6
+      during look $foe for 1s
+        press crouch for 1s
+      run function mobs:pilgrim/smite_foe
+    else if near $foe within 3.6
+      try exchange $foe right
+      get_away $foe 7 for 1s if chance 40%
+    else
+      try goto $foe chase within 10 for 2s
 
 task lay_hands(friend:who)
   skip if not entity $friend

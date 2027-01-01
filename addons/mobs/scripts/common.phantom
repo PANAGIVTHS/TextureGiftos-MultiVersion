@@ -76,3 +76,19 @@ task strafe(enemy:selector)
         press left for 0.3s to 0.8s
       else
         press right for 0.3s to 0.8s
+
+# For those who are human: zombies, skeletons and the like. A few blows, a step aside, until it is dead or too far off
+task fend_off(foe:who)
+  let blows 0
+  repeat until not entity $foe or not near $foe within 18 or $blows above 24
+    add 1 to blows
+    if near $foe within 3.8
+      if chance 50%
+        try exchange $foe left
+      else
+        try exchange $foe right
+      if chance 25%
+        during look $foe for 0.4s
+          press back jump for 0.4s
+    else
+      try goto $foe chase within 3.2 for 3s

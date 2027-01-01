@@ -1,1 +1,1 @@
-$execute positioned $(old) run summon marker ~ ~ ~ {Tags:["mobs.been"]}
+$function mobs:hollow/home/wait {pos:"$(house)"}

@@ -12,6 +12,8 @@ task chief
     bring_down $foe
   when sees $feuds
     bring_down $it
+  when sees @e[type=#mobs:foes,tag=!mobs.minion,distance=..14]
+    fend_off $it
   remember hall ~ ~ ~ if not knows hall
   repeat
     give_orders

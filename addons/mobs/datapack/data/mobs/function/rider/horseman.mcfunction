@@ -1,0 +1,6 @@
+particle minecraft:soul_fire_flame ~ ~1 ~ 0.5 1 0.5 0.06 70
+playsound minecraft:entity.skeleton_horse.ambient hostile @a ~ ~ ~ 1.5 0.7
+execute store result score #arms mobs.x run random value 1..2
+execute if score #arms mobs.x matches 1 run summon skeleton_horse ~ ~ ~ {Tame:1b,PersistenceRequired:1b,DeathLootTable:"minecraft:empty",Team:"phantom_bodies",Tags:["mobs.minion","mobs.steed"],Passengers:[{id:"minecraft:skeleton",Team:"phantom_bodies",PersistenceRequired:1b,DeathLootTable:"minecraft:empty",Tags:["mobs.minion","mobs.horseman"],equipment:{mainhand:{id:"minecraft:bow",count:1},head:{id:"minecraft:iron_helmet",count:1},chest:{id:"minecraft:chainmail_chestplate",count:1}},drop_chances:{mainhand:0f,head:0f,chest:0f}}]}
+execute if score #arms mobs.x matches 2 run summon skeleton_horse ~ ~ ~ {Tame:1b,PersistenceRequired:1b,DeathLootTable:"minecraft:empty",Team:"phantom_bodies",Tags:["mobs.minion","mobs.steed"],Passengers:[{id:"minecraft:skeleton",Team:"phantom_bodies",PersistenceRequired:1b,DeathLootTable:"minecraft:empty",Tags:["mobs.minion","mobs.horseman"],equipment:{mainhand:{id:"minecraft:iron_sword",count:1},head:{id:"minecraft:iron_helmet",count:1},chest:{id:"minecraft:chainmail_chestplate",count:1}},drop_chances:{mainhand:0f,head:0f,chest:0f}}]}
+scoreboard players set @e[type=skeleton,tag=mobs.horseman,distance=..4] mobs.time 60

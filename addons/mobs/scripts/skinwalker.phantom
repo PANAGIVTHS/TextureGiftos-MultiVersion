@@ -12,7 +12,7 @@ task skinwalker
   when score @s mobs.rest matches 1.. and entity @a[gamemode=!creative,gamemode=!spectator,distance=..48]
     shed_skin @p[gamemode=!creative,gamemode=!spectator]
   when hurt by @e[type=#mobs:skinwalker_fights] and score @s mobs.gait matches 3
-    fend_off $it
+    fight_it_off $it
   when score @s mobs.caught matches 2.. and score @s mobs.gait matches 3
     slip_away $original
   when attacked and score @s mobs.gait matches 3
@@ -22,7 +22,7 @@ task skinwalker
   when @e[type=creeper,distance=..5] and score @s mobs.gait matches 3
     get_away $it 9 for 2s
   when sees @e[type=#mobs:skinwalker_fights,distance=..9] and score @s mobs.gait matches 3
-    fend_off $it
+    fight_it_off $it
   repeat
     if entity @s[tag=mobs.disguised]
       if near $prey within 56
@@ -406,7 +406,7 @@ task lie_there
   sleep for 3s to 5s
 
 # Like any player. But you may notice how hard it hits
-task fend_off(monster:who)
+task fight_it_off(monster:who)
   set attack_damage 9
   try attack $monster for 9s
   set attack_damage 1
