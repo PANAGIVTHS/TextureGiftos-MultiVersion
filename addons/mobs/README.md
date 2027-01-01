@@ -139,21 +139,32 @@ With the game rule `mob_griefing` off, it breaks nothing, opens no doors and put
 
 ### The Skinwalker
 
-It grows somebody's head, folds up, and then it is that player: same skin, name, armour and item in the hand. It copies
-somebody who is far away from you if it can, otherwise you.
+It grows somebody's head, folds up, and then it is that player: same skin, name, armour and item in the hand. When the skin
+comes off again, the stolen head bursts, and its own is below: the skull of a dog with somebody's hair.
 
-Then it acts like a player. It runs up to you and crouches to say hello, copies your crouching and jumping, punches you and
-runs, hits trees, throws you a present, writes in the chat, or runs ahead and waits for you to follow.
+**Whom it copies**, never the same one twice in a row: somebody who is far away, or else somebody who played in this world before and is
+offline now, or else somebody close by. If nobody else ever played here, it is a stranger, and one time in four it is you.
+
+**It hides from the one it copied.** When they look at it, it gets out of their sight, and may change its face there. It only goes
+for others. If it is you, and you are alone, it follows you out of sight: behind trees, in your steps, or standing far away
+until you look.
+
+With everyone else it acts like a player. It runs up to you and crouches to say hello, copies your crouching and jumping,
+punches you and runs, hits trees, throws you a present, writes in the chat, sits down, eats, lies on the ground, knocks on
+doors, and comes closer while you look away. It fights zombies, skeletons and spiders, and runs from creepers.
 
 **What gives it away:** its steps make no sound, trees do not break when it hits them, its bones crack now and then, and
 wolves growl and cats hiss at it.
 
-It takes the skin off when you hit it three times, when you turn your back on it while it is close (after about 25 seconds), or
-after 75 seconds near you. Nearly dead, it runs off and comes back as a player. If it kills you, it takes your skin,
-and waits where you died.
+It takes the skin off when you hit it three times, when you turn your back on it while it is close (after about 25 seconds),
+after 75 seconds near you, or when the one it copied has seen it for too long.
 
-It drops the head it wore half of the time. In `settings.json`, `patience` is the number of seconds, and `chats` how often it
-writes, from 0 to 1.
+**The fight:** claws, a bite, a jump, a leap back, and a tongue that pulls you in from 6 blocks. It runs as fast as you. Below half of its health it flees.
+30 blocks away it puts on another face, heals, and comes back. It does that twice, then it fights to the end. If it
+kills you, it takes your skin, and waits where you died.
+
+It drops the head it wore half of the time. In `settings.json`, `patience` is the number of seconds, `chats` how often it
+writes and `as_you` how often it is you when you are alone, both from 0 to 1.
 
 ## Install
 

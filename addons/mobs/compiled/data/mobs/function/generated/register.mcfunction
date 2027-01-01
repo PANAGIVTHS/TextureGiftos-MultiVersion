@@ -1690,195 +1690,328 @@ data modify storage phantom:registry actions."mobs:thresh/5" set value {required
 # scarecrow.phantom:43
 data modify storage phantom:registry actions."mobs:thresh" set value {required:["enemy"],defaults:{},who:"enemy",do:[{do:"mobs:calm_arms"},{do:"mobs:thresh/1",bind:[{to:"enemy",from:"enemy"}],if:{check:"phantom:near_who",range:2.7,bind:[{to:"target",from:"enemy"}]},else:{do:"mobs:thresh/5",bind:[{to:"enemy",from:"enemy"}]}}]}
 data modify storage phantom:registry jobs."thresh" set value {task:"mobs:thresh"}
-# skinwalker.phantom:11
+# skinwalker.phantom:12
 data modify storage phantom:registry actions."mobs:skinwalker/1" set value {required:[],defaults:{},do:[{do:"mobs:shed_skin",enemy:"@p[gamemode=!creative,gamemode=!spectator]"}]}
-# skinwalker.phantom:13
-data modify storage phantom:registry actions."mobs:skinwalker/2" set value {required:[],defaults:{},do:[{do:"mobs:play_along",bind:[{to:"attacker",from:"it"}]}]}
-# skinwalker.phantom:15
-data modify storage phantom:registry actions."mobs:skinwalker/3" set value {required:[],defaults:{},do:[{do:"mobs:shed_skin",enemy:"@p[gamemode=!creative,gamemode=!spectator]"}]}
+# skinwalker.phantom:14
+data modify storage phantom:registry actions."mobs:skinwalker/2" set value {required:[],defaults:{},do:[{do:"mobs:fend_off",bind:[{to:"monster",from:"it"}]}]}
+# skinwalker.phantom:16
+data modify storage phantom:registry actions."mobs:skinwalker/3" set value {required:[],defaults:{},do:[{do:"mobs:slip_away",bind:[{to:"owner",from:"original"}]}]}
 # skinwalker.phantom:18
-data modify storage phantom:registry actions."mobs:skinwalker/5" set value {required:[],defaults:{},do:[{do:"mobs:act_human",enemy:"@p[gamemode=!creative,gamemode=!spectator]",if:{test:"if entity @a[gamemode=!creative,gamemode=!spectator,distance=..48]"},else:{do:"mobs:pass_time"}}]}
-# skinwalker.phantom:23
-data modify storage phantom:registry actions."mobs:skinwalker/6" set value {required:[],defaults:{},do:[{do:"mobs:dress_up",enemy:"@p[gamemode=!creative,gamemode=!spectator]",if:{test:"if entity @a[gamemode=!creative,gamemode=!spectator,distance=..48]"},else:{do:"std:wander",pace:"walk",range:10,timeout:160,lasts:160}}]}
-# skinwalker.phantom:17
-data modify storage phantom:registry actions."mobs:skinwalker/4" set value {required:[],defaults:{},do:[{do:"mobs:skinwalker/5",if:{test:"if entity @s[tag=mobs.disguised]"},else:{do:"mobs:skinwalker/6"}}],loop:1b}
-# skinwalker.phantom:10
-data modify storage phantom:registry actions."mobs:skinwalker" set value {required:[],defaults:{},when:[{if:{all:[{test:"if score @s mobs.rest matches 1.."},{check:"phantom:exists",target:"@a[gamemode=!creative,gamemode=!spectator,distance=..48]"}]},do:{do:"mobs:skinwalker/1"}},{if:{all:[{check:"phantom:hurt",by:"@e[tag=!phantom_driver,tag=!phantom_body]"},{test:"if score @s mobs.gait matches 3"}]},do:{do:"mobs:skinwalker/2",bind:[{to:"it",from:"it"}]}},{if:{all:[{check:"phantom:hurt",by:"@e[tag=!phantom_driver,tag=!phantom_body]"},{check:"phantom:exists",target:"@a[gamemode=!creative,gamemode=!spectator,distance=..48]"}]},do:{do:"mobs:skinwalker/3"}}],do:[{do:"mobs:skinwalker/4"}]}
+data modify storage phantom:registry actions."mobs:skinwalker/4" set value {required:[],defaults:{},do:[{do:"mobs:play_along",bind:[{to:"attacker",from:"it"}]}]}
+# skinwalker.phantom:20
+data modify storage phantom:registry actions."mobs:skinwalker/5" set value {required:[],defaults:{},do:[{do:"mobs:shed_skin",enemy:"@p[gamemode=!creative,gamemode=!spectator]"}]}
+# skinwalker.phantom:22
+data modify storage phantom:registry actions."mobs:skinwalker/6" set value {required:[],defaults:{},do:[{do:"mobs:get_away",far:9,bind:[{to:"enemy",from:"it"}],timeout:40,lasts:40}]}
+# skinwalker.phantom:24
+data modify storage phantom:registry actions."mobs:skinwalker/7" set value {required:[],defaults:{},do:[{do:"mobs:fend_off",bind:[{to:"monster",from:"it"}]}]}
+# skinwalker.phantom:30
+data modify storage phantom:registry actions."mobs:skinwalker/10" set value {required:[],defaults:{},do:[{do:"mobs:stalk_closely",bind:[{to:"owner",from:"original"}],if:{check:"phantom:near",range:60,bind:[{to:"pos",from:"original"}]},else:{do:"mobs:pass_time"}}]}
+# skinwalker.phantom:27
+data modify storage phantom:registry actions."mobs:skinwalker/9" set value {required:[],defaults:{},do:[{do:"mobs:act_human",bind:[{to:"enemy",from:"prey"}],if:{check:"phantom:near",range:56,bind:[{to:"pos",from:"prey"}]},else:{do:"mobs:skinwalker/10"}}]}
+# skinwalker.phantom:34
+data modify storage phantom:registry actions."mobs:skinwalker/11" set value {required:[],defaults:{},do:[{do:"mobs:dress_up",enemy:"@p[gamemode=!creative,gamemode=!spectator]",if:{test:"if entity @a[gamemode=!creative,gamemode=!spectator,distance=..48]"},else:{do:"std:wander",pace:"walk",range:10,timeout:160,lasts:160}}]}
+# skinwalker.phantom:26
+data modify storage phantom:registry actions."mobs:skinwalker/8" set value {required:[],defaults:{},do:[{do:"mobs:skinwalker/9",if:{test:"if entity @s[tag=mobs.disguised]"},else:{do:"mobs:skinwalker/11"}}],loop:1b}
+# skinwalker.phantom:11
+data modify storage phantom:registry actions."mobs:skinwalker" set value {required:[],defaults:{},when:[{if:{all:[{test:"if score @s mobs.rest matches 1.."},{check:"phantom:exists",target:"@a[gamemode=!creative,gamemode=!spectator,distance=..48]"}]},do:{do:"mobs:skinwalker/1"}},{if:{all:[{check:"phantom:hurt",by:"@e[type=#mobs:skinwalker_fights,tag=!phantom_driver,tag=!phantom_body]"},{test:"if score @s mobs.gait matches 3"}]},do:{do:"mobs:skinwalker/2",bind:[{to:"it",from:"it"}]}},{if:{test:"if score @s mobs.caught matches 2.. if score @s mobs.gait matches 3"},do:{do:"mobs:skinwalker/3"}},{if:{all:[{check:"phantom:hurt",by:"@e[tag=!phantom_driver,tag=!phantom_body]"},{test:"if score @s mobs.gait matches 3"}]},do:{do:"mobs:skinwalker/4",bind:[{to:"it",from:"it"}]}},{if:{all:[{check:"phantom:hurt",by:"@e[tag=!phantom_driver,tag=!phantom_body]"},{check:"phantom:exists",target:"@a[gamemode=!creative,gamemode=!spectator,distance=..48]"}]},do:{do:"mobs:skinwalker/5"}},{if:{all:[{check:"phantom:exists",target:"@e[type=creeper,distance=..5,tag=!phantom_driver,tag=!phantom_body]"},{test:"if score @s mobs.gait matches 3"}]},do:{do:"mobs:skinwalker/6",bind:[{to:"it",from:"it"}]}},{if:{all:[{check:"phantom:sees",target:"@e[type=#mobs:skinwalker_fights,distance=..9,tag=!phantom_driver,tag=!phantom_body]"},{test:"if score @s mobs.gait matches 3"}]},do:{do:"mobs:skinwalker/7",bind:[{to:"it",from:"it"}]}}],do:[{do:"mobs:skinwalker/8"}]}
 data modify storage phantom:registry jobs."skinwalker" set value {task:"mobs:skinwalker"}
-# skinwalker.phantom:38
+# skinwalker.phantom:49
 data modify storage phantom:registry actions."mobs:dress_up/2" set value {required:[],defaults:{},do:[{do:"phantom:look",ticks:60,bind:[{to:"pos",from:"enemy"}],optional:1b}]}
-# skinwalker.phantom:37
+# skinwalker.phantom:48
 data modify storage phantom:registry actions."mobs:dress_up/1" set value {required:[],defaults:{},do:[{do:"mobs:play",mob:"skinwalker",name:"fold",long:70}],with:[{do:"mobs:dress_up/2",bind:[{to:"enemy",from:"enemy"}]}]}
-# skinwalker.phantom:32
+# skinwalker.phantom:43
 data modify storage phantom:registry actions."mobs:dress_up" set value {required:["enemy"],defaults:{},who:"enemy",do:[{do:"mobs:calm_arms"},{do:"mobs:get_away",far:20,bind:[{to:"enemy",from:"enemy"}],timeout:100,lasts:100,if:{check:"phantom:knows",key:"unmasked_once"}},{do:"phantom:run",command:"function mobs:skinwalker/choose_face"},{do:"mobs:dress_up/1",bind:[{to:"enemy",from:"enemy"}]}]}
 data modify storage phantom:registry jobs."dress_up" set value {task:"mobs:dress_up"}
 data modify storage phantom:registry actions."mobs:generated/run_13" set value {path:"mobs:generated/run_13",required:["enemy"],defaults:{}}
-# skinwalker.phantom:47
+# skinwalker.phantom:58
 data modify storage phantom:registry actions."mobs:shed_skin/3" set value {required:[],defaults:{},do:[{do:"phantom:look",ticks:64,bind:[{to:"pos",from:"enemy"}],optional:1b}]}
-# skinwalker.phantom:46
+# skinwalker.phantom:57
 data modify storage phantom:registry actions."mobs:shed_skin/2" set value {required:[],defaults:{},do:[{do:"mobs:play",mob:"skinwalker",name:"unfold",long:68}],with:[{do:"mobs:shed_skin/3",bind:[{to:"enemy",from:"enemy"}]}]}
-# skinwalker.phantom:45
+# skinwalker.phantom:56
 data modify storage phantom:registry actions."mobs:shed_skin/1" set value {required:[],defaults:{},do:[{do:"mobs:shed_skin/2",bind:[{to:"enemy",from:"enemy"}]}]}
-# skinwalker.phantom:50
+# skinwalker.phantom:61
 data modify storage phantom:registry actions."mobs:shed_skin/5" set value {required:[],defaults:{},do:[{do:"mobs:tear_at",bind:[{to:"enemy",from:"enemy"}],optional:1b,or:{do:"phantom:wait",ticks:2}}],loop:1b,when:[{if:{any:[{check:"mobs:generated/test_1",bind:[{to:"enemy",from:"enemy"}]},{test:"if entity @s[tag=mobs.sated]"}]},until:1b}]}
-# skinwalker.phantom:49
+# skinwalker.phantom:60
 data modify storage phantom:registry actions."mobs:shed_skin/4" set value {required:[],defaults:{},do:[{do:"mobs:shed_skin/5",bind:[{to:"enemy",from:"enemy"}]}],when:[{if:{check:"phantom:is",state:"dead",bind:[{to:"target",from:"enemy"}]},until:1b}]}
 data modify storage phantom:registry checks."mobs:generated/test_14" set value {path:"mobs:generated/test_14",required:["enemy"],defaults:{}}
-# skinwalker.phantom:58
+# skinwalker.phantom:69
 data modify storage phantom:registry actions."mobs:shed_skin/6" set value {required:[],defaults:{},do:[{do:"mobs:dress_up",bind:[{to:"enemy",from:"enemy"}],if:{check:"mobs:generated/test_14",bind:[{to:"enemy",from:"enemy"}]}}]}
-# skinwalker.phantom:40
+# skinwalker.phantom:51
 data modify storage phantom:registry actions."mobs:shed_skin" set value {required:["enemy"],defaults:{},who:"enemy",do:[{do:"mobs:calm_arms"},{do:"phantom:remember",key:"unmasked_once",value:1},{do:"mobs:generated/run_13",bind:[{to:"enemy",from:"enemy"}]},{do:"phantom:run",command:"function mobs:skinwalker/study {as:\"prey\"}"},{do:"mobs:shed_skin/1",bind:[{to:"enemy",from:"enemy"}],if:{test:"if entity @s[tag=mobs.disguised]"}},{do:"phantom:run",command:"function mobs:skinwalker/hunt"},{do:"mobs:shed_skin/4",bind:[{to:"enemy",from:"enemy"}]},{do:"mobs:calm_arms"},{do:"phantom:run",command:"function mobs:skinwalker/is_it_dead"},{do:"mobs:flay_victim",bind:[{to:"victim",from:"enemy"}],if:{test:"if score @s mobs.state matches 1"},else:{do:"mobs:shed_skin/6",bind:[{to:"enemy",from:"enemy"}]}}]}
 data modify storage phantom:registry jobs."shed_skin" set value {task:"mobs:shed_skin"}
-# skinwalker.phantom:65
-data modify storage phantom:registry actions."mobs:tear_at/2" set value {required:[],defaults:{},do:[{do:"phantom:memorize",value:1,in:"shed_once",holds:1,lasts:2400},{do:"mobs:play",mob:"skinwalker",name:"shriek",long:36},{do:"phantom:run",command:"tag @s add mobs.sated"}]}
-# skinwalker.phantom:73
-data modify storage phantom:registry actions."mobs:tear_at/7" set value {required:[],defaults:{},do:[{do:"phantom:look",ticks:8,bind:[{to:"pos",from:"enemy"}]}]}
-# skinwalker.phantom:72
-data modify storage phantom:registry actions."mobs:tear_at/6" set value {required:[],defaults:{},do:[{do:"mobs:play",mob:"skinwalker",name:"bite",long:24}],with:[{do:"mobs:tear_at/7",bind:[{to:"enemy",from:"enemy"}]}]}
-# skinwalker.phantom:71
-data modify storage phantom:registry actions."mobs:tear_at/5" set value {required:[],defaults:{},do:[{do:"mobs:tear_at/6",bind:[{to:"enemy",from:"enemy"}]}]}
-# skinwalker.phantom:76
-data modify storage phantom:registry actions."mobs:tear_at/10" set value {required:[],defaults:{},do:[{do:"phantom:look",ticks:15,bind:[{to:"pos",from:"enemy"}]}]}
-# skinwalker.phantom:75
-data modify storage phantom:registry actions."mobs:tear_at/9" set value {required:[],defaults:{},do:[{do:"mobs:play",mob:"skinwalker",name:"claws",long:24}],with:[{do:"mobs:tear_at/10",bind:[{to:"enemy",from:"enemy"}]}]}
-# skinwalker.phantom:74
-data modify storage phantom:registry actions."mobs:tear_at/8" set value {required:[],defaults:{},do:[{do:"mobs:tear_at/9",bind:[{to:"enemy",from:"enemy"}]}]}
-# skinwalker.phantom:70
-data modify storage phantom:registry actions."mobs:tear_at/4" set value {required:[],defaults:{},do:[{do:"mobs:tear_at/5",bind:[{to:"enemy",from:"enemy"}],if:{check:"phantom:chance",percent:45},else:{do:"mobs:tear_at/8",bind:[{to:"enemy",from:"enemy"}]}},{do:"mobs:strafe",bind:[{to:"enemy",from:"enemy"}],if:{check:"phantom:chance",percent:35},timeout:10,lasts:10}]}
-# skinwalker.phantom:80
-data modify storage phantom:registry actions."mobs:tear_at/14" set value {required:[],defaults:{},do:[{do:"phantom:look",ticks:7,bind:[{to:"pos",from:"enemy"}]}]}
-# skinwalker.phantom:79
-data modify storage phantom:registry actions."mobs:tear_at/13" set value {required:[],defaults:{},do:[{do:"mobs:play",mob:"skinwalker",name:"pounce",long:24}],with:[{do:"mobs:tear_at/14",bind:[{to:"enemy",from:"enemy"}]}]}
-# skinwalker.phantom:78
-data modify storage phantom:registry actions."mobs:tear_at/12" set value {required:[],defaults:{},do:[{do:"mobs:tear_at/13",bind:[{to:"enemy",from:"enemy"}]}]}
 # skinwalker.phantom:81
-data modify storage phantom:registry actions."mobs:tear_at/15" set value {required:[],defaults:{},do:[{do:"mobs:play",mob:"skinwalker",name:"shriek",long:36,if:{all:[{check:"phantom:near_who",range:14,bind:[{to:"target",from:"enemy"}]},{check:"phantom:chance",percent:8}]},else:{do:"mobs:close_on",near_by:2.6,bind:[{to:"enemy",from:"enemy"}],timeout:20,lasts:20}}]}
-# skinwalker.phantom:78
-data modify storage phantom:registry actions."mobs:tear_at/11" set value {required:[],defaults:{},do:[{do:"mobs:tear_at/12",bind:[{to:"enemy",from:"enemy"}],if:{all:[{check:"phantom:near_who",range:8.5,bind:[{to:"target",from:"enemy"}]},{check:"phantom:sees",bind:[{to:"target",from:"enemy"}]},{check:"phantom:chance",percent:55}]},else:{do:"mobs:tear_at/15",bind:[{to:"enemy",from:"enemy"}]}}]}
-# skinwalker.phantom:70
-data modify storage phantom:registry actions."mobs:tear_at/3" set value {required:[],defaults:{},do:[{do:"mobs:tear_at/4",bind:[{to:"enemy",from:"enemy"}],if:{check:"phantom:near_who",range:2.9,bind:[{to:"target",from:"enemy"}]},else:{do:"mobs:tear_at/11",bind:[{to:"enemy",from:"enemy"}]}}]}
-# skinwalker.phantom:65
-data modify storage phantom:registry actions."mobs:tear_at/1" set value {required:[],defaults:{},do:[{do:"mobs:tear_at/2",bind:[{to:"enemy",from:"enemy"}],if:{all:[{check:"phantom:health",below:28},{check:"phantom:knows",key:"shed_once",not:1b}]},else:{do:"mobs:tear_at/3",bind:[{to:"enemy",from:"enemy"}]}}]}
-# skinwalker.phantom:61
-data modify storage phantom:registry actions."mobs:tear_at" set value {required:["enemy"],defaults:{},do:[{do:"mobs:calm_arms"},{do:"phantom:run",command:"tag @s add mobs.sated",if:{check:"phantom:near_who",range:36,bind:[{to:"target",from:"enemy"}],not:1b},else:{do:"mobs:tear_at/1",bind:[{to:"enemy",from:"enemy"}]}}]}
-data modify storage phantom:registry jobs."tear_at" set value {task:"mobs:tear_at"}
-# skinwalker.phantom:95
-data modify storage phantom:registry actions."mobs:flay_victim/2" set value {required:[],defaults:{},do:[{do:"phantom:press",keys:{crouch:1b},timeout:3,lasts:3},{do:"phantom:wait",ticks:3}]}
-# skinwalker.phantom:93
-data modify storage phantom:registry actions."mobs:flay_victim/1" set value {required:[],defaults:{},do:[{do:"std:look_around",timeout:40,lasts:80},{do:"mobs:flay_victim/2",bind:[{to:"victim",from:"victim"}]},{do:"mobs:flay_victim/2",bind:[{to:"victim",from:"victim"}]},{do:"mobs:flay_victim/2",bind:[{to:"victim",from:"victim"}]},{do:"phantom:goto",pace:"walk",pick:[{to:"pos",place:"phantom:random",range:3,bind:[{to:"near",from:"grave"}]}],timeout:60,optional:1b}]}
+data modify storage phantom:registry actions."mobs:tear_at/6" set value {required:[],defaults:{},do:[{do:"phantom:look",ticks:8,bind:[{to:"pos",from:"enemy"}]}]}
+# skinwalker.phantom:80
+data modify storage phantom:registry actions."mobs:tear_at/5" set value {required:[],defaults:{},do:[{do:"mobs:play",mob:"skinwalker",name:"bite",long:24}],with:[{do:"mobs:tear_at/6",bind:[{to:"enemy",from:"enemy"}]}]}
+# skinwalker.phantom:79
+data modify storage phantom:registry actions."mobs:tear_at/4" set value {required:[],defaults:{},do:[{do:"mobs:tear_at/5",bind:[{to:"enemy",from:"enemy"}]}]}
+# skinwalker.phantom:84
+data modify storage phantom:registry actions."mobs:tear_at/9" set value {required:[],defaults:{},do:[{do:"phantom:look",ticks:15,bind:[{to:"pos",from:"enemy"}]}]}
+# skinwalker.phantom:83
+data modify storage phantom:registry actions."mobs:tear_at/8" set value {required:[],defaults:{},do:[{do:"mobs:play",mob:"skinwalker",name:"claws",long:24}],with:[{do:"mobs:tear_at/9",bind:[{to:"enemy",from:"enemy"}]}]}
+# skinwalker.phantom:82
+data modify storage phantom:registry actions."mobs:tear_at/7" set value {required:[],defaults:{},do:[{do:"mobs:tear_at/8",bind:[{to:"enemy",from:"enemy"}]}]}
 # skinwalker.phantom:87
+data modify storage phantom:registry actions."mobs:tear_at/12" set value {required:[],defaults:{},do:[{do:"phantom:look",ticks:12,bind:[{to:"pos",from:"enemy"}]}]}
+# skinwalker.phantom:86
+data modify storage phantom:registry actions."mobs:tear_at/11" set value {required:[],defaults:{},do:[{do:"mobs:play",mob:"skinwalker",name:"leap",long:16}],with:[{do:"mobs:tear_at/12",bind:[{to:"enemy",from:"enemy"}]}]}
+# skinwalker.phantom:85
+data modify storage phantom:registry actions."mobs:tear_at/10" set value {required:[],defaults:{},do:[{do:"mobs:tear_at/11",bind:[{to:"enemy",from:"enemy"}]}]}
+# skinwalker.phantom:88
+data modify storage phantom:registry actions."mobs:tear_at/13" set value {required:[],defaults:{},do:[{do:"mobs:strafe",bind:[{to:"enemy",from:"enemy"}],if:{check:"phantom:chance",percent:35},timeout:10,lasts:10}]}
+# skinwalker.phantom:78
+data modify storage phantom:registry actions."mobs:tear_at/3" set value {required:[],defaults:{},do:[{do:"mobs:tear_at/4",bind:[{to:"enemy",from:"enemy"}],if:{check:"phantom:chance",percent:45},else:{do:"mobs:tear_at/7",bind:[{to:"enemy",from:"enemy"}]}},{do:"mobs:tear_at/10",bind:[{to:"enemy",from:"enemy"}],if:{check:"phantom:chance",percent:30},else:{do:"mobs:tear_at/13",bind:[{to:"enemy",from:"enemy"}]}}]}
+# skinwalker.phantom:92
+data modify storage phantom:registry actions."mobs:tear_at/17" set value {required:[],defaults:{},do:[{do:"phantom:look",ticks:8,bind:[{to:"pos",from:"enemy"}]}]}
+# skinwalker.phantom:91
+data modify storage phantom:registry actions."mobs:tear_at/16" set value {required:[],defaults:{},do:[{do:"mobs:play",mob:"skinwalker",name:"lash",long:26}],with:[{do:"mobs:tear_at/17",bind:[{to:"enemy",from:"enemy"}]}]}
+# skinwalker.phantom:90
+data modify storage phantom:registry actions."mobs:tear_at/15" set value {required:[],defaults:{},do:[{do:"mobs:tear_at/16",bind:[{to:"enemy",from:"enemy"}]}]}
+# skinwalker.phantom:95
+data modify storage phantom:registry actions."mobs:tear_at/21" set value {required:[],defaults:{},do:[{do:"phantom:look",ticks:7,bind:[{to:"pos",from:"enemy"}]}]}
+# skinwalker.phantom:94
+data modify storage phantom:registry actions."mobs:tear_at/20" set value {required:[],defaults:{},do:[{do:"mobs:play",mob:"skinwalker",name:"pounce",long:24}],with:[{do:"mobs:tear_at/21",bind:[{to:"enemy",from:"enemy"}]}]}
+# skinwalker.phantom:93
+data modify storage phantom:registry actions."mobs:tear_at/19" set value {required:[],defaults:{},do:[{do:"mobs:tear_at/20",bind:[{to:"enemy",from:"enemy"}]}]}
+# skinwalker.phantom:98
+data modify storage phantom:registry actions."mobs:tear_at/23" set value {required:[],defaults:{},do:[{do:"mobs:play",mob:"skinwalker",name:"shriek",long:36,if:{all:[{check:"phantom:near_who",range:14,bind:[{to:"target",from:"enemy"}]},{check:"phantom:chance",percent:6}]},else:{do:"mobs:close_on",near_by:2.6,bind:[{to:"enemy",from:"enemy"}],timeout:20,lasts:20}}]}
+# skinwalker.phantom:96
+data modify storage phantom:registry actions."mobs:tear_at/22" set value {required:[],defaults:{},do:[{do:"mobs:prowl_around",bind:[{to:"enemy",from:"enemy"}],if:{all:[{check:"phantom:near_who",range:12,bind:[{to:"target",from:"enemy"}]},{check:"phantom:sees",bind:[{to:"target",from:"enemy"}]},{check:"phantom:chance",percent:25}]},else:{do:"mobs:tear_at/23",bind:[{to:"enemy",from:"enemy"}]}}]}
+# skinwalker.phantom:93
+data modify storage phantom:registry actions."mobs:tear_at/18" set value {required:[],defaults:{},do:[{do:"mobs:tear_at/19",bind:[{to:"enemy",from:"enemy"}],if:{all:[{check:"phantom:near_who",range:8.5,bind:[{to:"target",from:"enemy"}]},{check:"phantom:sees",bind:[{to:"target",from:"enemy"}]},{check:"phantom:chance",percent:50}]},else:{do:"mobs:tear_at/22",bind:[{to:"enemy",from:"enemy"}]}}]}
+# skinwalker.phantom:90
+data modify storage phantom:registry actions."mobs:tear_at/14" set value {required:[],defaults:{},do:[{do:"mobs:tear_at/15",bind:[{to:"enemy",from:"enemy"}],if:{all:[{check:"phantom:near_who",range:6.3,bind:[{to:"target",from:"enemy"}]},{check:"phantom:sees",bind:[{to:"target",from:"enemy"}]},{check:"phantom:chance",percent:35}]},else:{do:"mobs:tear_at/18",bind:[{to:"enemy",from:"enemy"}]}}]}
+# skinwalker.phantom:78
+data modify storage phantom:registry actions."mobs:tear_at/2" set value {required:[],defaults:{},do:[{do:"mobs:tear_at/3",bind:[{to:"enemy",from:"enemy"}],if:{check:"phantom:near_who",range:2.9,bind:[{to:"target",from:"enemy"}]},else:{do:"mobs:tear_at/14",bind:[{to:"enemy",from:"enemy"}]}}]}
+# skinwalker.phantom:76
+data modify storage phantom:registry actions."mobs:tear_at/1" set value {required:[],defaults:{},do:[{do:"mobs:run_off",bind:[{to:"enemy",from:"enemy"}],if:{all:[{check:"phantom:health",below:35},{test:"if score @s mobs.escapes matches ..1"}]},else:{do:"mobs:tear_at/2",bind:[{to:"enemy",from:"enemy"}]}}]}
+# skinwalker.phantom:72
+data modify storage phantom:registry actions."mobs:tear_at" set value {required:["enemy"],defaults:{},do:[{do:"mobs:calm_arms"},{do:"phantom:run",command:"tag @s add mobs.sated",if:{check:"phantom:near_who",range:40,bind:[{to:"target",from:"enemy"}],not:1b},else:{do:"mobs:tear_at/1",bind:[{to:"enemy",from:"enemy"}]}}]}
+data modify storage phantom:registry jobs."tear_at" set value {task:"mobs:tear_at"}
+# skinwalker.phantom:108
+data modify storage phantom:registry actions."mobs:prowl_around/2" set value {required:[],defaults:{},do:[{do:"phantom:press",keys:{sprint:1b},bind:[{to:"more",from:"own_mobs_prowl_around_side"}],timeout:32,lasts:32}]}
+# skinwalker.phantom:107
+data modify storage phantom:registry actions."mobs:prowl_around/1" set value {required:[],defaults:{},do:[{do:"phantom:look",ticks:32,bind:[{to:"pos",from:"enemy"}]}],with:[{do:"mobs:prowl_around/2",bind:[{to:"enemy",from:"enemy"}]}]}
+# skinwalker.phantom:104
+data modify storage phantom:registry actions."mobs:prowl_around" set value {required:["enemy"],defaults:{},do:[{do:"phantom:remember",key:"own_mobs_prowl_around_side",value:{left:1b}},{do:"phantom:remember",key:"own_mobs_prowl_around_side",value:{right:1b},if:{check:"phantom:chance",percent:50}},{do:"mobs:prowl_around/1",bind:[{to:"enemy",from:"enemy"}]}],own:["own_mobs_prowl_around_side"]}
+data modify storage phantom:registry jobs."prowl_around" set value {task:"mobs:prowl_around"}
+# skinwalker.phantom:115
+data modify storage phantom:registry actions."mobs:run_off/2" set value {required:[],defaults:{},do:[{do:"phantom:look",ticks:10,bind:[{to:"pos",from:"enemy"}]}]}
+# skinwalker.phantom:114
+data modify storage phantom:registry actions."mobs:run_off/1" set value {required:[],defaults:{},do:[{do:"mobs:play",mob:"skinwalker",name:"leap",long:16}],with:[{do:"mobs:run_off/2",bind:[{to:"enemy",from:"enemy"}]}]}
+# skinwalker.phantom:122
+data modify storage phantom:registry actions."mobs:run_off/7" set value {required:[],defaults:{},do:[{do:"phantom:look",ticks:15,bind:[{to:"pos",from:"enemy"}]}]}
+# skinwalker.phantom:121
+data modify storage phantom:registry actions."mobs:run_off/6" set value {required:[],defaults:{},do:[{do:"mobs:play",mob:"skinwalker",name:"claws",long:24}],with:[{do:"mobs:run_off/7",bind:[{to:"enemy",from:"enemy"}]}]}
+# skinwalker.phantom:120
+data modify storage phantom:registry actions."mobs:run_off/5" set value {required:[],defaults:{},do:[{do:"mobs:run_off/6",bind:[{to:"enemy",from:"enemy"}]}]}
+# skinwalker.phantom:117
+data modify storage phantom:registry actions."mobs:run_off/4" set value {required:[],defaults:{},do:[{do:"phantom:goto",pace:"chase",range:3,pick:[{to:"pos",place:"phantom:away",range:32,bind:[{to:"target",from:"enemy"}]}],timeout:100,optional:1b,or:{do:"mobs:get_away",far:30,bind:[{to:"enemy",from:"enemy"}],timeout:50,lasts:50}},{do:"mobs:run_off/5",bind:[{to:"enemy",from:"enemy"}],if:{check:"phantom:near_who",range:3.2,bind:[{to:"target",from:"enemy"}]}}]}
+# skinwalker.phantom:116
+data modify storage phantom:registry actions."mobs:run_off/3" set value {required:[],defaults:{},do:[{do:"mobs:run_off/4",bind:[{to:"enemy",from:"enemy"}],if:{check:"phantom:near_who",range:30,bind:[{to:"target",from:"enemy"}]}}]}
+# skinwalker.phantom:112
+data modify storage phantom:registry actions."mobs:run_off" set value {required:["enemy"],defaults:{},do:[{do:"phantom:run",command:"scoreboard players add @s mobs.escapes 1"},{do:"mobs:run_off/1",bind:[{to:"enemy",from:"enemy"}]},{do:"mobs:run_off/3",bind:[{to:"enemy",from:"enemy"}]},{do:"mobs:run_off/3",bind:[{to:"enemy",from:"enemy"}]},{do:"mobs:run_off/3",bind:[{to:"enemy",from:"enemy"}]},{do:"mobs:run_off/3",bind:[{to:"enemy",from:"enemy"}]},{do:"phantom:run",command:"tag @s add mobs.sated",if:{check:"phantom:near_who",range:18,bind:[{to:"target",from:"enemy"}],not:1b}}]}
+data modify storage phantom:registry jobs."run_off" set value {task:"mobs:run_off"}
+# skinwalker.phantom:135
+data modify storage phantom:registry actions."mobs:flay_victim/2" set value {required:[],defaults:{},do:[{do:"phantom:press",keys:{crouch:1b},timeout:3,lasts:3},{do:"phantom:wait",ticks:3}]}
+# skinwalker.phantom:133
+data modify storage phantom:registry actions."mobs:flay_victim/1" set value {required:[],defaults:{},do:[{do:"std:look_around",timeout:40,lasts:80},{do:"mobs:flay_victim/2",bind:[{to:"victim",from:"victim"}]},{do:"mobs:flay_victim/2",bind:[{to:"victim",from:"victim"}]},{do:"mobs:flay_victim/2",bind:[{to:"victim",from:"victim"}]},{do:"phantom:goto",pace:"walk",pick:[{to:"pos",place:"phantom:random",range:3,bind:[{to:"near",from:"grave"}]}],timeout:60,optional:1b}]}
+# skinwalker.phantom:127
 data modify storage phantom:registry actions."mobs:flay_victim" set value {required:["victim"],defaults:{},who:"victim",do:[{do:"phantom:memorize",bind:[{to:"value",from:"victim"}],in:"killed",holds:8,keep:1b},{do:"mobs:play",mob:"skinwalker",name:"flay",long:60},{do:"phantom:run",command:"function mobs:skinwalker/take_skin"},{do:"mobs:play",mob:"skinwalker",name:"fold",long:70},{do:"phantom:remember_place",key:"grave",pos:"~ ~ ~"},{do:"mobs:flay_victim/1",bind:[{to:"victim",from:"victim"}]},{do:"mobs:flay_victim/1",bind:[{to:"victim",from:"victim"}]},{do:"mobs:flay_victim/1",bind:[{to:"victim",from:"victim"}]}]}
 data modify storage phantom:registry jobs."flay_victim" set value {task:"mobs:flay_victim"}
-# skinwalker.phantom:103
+# skinwalker.phantom:147
+data modify storage phantom:registry actions."mobs:slip_away/1" set value {required:[],defaults:{},do:[{do:"phantom:remember_place",key:"own_mobs_slip_away_spot",pick:[{to:"pos",place:"phantom:position",target:"@e[type=marker,tag=mobs.hideout,limit=1,sort=nearest,distance=..40,tag=!phantom_driver,tag=!phantom_body]"}]},{do:"phantom:goto",pace:"sprint",range:1,bind:[{to:"pos",from:"own_mobs_slip_away_spot"}],timeout:140}]}
+# skinwalker.phantom:143
+data modify storage phantom:registry actions."mobs:slip_away" set value {required:["owner"],defaults:{},do:[{do:"phantom:look",ticks:10,to:28,bind:[{to:"pos",from:"owner"}],if:{all:[{check:"phantom:chance",percent:40},{check:"phantom:near_who",range:12,bind:[{to:"target",from:"owner"}],not:1b}]}},{do:"phantom:run",command:"function mobs:skinwalker/hide/find"},{do:"mobs:slip_away/1",bind:[{to:"owner",from:"owner"}],optional:1b,or:{do:"mobs:get_away",far:28,bind:[{to:"enemy",from:"owner"}],timeout:80,lasts:80}},{do:"phantom:run",command:"scoreboard players set @s mobs.caught 0"},{do:"phantom:wait",ticks:30,to:60},{do:"mobs:another_face",if:{all:[{test:"if score @s mobs.caught matches 0"},{check:"phantom:chance",percent:45},{test:"unless entity @a[gamemode=!spectator,distance=..14]"}]}}],own:["own_mobs_slip_away_spot"]}
+data modify storage phantom:registry jobs."slip_away" set value {task:"mobs:slip_away"}
+# skinwalker.phantom:158
+data modify storage phantom:registry actions."mobs:another_face" set value {required:[],defaults:{},do:[{do:"phantom:run",command:"function mobs:skinwalker/swap"},{do:"phantom:run",command:"function mobs:skinwalker/choose_face"},{do:"mobs:play",mob:"skinwalker",name:"fold",long:70}]}
+data modify storage phantom:registry jobs."another_face" set value {task:"mobs:another_face"}
+# skinwalker.phantom:165
+data modify storage phantom:registry actions."mobs:stalk_closely/1" set value {required:[],defaults:{},do:[{do:"mobs:now_and_then",bind:[{to:"act.values.enemy",from:"owner"}],act:{topic:"mobs:peek_from_tree",name:"peek_from_tree",job:1b,values:{},who:"enemy"}},{do:"mobs:now_and_then",bind:[{to:"act.values.enemy",from:"owner"}],act:{topic:"mobs:creep_up",name:"creep_up",job:1b,values:{},who:"enemy"}},{do:"mobs:now_and_then",bind:[{to:"act.values.enemy",from:"owner"}],act:{topic:"mobs:walk_behind",name:"walk_behind",job:1b,values:{},who:"enemy"}},{do:"mobs:now_and_then",act:{topic:"mobs:knock_on_door",name:"knock_on_door",job:1b,values:{}}},{do:"mobs:now_and_then",bind:[{to:"act.values.owner",from:"owner"}],act:{topic:"mobs:stand_far_off",name:"stand_far_off",job:1b,values:{},who:"owner"}},{do:"mobs:now_and_then",act:{topic:"mobs:chop_air",name:"chop_air",job:1b,values:{}}},{do:"mobs:now_and_then",act:{topic:"mobs:lie_there",name:"lie_there",job:1b,values:{}}},{do:"std:wander",pace:"walk",range:20,pick:[{to:"pos",place:"phantom:position",bind:[{to:"target",from:"owner"}]}],timeout:60,lasts:100,if:{check:"phantom:chance",percent:40}}],loop:1b,when:[{if:{any:[{check:"phantom:near",range:48,bind:[{to:"pos",from:"prey"}]},{check:"phantom:near_who",range:64,bind:[{to:"target",from:"owner"}],not:1b},{test:"unless entity @s[tag=mobs.disguised]"}]},until:1b}]}
+# skinwalker.phantom:164
+data modify storage phantom:registry actions."mobs:stalk_closely" set value {required:["owner"],defaults:{},do:[{do:"mobs:stalk_closely/1",bind:[{to:"owner",from:"owner"}]}]}
+data modify storage phantom:registry jobs."stalk_closely" set value {task:"mobs:stalk_closely"}
+# skinwalker.phantom:178
+data modify storage phantom:registry actions."mobs:stand_far_off/1" set value {required:[],defaults:{},do:[{do:"phantom:goto",pace:"sprint",range:2,pick:[{to:"pos",place:"phantom:away",range:14,bind:[{to:"target",from:"owner"}]}],timeout:120,optional:1b}]}
+# skinwalker.phantom:177
+data modify storage phantom:registry actions."mobs:stand_far_off" set value {required:["owner"],defaults:{},do:[{do:"mobs:stand_far_off/1",bind:[{to:"owner",from:"owner"}],if:{check:"phantom:near_who",range:16,bind:[{to:"target",from:"owner"}]}},{do:"phantom:look",ticks:80,to:160,bind:[{to:"pos",from:"owner"}]}]}
+data modify storage phantom:registry jobs."stand_far_off" set value {task:"mobs:stand_far_off"}
+# skinwalker.phantom:185
 data modify storage phantom:registry actions."mobs:pass_time/1" set value {required:[],defaults:{},do:[{do:"mobs:chop_air",optional:1b}]}
-# skinwalker.phantom:107
+# skinwalker.phantom:189
 data modify storage phantom:registry actions."mobs:pass_time/3" set value {required:[],defaults:{},do:[{do:"std:wander",pace:"walk",range:8,timeout:100,lasts:100},{do:"std:look_around",timeout:40,lasts:100}]}
-# skinwalker.phantom:105
+# skinwalker.phantom:187
 data modify storage phantom:registry actions."mobs:pass_time/2" set value {required:[],defaults:{},do:[{do:"std:wander",pace:"chase",range:14,timeout:120,lasts:120,if:{check:"phantom:chance",percent:50},else:{do:"mobs:pass_time/3"}}]}
-# skinwalker.phantom:102
+# skinwalker.phantom:184
 data modify storage phantom:registry actions."mobs:pass_time" set value {required:[],defaults:{},do:[{do:"mobs:pass_time/1",if:{check:"phantom:chance",percent:35},else:{do:"mobs:pass_time/2"}}]}
 data modify storage phantom:registry jobs."pass_time" set value {task:"mobs:pass_time"}
-# skinwalker.phantom:114
-data modify storage phantom:registry actions."mobs:act_human/1" set value {required:[],defaults:{},do:[{do:"mobs:come_over",bind:[{to:"enemy",from:"enemy"}],if:{check:"phantom:near_who",range:14,bind:[{to:"target",from:"enemy"}],not:1b}},{do:"mobs:now_and_then",bind:[{to:"act.values.enemy",from:"enemy"}],act:{topic:"mobs:lead_away",name:"lead_away",job:1b,values:{},who:"enemy"},if:{check:"phantom:in",in:"killed",bind:[{to:"value",from:"enemy"}]}},{do:"mobs:now_and_then",bind:[{to:"act.values.enemy",from:"enemy"}],act:{topic:"mobs:wave_at",name:"wave_at",job:1b,values:{},who:"enemy"}},{do:"mobs:now_and_then",bind:[{to:"act.values.enemy",from:"enemy"}],act:{topic:"mobs:copycat",name:"copycat",job:1b,values:{},who:"enemy"}},{do:"mobs:now_and_then",bind:[{to:"act.values.enemy",from:"enemy"}],act:{topic:"mobs:hop_about",name:"hop_about",job:1b,values:{},who:"enemy"}},{do:"mobs:now_and_then",bind:[{to:"act.values.enemy",from:"enemy"}],act:{topic:"mobs:punch_and_run",name:"punch_and_run",job:1b,values:{},who:"enemy"}},{do:"mobs:now_and_then",act:{topic:"mobs:chop_air",name:"chop_air",job:1b,values:{}}},{do:"mobs:now_and_then",bind:[{to:"act.values.enemy",from:"enemy"}],act:{topic:"mobs:tag_along",name:"tag_along",job:1b,values:{},who:"enemy"}},{do:"mobs:now_and_then",bind:[{to:"act.values.enemy",from:"enemy"}],act:{topic:"mobs:lead_away",name:"lead_away",job:1b,values:{},who:"enemy"}},{do:"mobs:now_and_then",bind:[{to:"act.values.enemy",from:"enemy"}],act:{topic:"mobs:bring_present",name:"bring_present",job:1b,values:{},who:"enemy"}},{do:"mobs:now_and_then",bind:[{to:"act.values.enemy",from:"enemy"}],act:{topic:"mobs:stand_staring",name:"stand_staring",job:1b,values:{},who:"enemy"}},{do:"mobs:now_and_then",bind:[{to:"act.values.enemy",from:"enemy"}],act:{topic:"mobs:breathe_on",name:"breathe_on",job:1b,values:{},who:"enemy"}},{do:"std:wander",pace:"walk",range:8,pick:[{to:"pos",place:"phantom:position",bind:[{to:"target",from:"enemy"}]}],timeout:40,lasts:100,if:{check:"phantom:chance",percent:40}}],loop:1b,when:[{if:{any:[{check:"mobs:generated/test_1",bind:[{to:"enemy",from:"enemy"}]},{check:"phantom:near_who",range:56,bind:[{to:"target",from:"enemy"}],not:1b},{test:"unless entity @s[tag=mobs.disguised]"}]},until:1b}]}
-# skinwalker.phantom:113
+# skinwalker.phantom:196
+data modify storage phantom:registry actions."mobs:act_human/1" set value {required:[],defaults:{},do:[{do:"mobs:come_over",bind:[{to:"enemy",from:"enemy"}],if:{check:"phantom:near_who",range:14,bind:[{to:"target",from:"enemy"}],not:1b}},{do:"mobs:now_and_then",bind:[{to:"act.values.enemy",from:"enemy"}],act:{topic:"mobs:lead_away",name:"lead_away",job:1b,values:{},who:"enemy"},if:{check:"phantom:in",in:"killed",bind:[{to:"value",from:"enemy"}]}},{do:"mobs:now_and_then",bind:[{to:"act.values.enemy",from:"enemy"}],act:{topic:"mobs:wave_at",name:"wave_at",job:1b,values:{},who:"enemy"}},{do:"mobs:now_and_then",bind:[{to:"act.values.enemy",from:"enemy"}],act:{topic:"mobs:copycat",name:"copycat",job:1b,values:{},who:"enemy"}},{do:"mobs:now_and_then",bind:[{to:"act.values.enemy",from:"enemy"}],act:{topic:"mobs:hop_about",name:"hop_about",job:1b,values:{},who:"enemy"}},{do:"mobs:now_and_then",bind:[{to:"act.values.enemy",from:"enemy"}],act:{topic:"mobs:punch_and_run",name:"punch_and_run",job:1b,values:{},who:"enemy"}},{do:"mobs:now_and_then",act:{topic:"mobs:chop_air",name:"chop_air",job:1b,values:{}}},{do:"mobs:now_and_then",bind:[{to:"act.values.enemy",from:"enemy"}],act:{topic:"mobs:tag_along",name:"tag_along",job:1b,values:{},who:"enemy"}},{do:"mobs:now_and_then",bind:[{to:"act.values.enemy",from:"enemy"}],act:{topic:"mobs:lead_away",name:"lead_away",job:1b,values:{},who:"enemy"}},{do:"mobs:now_and_then",bind:[{to:"act.values.enemy",from:"enemy"}],act:{topic:"mobs:bring_present",name:"bring_present",job:1b,values:{},who:"enemy"}},{do:"mobs:now_and_then",bind:[{to:"act.values.enemy",from:"enemy"}],act:{topic:"mobs:stand_staring",name:"stand_staring",job:1b,values:{},who:"enemy"}},{do:"mobs:now_and_then",bind:[{to:"act.values.enemy",from:"enemy"}],act:{topic:"mobs:breathe_on",name:"breathe_on",job:1b,values:{},who:"enemy"}},{do:"mobs:now_and_then",bind:[{to:"act.values.enemy",from:"enemy"}],act:{topic:"mobs:creep_up",name:"creep_up",job:1b,values:{},who:"enemy"}},{do:"mobs:now_and_then",bind:[{to:"act.values.enemy",from:"enemy"}],act:{topic:"mobs:peek_from_tree",name:"peek_from_tree",job:1b,values:{},who:"enemy"}},{do:"mobs:now_and_then",bind:[{to:"act.values.enemy",from:"enemy"}],act:{topic:"mobs:walk_behind",name:"walk_behind",job:1b,values:{},who:"enemy"}},{do:"mobs:now_and_then",act:{topic:"mobs:knock_on_door",name:"knock_on_door",job:1b,values:{}}},{do:"mobs:now_and_then",bind:[{to:"act.values.enemy",from:"enemy"}],act:{topic:"mobs:sit_with",name:"sit_with",job:1b,values:{},who:"enemy"}},{do:"mobs:now_and_then",bind:[{to:"act.values.enemy",from:"enemy"}],act:{topic:"mobs:eat_something",name:"eat_something",job:1b,values:{},who:"enemy"}},{do:"mobs:now_and_then",act:{topic:"mobs:turn_in_circles",name:"turn_in_circles",job:1b,values:{}}},{do:"mobs:now_and_then",act:{topic:"mobs:stare_at_sky",name:"stare_at_sky",job:1b,values:{}}},{do:"mobs:now_and_then",act:{topic:"mobs:lie_there",name:"lie_there",job:1b,values:{}}},{do:"std:wander",pace:"walk",range:8,pick:[{to:"pos",place:"phantom:position",bind:[{to:"target",from:"enemy"}]}],timeout:40,lasts:100,if:{check:"phantom:chance",percent:40}}],loop:1b,when:[{if:{any:[{check:"mobs:generated/test_1",bind:[{to:"enemy",from:"enemy"}]},{check:"phantom:near_who",range:60,bind:[{to:"target",from:"enemy"}],not:1b},{test:"unless entity @s[tag=mobs.disguised]"}]},until:1b}]}
+# skinwalker.phantom:195
 data modify storage phantom:registry actions."mobs:act_human" set value {required:["enemy"],defaults:{},who:"enemy",do:[{do:"mobs:act_human/1",bind:[{to:"enemy",from:"enemy"}]}]}
 data modify storage phantom:registry jobs."act_human" set value {task:"mobs:act_human"}
-# skinwalker.phantom:133
-data modify storage phantom:registry actions."mobs:now_and_then/1" set value {required:[],defaults:{},do:[{do:"phantom:memorize",bind:[{to:"value",from:"act"}],in:"done_lately",holds:5,lasts:1400},{do:"phantom:do",bind:[{to:"what",from:"act"}],optional:1b}]}
-# skinwalker.phantom:132
+# skinwalker.phantom:224
+data modify storage phantom:registry actions."mobs:now_and_then/1" set value {required:[],defaults:{},do:[{do:"phantom:memorize",bind:[{to:"value",from:"act"}],in:"done_lately",holds:7,lasts:1600},{do:"phantom:do",bind:[{to:"what",from:"act"}],optional:1b}]}
+# skinwalker.phantom:223
 data modify storage phantom:registry actions."mobs:now_and_then" set value {required:["act"],defaults:{},do:[{do:"mobs:now_and_then/1",bind:[{to:"act",from:"act"}],if:{all:[{check:"phantom:chance",percent:40},{check:"phantom:in",in:"done_lately",bind:[{to:"value",from:"act.name"}],not:1b}]}}]}
 data modify storage phantom:registry jobs."now_and_then" set value {task:"mobs:now_and_then"}
-# skinwalker.phantom:139
+# skinwalker.phantom:230
 data modify storage phantom:registry actions."mobs:crouch_up_down/1" set value {required:[],defaults:{},do:[{do:"phantom:press",keys:{crouch:1b},timeout:3,lasts:3},{do:"phantom:wait",ticks:2,to:4},{do:"phantom:add",by:1,key:"own_mobs_crouch_up_down_done"}],loop:1b,when:[{if:{check:"phantom:compare",key:"own_mobs_crouch_up_down_done",bind:[{to:"is",from:"times"}]},until:1b}]}
-# skinwalker.phantom:137
+# skinwalker.phantom:228
 data modify storage phantom:registry actions."mobs:crouch_up_down" set value {required:[],defaults:{times:4},do:[{do:"phantom:remember",key:"own_mobs_crouch_up_down_done",value:0},{do:"mobs:crouch_up_down/1",bind:[{to:"times",from:"times"}]}],own:["own_mobs_crouch_up_down_done"]}
 data modify storage phantom:registry jobs."crouch_up_down" set value {task:"mobs:crouch_up_down"}
-# skinwalker.phantom:145
+# skinwalker.phantom:236
 data modify storage phantom:registry actions."mobs:come_over" set value {required:["enemy"],defaults:{},do:[{do:"phantom:goto",pace:"chase",range:4,bind:[{to:"pos",from:"enemy"}],timeout:160,optional:1b}]}
 data modify storage phantom:registry jobs."come_over" set value {task:"mobs:come_over"}
-# skinwalker.phantom:151
+# skinwalker.phantom:242
 data modify storage phantom:registry actions."mobs:wave_at/2" set value {required:[],defaults:{},do:[{do:"phantom:wait",ticks:6},{do:"phantom:run",command:"function mobs:skinwalker/say/hello"},{do:"mobs:crouch_up_down",times:5}]}
-# skinwalker.phantom:150
+# skinwalker.phantom:241
 data modify storage phantom:registry actions."mobs:wave_at/1" set value {required:[],defaults:{},do:[{do:"phantom:look",ticks:50,bind:[{to:"pos",from:"enemy"}]}],with:[{do:"mobs:wave_at/2",bind:[{to:"enemy",from:"enemy"}]}]}
-# skinwalker.phantom:148
+# skinwalker.phantom:239
 data modify storage phantom:registry actions."mobs:wave_at" set value {required:["enemy"],defaults:{},do:[{do:"mobs:come_over",bind:[{to:"enemy",from:"enemy"}],if:{check:"phantom:near_who",range:6,bind:[{to:"target",from:"enemy"}],not:1b}},{do:"mobs:wave_at/1",bind:[{to:"enemy",from:"enemy"}]}]}
 data modify storage phantom:registry jobs."wave_at" set value {task:"mobs:wave_at"}
-# skinwalker.phantom:162
+# skinwalker.phantom:253
 data modify storage phantom:registry actions."mobs:copycat/4" set value {required:[],defaults:{},do:[{do:"phantom:press",keys:{jump:1b},if:{check:"phantom:is",state:"jumping",bind:[{to:"target",from:"enemy"}]},else:{do:"phantom:wait",ticks:1}}]}
-# skinwalker.phantom:159
+# skinwalker.phantom:250
 data modify storage phantom:registry actions."mobs:copycat/3" set value {required:[],defaults:{},do:[{do:"phantom:press",keys:{crouch:1b},timeout:3,lasts:3,if:{check:"phantom:is",state:"crouching",bind:[{to:"target",from:"enemy"}]},else:{do:"mobs:copycat/4",bind:[{to:"enemy",from:"enemy"}]}}],loop:1b}
-# skinwalker.phantom:159
+# skinwalker.phantom:250
 data modify storage phantom:registry actions."mobs:copycat/2" set value {required:[],defaults:{},do:[{do:"mobs:copycat/3",bind:[{to:"enemy",from:"enemy"}]}]}
-# skinwalker.phantom:158
+# skinwalker.phantom:249
 data modify storage phantom:registry actions."mobs:copycat/1" set value {required:[],defaults:{},do:[{do:"phantom:look",ticks:140,to:220,bind:[{to:"pos",from:"enemy"}]}],with:[{do:"mobs:copycat/2",bind:[{to:"enemy",from:"enemy"}]}]}
-# skinwalker.phantom:156
+# skinwalker.phantom:247
 data modify storage phantom:registry actions."mobs:copycat" set value {required:["enemy"],defaults:{},do:[{do:"mobs:come_over",bind:[{to:"enemy",from:"enemy"}],if:{check:"phantom:near_who",range:7,bind:[{to:"target",from:"enemy"}],not:1b}},{do:"mobs:copycat/1",bind:[{to:"enemy",from:"enemy"}]}]}
 data modify storage phantom:registry jobs."copycat" set value {task:"mobs:copycat"}
-# skinwalker.phantom:167
+# skinwalker.phantom:258
 data modify storage phantom:registry actions."mobs:hop_about" set value {required:["enemy"],defaults:{},do:[{do:"std:wander",pace:"chase",range:9,pick:[{to:"pos",place:"phantom:position",bind:[{to:"target",from:"enemy"}]}],timeout:80,lasts:140},{do:"phantom:look",ticks:12,bind:[{to:"pos",from:"enemy"}]}]}
 data modify storage phantom:registry jobs."hop_about" set value {task:"mobs:hop_about"}
-# skinwalker.phantom:177
+# skinwalker.phantom:268
 data modify storage phantom:registry actions."mobs:punch_and_run/2" set value {required:[],defaults:{},do:[{do:"phantom:wait",ticks:6},{do:"mobs:crouch_up_down",times:3}]}
-# skinwalker.phantom:176
+# skinwalker.phantom:267
 data modify storage phantom:registry actions."mobs:punch_and_run/1" set value {required:[],defaults:{},do:[{do:"phantom:look",ticks:36,bind:[{to:"pos",from:"enemy"}]}],with:[{do:"mobs:punch_and_run/2",bind:[{to:"enemy",from:"enemy"}]}]}
-# skinwalker.phantom:172
+# skinwalker.phantom:263
 data modify storage phantom:registry actions."mobs:punch_and_run" set value {required:["enemy"],defaults:{},do:[{do:"phantom:goto",pace:"chase",range:2.4,bind:[{to:"pos",from:"enemy"}],timeout:100},{do:"phantom:hit",bind:[{to:"target",from:"enemy"}],timeout:40},{do:"mobs:get_away",far:9,bind:[{to:"enemy",from:"enemy"}],timeout:50,lasts:50},{do:"mobs:punch_and_run/1",bind:[{to:"enemy",from:"enemy"}]}]}
 data modify storage phantom:registry jobs."punch_and_run" set value {task:"mobs:punch_and_run"}
-# skinwalker.phantom:186
+# skinwalker.phantom:277
 data modify storage phantom:registry actions."mobs:chop_air/3" set value {required:[],defaults:{},do:[{do:"phantom:run",command:"function mobs:skinwalker/chop"},{do:"phantom:wait",ticks:5}],loop:1b}
-# skinwalker.phantom:186
+# skinwalker.phantom:277
 data modify storage phantom:registry actions."mobs:chop_air/2" set value {required:[],defaults:{},do:[{do:"mobs:chop_air/3"}]}
-# skinwalker.phantom:185
+# skinwalker.phantom:276
 data modify storage phantom:registry actions."mobs:chop_air/1" set value {required:[],defaults:{},do:[{do:"phantom:look",ticks:60,to:100,bind:[{to:"pos",from:"own_mobs_chop_air_trunk"}]}],with:[{do:"mobs:chop_air/2"}]}
-# skinwalker.phantom:181
+# skinwalker.phantom:272
 data modify storage phantom:registry actions."mobs:chop_air" set value {required:[],defaults:{},do:[{do:"phantom:find",block:"#minecraft:logs"},{do:"phantom:remember",key:"own_mobs_chop_air_trunk",bind:[{to:"value",from:"found"}]},{do:"phantom:goto",range:2.5,bind:[{to:"pos",from:"own_mobs_chop_air_trunk"}],timeout:100},{do:"mobs:chop_air/1"}],own:["own_mobs_chop_air_trunk"]}
 data modify storage phantom:registry jobs."chop_air" set value {task:"mobs:chop_air"}
-# skinwalker.phantom:190
+# skinwalker.phantom:281
 data modify storage phantom:registry actions."mobs:tag_along" set value {required:["enemy"],defaults:{},who:"enemy",do:[{do:"std:follow",pace:"sprint",bind:[{to:"who",from:"enemy"}],timeout:160,lasts:280}]}
 data modify storage phantom:registry jobs."tag_along" set value {task:"mobs:tag_along"}
-# skinwalker.phantom:197
+# skinwalker.phantom:288
 data modify storage phantom:registry actions."mobs:lead_away/2" set value {required:[],defaults:{},do:[{do:"phantom:run",command:"function mobs:skinwalker/say/come"},{do:"mobs:crouch_up_down",times:2}]}
-# skinwalker.phantom:196
+# skinwalker.phantom:287
 data modify storage phantom:registry actions."mobs:lead_away/1" set value {required:[],defaults:{},do:[{do:"phantom:look",ticks:32,bind:[{to:"pos",from:"enemy"}]}],with:[{do:"mobs:lead_away/2",bind:[{to:"enemy",from:"enemy"}]}]}
-# skinwalker.phantom:204
+# skinwalker.phantom:295
 data modify storage phantom:registry actions."mobs:lead_away/7" set value {required:[],defaults:{},do:[{do:"mobs:crouch_up_down",times:2},{do:"phantom:wait",ticks:20}],loop:1b}
-# skinwalker.phantom:203
+# skinwalker.phantom:294
 data modify storage phantom:registry actions."mobs:lead_away/6" set value {required:[],defaults:{},do:[{do:"mobs:lead_away/7",bind:[{to:"enemy",from:"enemy"}]}],when:[{if:{check:"phantom:near_who",range:6,bind:[{to:"target",from:"enemy"}]},until:1b}]}
-# skinwalker.phantom:202
+# skinwalker.phantom:293
 data modify storage phantom:registry actions."mobs:lead_away/5" set value {required:[],defaults:{},do:[{do:"phantom:wait",ticks:10},{do:"mobs:lead_away/6",bind:[{to:"enemy",from:"enemy"}]}]}
-# skinwalker.phantom:201
+# skinwalker.phantom:292
 data modify storage phantom:registry actions."mobs:lead_away/4" set value {required:[],defaults:{},do:[{do:"phantom:look",ticks:100,bind:[{to:"pos",from:"enemy"}]}],with:[{do:"mobs:lead_away/5",bind:[{to:"enemy",from:"enemy"}]}]}
-# skinwalker.phantom:199
+# skinwalker.phantom:290
 data modify storage phantom:registry actions."mobs:lead_away/3" set value {required:[],defaults:{},do:[{do:"phantom:goto",pace:"sprint",range:2,pick:[{to:"pos",place:"phantom:away",range:12,bind:[{to:"target",from:"enemy"}]}],timeout:80,optional:1b},{do:"mobs:lead_away/4",bind:[{to:"enemy",from:"enemy"}]}]}
-# skinwalker.phantom:194
+# skinwalker.phantom:285
 data modify storage phantom:registry actions."mobs:lead_away" set value {required:["enemy"],defaults:{},do:[{do:"mobs:come_over",bind:[{to:"enemy",from:"enemy"}],if:{check:"phantom:near_who",range:6,bind:[{to:"target",from:"enemy"}],not:1b}},{do:"mobs:lead_away/1",bind:[{to:"enemy",from:"enemy"}]},{do:"mobs:lead_away/3",bind:[{to:"enemy",from:"enemy"}]},{do:"mobs:lead_away/3",bind:[{to:"enemy",from:"enemy"}]},{do:"mobs:lead_away/3",bind:[{to:"enemy",from:"enemy"}]}]}
 data modify storage phantom:registry jobs."lead_away" set value {task:"mobs:lead_away"}
-# skinwalker.phantom:208
+# skinwalker.phantom:299
 data modify storage phantom:registry actions."mobs:bring_present" set value {required:["enemy"],defaults:{},do:[{do:"phantom:goto",pace:"sprint",range:3.5,bind:[{to:"pos",from:"enemy"}],timeout:120},{do:"phantom:look",ticks:10,bind:[{to:"pos",from:"enemy"}]},{do:"phantom:run",command:"function mobs:skinwalker/present"},{do:"std:throw",count:1,item:"#mobs:presents",bind:[{to:"who",from:"enemy"}]},{do:"mobs:get_away",far:6,bind:[{to:"enemy",from:"enemy"}],timeout:20,lasts:20},{do:"phantom:look",ticks:20,bind:[{to:"pos",from:"enemy"}]}]}
 data modify storage phantom:registry jobs."bring_present" set value {task:"mobs:bring_present"}
-# skinwalker.phantom:217
+# skinwalker.phantom:308
 data modify storage phantom:registry actions."mobs:stand_staring" set value {required:["enemy"],defaults:{},do:[{do:"phantom:look",ticks:100,to:160,bind:[{to:"pos",from:"enemy"}]}]}
 data modify storage phantom:registry jobs."stand_staring" set value {task:"mobs:stand_staring"}
-# skinwalker.phantom:224
+# skinwalker.phantom:315
 data modify storage phantom:registry actions."mobs:breathe_on/2" set value {required:[],defaults:{},do:[{do:"phantom:run",command:"function mobs:skinwalker/say/odd"}]}
-# skinwalker.phantom:223
+# skinwalker.phantom:314
 data modify storage phantom:registry actions."mobs:breathe_on/1" set value {required:[],defaults:{},do:[{do:"phantom:look",ticks:60,bind:[{to:"pos",from:"enemy"}]}],with:[{do:"mobs:breathe_on/2",bind:[{to:"enemy",from:"enemy"}]}]}
-# skinwalker.phantom:221
+# skinwalker.phantom:312
 data modify storage phantom:registry actions."mobs:breathe_on" set value {required:["enemy"],defaults:{},do:[{do:"phantom:goto",pace:"sneak",range:1.6,bind:[{to:"pos",from:"enemy"}],timeout:100,optional:1b},{do:"mobs:breathe_on/1",bind:[{to:"enemy",from:"enemy"}]}]}
 data modify storage phantom:registry jobs."breathe_on" set value {task:"mobs:breathe_on"}
-# skinwalker.phantom:229
+# skinwalker.phantom:320
 data modify storage phantom:registry actions."mobs:play_along/2" set value {required:[],defaults:{},do:[{do:"phantom:press",keys:{back:1b,jump:1b},timeout:6,lasts:6},{do:"phantom:press",keys:{left:1b},timeout:6,lasts:6}]}
-# skinwalker.phantom:228
+# skinwalker.phantom:319
 data modify storage phantom:registry actions."mobs:play_along/1" set value {required:[],defaults:{},do:[{do:"phantom:look",ticks:14,bind:[{to:"pos",from:"attacker"}]}],with:[{do:"mobs:play_along/2",bind:[{to:"attacker",from:"attacker"}]}]}
-# skinwalker.phantom:231
+# skinwalker.phantom:322
 data modify storage phantom:registry actions."mobs:play_along/3" set value {required:[],defaults:{},do:[{do:"phantom:hit",bind:[{to:"target",from:"attacker"}],timeout:30,optional:1b}]}
-# skinwalker.phantom:234
+# skinwalker.phantom:325
 data modify storage phantom:registry actions."mobs:play_along/5" set value {required:[],defaults:{},do:[{do:"mobs:crouch_up_down",times:2}]}
-# skinwalker.phantom:233
+# skinwalker.phantom:324
 data modify storage phantom:registry actions."mobs:play_along/4" set value {required:[],defaults:{},do:[{do:"phantom:look",ticks:20,bind:[{to:"pos",from:"attacker"}]}],with:[{do:"mobs:play_along/5",bind:[{to:"attacker",from:"attacker"}]}]}
-# skinwalker.phantom:227
+# skinwalker.phantom:318
 data modify storage phantom:registry actions."mobs:play_along" set value {required:["attacker"],defaults:{},do:[{do:"mobs:play_along/1",bind:[{to:"attacker",from:"attacker"}]},{do:"mobs:play_along/3",bind:[{to:"attacker",from:"attacker"}],if:{all:[{check:"phantom:near_who",range:3.5,bind:[{to:"target",from:"attacker"}]},{check:"phantom:chance",percent:60}]}},{do:"mobs:play_along/4",bind:[{to:"attacker",from:"attacker"}]}]}
 data modify storage phantom:registry jobs."play_along" set value {task:"mobs:play_along"}
+# skinwalker.phantom:332
+data modify storage phantom:registry actions."mobs:creep_up/2" set value {required:[],defaults:{},do:[{do:"phantom:run",command:"function mobs:skinwalker/behind_you"},{do:"phantom:wait",ticks:12},{do:"mobs:get_away",far:10,bind:[{to:"enemy",from:"enemy"}],timeout:50,lasts:50}]}
+# skinwalker.phantom:330
+data modify storage phantom:registry actions."mobs:creep_up/1" set value {required:[],defaults:{},do:[{do:"mobs:creep_closer",bind:[{to:"enemy",from:"enemy"}]},{do:"mobs:creep_up/2",bind:[{to:"enemy",from:"enemy"}],if:{all:[{check:"phantom:near_who",range:3,bind:[{to:"target",from:"enemy"}]},{test:"if score @s mobs.near matches 0"}]}}]}
+# skinwalker.phantom:328
+data modify storage phantom:registry actions."mobs:creep_up" set value {required:["enemy"],defaults:{},do:[{do:"phantom:run",command:"tag @s add mobs.creeping"},{do:"mobs:creep_up/1",bind:[{to:"enemy",from:"enemy"}],optional:1b},{do:"phantom:run",command:"tag @s remove mobs.creeping"}]}
+data modify storage phantom:registry jobs."creep_up" set value {task:"mobs:creep_up"}
+# skinwalker.phantom:341
+data modify storage phantom:registry actions."mobs:creep_closer/3" set value {required:[],defaults:{},do:[{do:"phantom:look",pos:"~4 ~6 ~3",ticks:8,to:24,if:{check:"phantom:chance",percent:50},else:{do:"mobs:crouch_up_down",times:2}}]}
+# skinwalker.phantom:346
+data modify storage phantom:registry actions."mobs:creep_closer/4" set value {required:[],defaults:{},do:[{do:"phantom:goto",pace:"sneak",range:1.6,bind:[{to:"pos",from:"enemy"}],timeout:12,optional:1b,or:{do:"phantom:wait",ticks:2}}]}
+# skinwalker.phantom:340
+data modify storage phantom:registry actions."mobs:creep_closer/2" set value {required:[],defaults:{},do:[{do:"mobs:creep_closer/3",bind:[{to:"enemy",from:"enemy"}],if:{test:"if score @s mobs.near matches 1"},else:{do:"mobs:creep_closer/4",bind:[{to:"enemy",from:"enemy"}]}}],loop:1b}
+# skinwalker.phantom:339
+data modify storage phantom:registry actions."mobs:creep_closer/1" set value {required:[],defaults:{},do:[{do:"mobs:creep_closer/2",bind:[{to:"enemy",from:"enemy"}]}],when:[{if:{check:"phantom:near_who",range:2,bind:[{to:"target",from:"enemy"}]},until:1b}]}
+# skinwalker.phantom:338
+data modify storage phantom:registry actions."mobs:creep_closer" set value {required:["enemy"],defaults:{timeout:400,lasts:400},do:[{do:"mobs:creep_closer/1",bind:[{to:"enemy",from:"enemy"}]}]}
+data modify storage phantom:registry jobs."creep_closer" set value {task:"mobs:creep_closer"}
+# skinwalker.phantom:359
+data modify storage phantom:registry actions."mobs:peek_from_tree/3" set value {required:[],defaults:{},do:[{do:"phantom:press",keys:{left:1b},timeout:7,lasts:7},{do:"phantom:wait",ticks:20,to:32},{do:"phantom:press",keys:{right:1b},timeout:7,lasts:7}]}
+# skinwalker.phantom:358
+data modify storage phantom:registry actions."mobs:peek_from_tree/2" set value {required:[],defaults:{},do:[{do:"phantom:look",ticks:40,bind:[{to:"pos",from:"enemy"}]}],with:[{do:"mobs:peek_from_tree/3",bind:[{to:"enemy",from:"enemy"}]}]}
+# skinwalker.phantom:357
+data modify storage phantom:registry actions."mobs:peek_from_tree/1" set value {required:[],defaults:{},do:[{do:"mobs:peek_from_tree/2",bind:[{to:"enemy",from:"enemy"}]},{do:"phantom:wait",ticks:10,to:30}]}
+# skinwalker.phantom:351
+data modify storage phantom:registry actions."mobs:peek_from_tree" set value {required:["enemy"],defaults:{},do:[{do:"phantom:find",block:"#minecraft:logs",range:8},{do:"phantom:remember",key:"own_mobs_peek_from_tree_trunk",bind:[{to:"value",from:"found"}]},{do:"phantom:goto",range:2,bind:[{to:"pos",from:"own_mobs_peek_from_tree_trunk"}],timeout:120},{do:"phantom:remember_place",key:"own_mobs_peek_from_tree_back",pick:[{to:"pos",place:"phantom:away",range:3,bind:[{to:"target",from:"enemy"}]}]},{do:"phantom:goto",pace:"walk",range:1,bind:[{to:"pos",from:"own_mobs_peek_from_tree_back"}],timeout:40,optional:1b},{do:"mobs:peek_from_tree/1",bind:[{to:"enemy",from:"enemy"}]},{do:"mobs:peek_from_tree/1",bind:[{to:"enemy",from:"enemy"}]},{do:"mobs:peek_from_tree/1",bind:[{to:"enemy",from:"enemy"}]}],own:["own_mobs_peek_from_tree_trunk","own_mobs_peek_from_tree_back"]}
+data modify storage phantom:registry jobs."peek_from_tree" set value {task:"mobs:peek_from_tree"}
+# skinwalker.phantom:369
+data modify storage phantom:registry actions."mobs:walk_behind/2" set value {required:[],defaults:{},do:[{do:"phantom:goto",pace:"walk",range:8,bind:[{to:"pos",from:"enemy"}],timeout:40,optional:1b}]}
+# skinwalker.phantom:366
+data modify storage phantom:registry actions."mobs:walk_behind/1" set value {required:[],defaults:{},do:[{do:"phantom:look",ticks:16,bind:[{to:"pos",from:"enemy"}],if:{check:"phantom:near_who",range:9,bind:[{to:"target",from:"enemy"}]},else:{do:"mobs:walk_behind/2",bind:[{to:"enemy",from:"enemy"}]}}]}
+# skinwalker.phantom:365
+data modify storage phantom:registry actions."mobs:walk_behind" set value {required:["enemy"],defaults:{},do:[{do:"mobs:walk_behind/1",bind:[{to:"enemy",from:"enemy"}]},{do:"mobs:walk_behind/1",bind:[{to:"enemy",from:"enemy"}]},{do:"mobs:walk_behind/1",bind:[{to:"enemy",from:"enemy"}]},{do:"mobs:walk_behind/1",bind:[{to:"enemy",from:"enemy"}]},{do:"mobs:walk_behind/1",bind:[{to:"enemy",from:"enemy"}]},{do:"mobs:walk_behind/1",bind:[{to:"enemy",from:"enemy"}]},{do:"mobs:walk_behind/1",bind:[{to:"enemy",from:"enemy"}]},{do:"mobs:walk_behind/1",bind:[{to:"enemy",from:"enemy"}]}]}
+data modify storage phantom:registry jobs."walk_behind" set value {task:"mobs:walk_behind"}
+# skinwalker.phantom:377
+data modify storage phantom:registry actions."mobs:knock_on_door/2" set value {required:[],defaults:{},do:[{do:"phantom:run",command:"function mobs:skinwalker/say/door"},{do:"phantom:run",command:"function mobs:skinwalker/knock"},{do:"phantom:wait",ticks:6},{do:"phantom:run",command:"function mobs:skinwalker/knock"},{do:"phantom:wait",ticks:30},{do:"phantom:run",command:"function mobs:skinwalker/knock"}]}
+# skinwalker.phantom:376
+data modify storage phantom:registry actions."mobs:knock_on_door/1" set value {required:[],defaults:{},do:[{do:"phantom:look",ticks:68,bind:[{to:"pos",from:"own_mobs_knock_on_door_door"}]}],with:[{do:"mobs:knock_on_door/2"}]}
+# skinwalker.phantom:372
+data modify storage phantom:registry actions."mobs:knock_on_door" set value {required:[],defaults:{},do:[{do:"phantom:find",block:"#minecraft:doors",range:8},{do:"phantom:remember",key:"own_mobs_knock_on_door_door",bind:[{to:"value",from:"found"}]},{do:"phantom:goto",range:2.2,bind:[{to:"pos",from:"own_mobs_knock_on_door_door"}],timeout:140},{do:"mobs:knock_on_door/1"},{do:"phantom:look",ticks:40,to:80,bind:[{to:"pos",from:"own_mobs_knock_on_door_door"}]}],own:["own_mobs_knock_on_door_door"]}
+data modify storage phantom:registry jobs."knock_on_door" set value {task:"mobs:knock_on_door"}
+# skinwalker.phantom:385
+data modify storage phantom:registry actions."mobs:sit_with" set value {required:["enemy"],defaults:{},do:[{do:"mobs:come_over",bind:[{to:"enemy",from:"enemy"}],if:{check:"phantom:near_who",range:4,bind:[{to:"target",from:"enemy"}],not:1b}},{do:"phantom:look",ticks:6,bind:[{to:"pos",from:"enemy"}]},{do:"std:sit",timeout:80,lasts:140}]}
+data modify storage phantom:registry jobs."sit_with" set value {task:"mobs:sit_with"}
+# skinwalker.phantom:393
+data modify storage phantom:registry actions."mobs:eat_something/2" set value {required:[],defaults:{},do:[{do:"std:use_item",item:"minecraft:bread",optional:1b}]}
+# skinwalker.phantom:392
+data modify storage phantom:registry actions."mobs:eat_something/1" set value {required:[],defaults:{},do:[{do:"phantom:look",ticks:40,bind:[{to:"pos",from:"enemy"}]}],with:[{do:"mobs:eat_something/2",bind:[{to:"enemy",from:"enemy"}]}]}
+# skinwalker.phantom:390
+data modify storage phantom:registry actions."mobs:eat_something" set value {required:["enemy"],defaults:{},do:[{do:"phantom:run",command:"function phantom:api/give {item:\"minecraft:bread\",count:1}"},{do:"mobs:eat_something/1",bind:[{to:"enemy",from:"enemy"}]},{do:"phantom:run",command:"function mobs:skinwalker/dressed"}]}
+data modify storage phantom:registry jobs."eat_something" set value {task:"mobs:eat_something"}
+# skinwalker.phantom:398
+data modify storage phantom:registry actions."mobs:turn_in_circles/1" set value {required:[],defaults:{},do:[{do:"phantom:look",pos:"^6 ^1 ^",ticks:2},{do:"phantom:press",keys:{jump:1b},if:{check:"phantom:chance",percent:30}}]}
+# skinwalker.phantom:397
+data modify storage phantom:registry actions."mobs:turn_in_circles" set value {required:[],defaults:{},do:[{do:"mobs:turn_in_circles/1"},{do:"mobs:turn_in_circles/1"},{do:"mobs:turn_in_circles/1"},{do:"mobs:turn_in_circles/1"},{do:"mobs:turn_in_circles/1"}]}
+data modify storage phantom:registry jobs."turn_in_circles" set value {task:"mobs:turn_in_circles"}
+# skinwalker.phantom:402
+data modify storage phantom:registry actions."mobs:stare_at_sky" set value {required:[],defaults:{},do:[{do:"phantom:look",pos:"~1 ~30 ~1",ticks:60,to:100}]}
+data modify storage phantom:registry jobs."stare_at_sky" set value {task:"mobs:stare_at_sky"}
+# skinwalker.phantom:405
+data modify storage phantom:registry actions."mobs:lie_there" set value {required:[],defaults:{},do:[{do:"std:sleep",timeout:60,lasts:100}]}
+data modify storage phantom:registry jobs."lie_there" set value {task:"mobs:lie_there"}
+# skinwalker.phantom:409
+data modify storage phantom:registry actions."mobs:fend_off" set value {required:["monster"],defaults:{},who:"monster",do:[{do:"phantom:set",name:"attack_damage",value:9},{do:"std:attack",bind:[{to:"target",from:"monster"}],timeout:180,lasts:180,optional:1b},{do:"phantom:set",name:"attack_damage",value:1}]}
+data modify storage phantom:registry jobs."fend_off" set value {task:"mobs:fend_off"}
 # spider.phantom:4
 data modify storage phantom:registry actions."mobs:spider/1" set value {required:[],defaults:{},do:[{do:"mobs:hunt_prey",bind:[{to:"enemy",from:"it"}]}]}
 # spider.phantom:6
