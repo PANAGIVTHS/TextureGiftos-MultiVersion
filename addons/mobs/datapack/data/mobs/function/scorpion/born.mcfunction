@@ -1,0 +1,1 @@
+function mobs:scorpion/lurk

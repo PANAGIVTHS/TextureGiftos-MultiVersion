@@ -1,0 +1,102 @@
+# Miners. Each of them looks for ore, tells the others where it is, and carries what it finds: that is yours if you kill it.
+# They are afraid when they are alone. Throw them ore or ingots, and they trade, and remember you.
+
+memory seams holds 4
+memory buyers holds 6 persistent
+memory foes_known holds 4 for 300s
+
+message seam_at(spot:pos)
+message bite_them(foe:selector)
+
+task kobold
+  when attacked
+    remember $it in foes_known
+    forget $it from buyers
+    tell @e[type=mannequin,tag=mobs.kobold,distance=..24] bite_them $it
+    gang_up $it
+  when told bite_them
+    gang_up $foe
+  when near item #mobs:ores within 10
+    barter $it
+  when sees $foes_known
+    gang_up $it
+  when sees @a[gamemode=!creative,gamemode=!spectator,distance=..9] except $buyers
+    size_up $it
+  when told seam_at
+    remember $spot in seams
+  repeat
+    if score #day mobs.time matches 1 and chance 25%
+      nap_on_pack
+    else
+      try
+        dig_for_ore
+      else
+        let worked 0
+        each $seam in $seams
+          let worked 1
+          try work_at $seam
+          forget $seam from seams
+        if $worked below 1
+          wander walk within 10 for 6s
+          play kobold mine 1s if chance 50%
+    look_around for 2s
+
+task dig_for_ore
+  find block #mobs:veins within 8
+  let spot $found
+  work_at $spot
+  tell @e[type=mannequin,tag=mobs.kobold,distance=..24] seam_at $spot
+
+task work_at(vein:pos)
+  goto $vein within 2.5 timeout=8s
+  repeat 4
+    during play kobold mine 1s
+      look $vein for 0.5s
+  if $loads below 5
+    add 1 to loads
+    run function mobs:kobold/found
+    play kobold cheer 1.6s
+
+task nap_on_pack
+  calm_arms
+  run function mobs:kobold/anim/doze/play
+  until hurt or entity @a[gamemode=!creative,gamemode=!spectator,distance=..5]
+    wait 14s to 22s
+  run tag @s remove mobs.busy
+
+task barter(goods:thing)
+  calm_arms
+  goto $goods sprint within 1.6 for 6s
+  remember @p[gamemode=!creative,gamemode=!spectator,distance=..12] in buyers if entity @p[gamemode=!creative,gamemode=!spectator,distance=..12]
+  forget foes_known
+  play kobold beg 1.6s
+  run function mobs:kobold/trade
+  play kobold cheer 1.6s
+
+# Brave, as long as there is another one
+task size_up(guest:who)
+  if entity @e[type=mannequin,tag=mobs.kobold,distance=..14]
+    gang_up $guest
+  else
+    play kobold beg 1.6s if chance 50%
+    get_away $guest 12 for 3s
+
+task gang_up(enemy:who)
+  calm_arms
+  repeat until not entity $enemy or not entity @a[gamemode=!creative,gamemode=!spectator,distance=..28]
+    calm_arms
+    if not entity @e[type=mannequin,tag=mobs.kobold,distance=..20] and chance 50%
+      get_away $enemy 12 for 2.5s
+      during play kobold bomb 1.7s
+        look $enemy for 1s
+    else if near $enemy within 2.2
+      during play kobold swing 0.9s
+        look $enemy for 0.35s
+      if chance 40%
+        during look $enemy for 0.5s
+          press back jump for 0.5s
+    else if near $enemy within 13 and sees $enemy and not near $enemy within 4 and chance 35%
+      during play kobold bomb 1.7s
+        look $enemy for 1s
+    else
+      close_on $enemy 2

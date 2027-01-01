@@ -419,6 +419,8 @@ def resource_files():
         files[f'assets/mobs/items/{name}.json'] = to_json({'model': {
             'type': 'minecraft:model', 'model': f'mobs:item/{name}', **({'tints': tints} if tints else {})}})
 
+    # What carries a thrown rock cannot be seen, and still breaks into stone
+    item('nothing', {'textures': {'particle': 'minecraft:block/cobblestone'}, 'elements': []})
     for source in sorted(MODELS.glob('*.bbmodel')):
         name, model = source.stem, Blockbench(source)
         files.update({f'assets/mobs/textures/item/{file}': data for file, data in model.textures(name).items()})

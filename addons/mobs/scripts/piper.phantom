@@ -1,0 +1,81 @@
+# The rats go where he goes. Give him gold or emeralds, and he plays something for you. Give him nothing, and his rats are hungry. When he plays for your feet, they do what he wants.
+
+memory patrons holds 8 persistent
+memory misers holds 6 persistent
+
+message hungry(foe:selector)
+
+task piper
+  when attacked
+    remember $it in misers
+    forget $it from patrons
+    set_rats_on $it
+  when sees $misers
+    set_rats_on $it
+  when sees @a[gamemode=!creative,gamemode=!spectator,distance=..10] except $patrons
+    offer_tune $it
+  when sees @e[type=#mobs:foes,tag=!mobs.minion,distance=..12]
+    fend_off $it
+  repeat
+    wander walk within 16 for 7s
+    repeat 6
+      run function mobs:piper/tune
+      wait 0.4s to 0.8s
+    look_around for 2s
+
+task offer_tune(guest:who)
+  try goto $guest within 5 timeout=4s
+  look $guest for 0.4s
+  press crouch for 0.6s
+  run function mobs:piper/offer
+  let waited 0
+  let paid 0
+  repeat until $waited above 16 or $paid above 0 or not near $guest within 18
+    add 1 to waited
+    try
+      find item #mobs:bribes within 8
+      goto $found sprint within 1.8 timeout=3s
+      run function mobs:piper/paid
+      remember $guest in patrons
+      let paid 1
+    else
+      during look $guest for 0.8s
+        run function mobs:piper/tune
+        wait 0.8s
+  if $paid below 1 and near $guest within 18
+    run function mobs:piper/refused
+    remember $guest in misers
+    set_rats_on $guest
+
+task set_rats_on(enemy:who)
+  tell @e[type=mannequin,tag=mobs.piped,distance=..32] hungry $enemy
+  repeat until not entity $enemy or not entity @a[gamemode=!creative,gamemode=!spectator,distance=..32]
+    if near $enemy within 9 and chance 22% and not entity @a[scores={mobs.dancing=1..},distance=..16]
+      during look $enemy for 1s
+        press crouch for 0.5s
+        run function mobs:piper/dance
+        wait 0.5s
+    else if chance 14% and not near $enemy within 4
+      run function mobs:piper/call_rats
+      tell @e[type=mannequin,tag=mobs.piped,distance=..32] hungry $enemy
+      wait 0.8s
+    else if near $enemy within 3.2
+      if chance 50%
+        try exchange $enemy left
+      else
+        get_away $enemy 9 for 1.5s
+    else if near $enemy within 7
+      strafe $enemy for 1.2s
+    else
+      close_on $enemy 6
+
+# What his rats do
+task piped
+  when attacked
+    swarm_over $it
+  when told hungry
+    swarm_over $foe
+  repeat until not entity @e[type=mannequin,tag=mobs.piper,distance=..48]
+    try goto @e[type=mannequin,tag=mobs.piper,distance=..48] sprint within 3 timeout=3s
+    wander walk within 3 for 2s
+  rats

@@ -1,0 +1,56 @@
+# Boss. A heap of bones until you come close. The wave of its foot goes under you if you jump. Its ribs turn around it: stay very close, or far away.
+# At half of its health an arm comes off, and what was its hand goes on alone. It eats bones to heal, so take them away.
+
+task colossus
+  repeat until not entity @s[tag=mobs.posted]
+    if hurt or entity @a[gamemode=!creative,gamemode=!spectator,distance=..9]
+      run function mobs:colossus/get_up
+    wait 0.25s
+  wait 3s
+  walk_again
+
+task walk_again
+  when attacked
+    bury_alive $it
+  when sees @a[gamemode=!creative,gamemode=!spectator,distance=..40] or @p[gamemode=!creative,gamemode=!spectator,distance=..24]
+    bury_alive $it
+  repeat
+    wander walk within 14 for 10s
+    look_around for 3s
+
+task bury_alive(enemy:who)
+  calm_arms
+  repeat until not entity $enemy or not entity @a[gamemode=!creative,gamemode=!spectator,distance=..60]
+    calm_arms
+    if health below 280 and not entity @s[tag=mobs.broken]
+      play colossus break 2.2s
+      run function mobs:colossus/without
+    else if health below 400 and $meals below 4 and chance 35% and entity @e[type=item,distance=..6]
+      add 1 to meals
+      play colossus mend 2.6s
+    else if near $enemy within 5
+      if chance 35%
+        during play colossus smash 1.9s
+          look $enemy for 0.75s
+      else if chance 50%
+        during play colossus swipe 1.6s
+          look $enemy for 0.55s
+      else
+        play colossus stomp 1.5s
+      # Without the arm it is lighter
+      if entity @s[tag=mobs.broken] and near $enemy within 5 and chance 45%
+        during play colossus swipe 1.6s
+          look $enemy for 0.5s
+    else if near $enemy within 9 and chance 45%
+      if chance 50%
+        play colossus stomp 1.5s
+      else
+        play colossus ribs 2s
+    else if near $enemy within 28 and sees $enemy and chance 45%
+      during play colossus skull 2.2s
+        look $enemy for 0.9s
+    else if chance 18%
+      play colossus roar 2s
+      run function mobs:colossus/hands
+    else
+      close_on $enemy 4.4

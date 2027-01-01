@@ -1,0 +1,6 @@
+# A tree less, and nobody saw where it went
+tag @s add mobs.locked
+tag @s add mobs.silent
+function mobs:rig/hide
+function mobs:rig/no_labels
+attribute @s armor base set 30

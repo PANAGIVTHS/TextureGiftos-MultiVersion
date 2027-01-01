@@ -1,0 +1,73 @@
+# Only leaves, until you step on them. Sneak past it, or throw it bone meal. Its scream wakes every other one that grows around here.
+
+task mandrake
+  repeat
+    if entity @s[tag=mobs.planted]
+      repeat until hurt or entity @s[tag=mobs.called] or entity @a[gamemode=!creative,gamemode=!spectator,distance=..3.5,predicate=!mobs:sneaks]
+        wait 0.5s
+        if chance 4% and entity @a[gamemode=!creative,gamemode=!spectator,distance=..12]
+          # Somebody is there: it takes a look
+          play mandrake peek 3s
+          run function mobs:mandrake/plant
+      run function mobs:mandrake/pull_out
+      wait 1.3s
+    until entity @s[tag=mobs.planted]
+      out_of_bed
+
+task out_of_bed
+  when attacked
+    lash_out $it
+  when near item bone_meal within 9
+    be_fed $it
+  when sees @a[gamemode=!creative,gamemode=!spectator,distance=..10] or @p[gamemode=!creative,gamemode=!spectator,distance=..5]
+    lash_out $it if not knows happy
+  repeat 2
+    wander walk within 7 for 6s
+    if score #day mobs.time matches 1
+      play mandrake bask 3s
+    else
+      look_around for 2s
+  calm_arms
+  if not entity @a[gamemode=!creative,gamemode=!spectator,distance=..9]
+    play mandrake burrow 1.3s
+    run function mobs:mandrake/plant
+
+task be_fed(meal:thing)
+  calm_arms
+  goto $meal sprint within 1.5 for 6s
+  run function mobs:mandrake/fed
+  remember happy 1
+  play mandrake bask 3s
+
+task lash_out(enemy:who)
+  forget happy
+  calm_arms
+  if not knows screamed
+    remember screamed 1
+    play mandrake shriek 1.8s
+  repeat until not entity $enemy or not entity @a[gamemode=!creative,gamemode=!spectator,distance=..24]
+    calm_arms
+    if health below 7 and not knows hid
+      # Into the ground, and it comes up healthier somewhere else
+      remember hid 1
+      get_away $enemy 8 for 2s
+      play mandrake burrow 1.3s
+      run function mobs:mandrake/plant
+      wait 2s to 3s
+      run function mobs:wild/heal {much:0}
+      run function mobs:wild/behind
+      run function mobs:mandrake/pull_out
+      wait 1.3s
+    else if near $enemy within 2.3
+      during play mandrake whip 0.9s
+        look $enemy for 0.3s
+      if chance 35%
+        during look $enemy for 0.5s
+          press back jump for 0.5s
+    else if near $enemy within 4.5 and chance 25%
+      play mandrake shriek 1.8s
+    else if near $enemy within 11 and sees $enemy and chance 50%
+      during play mandrake roots 1.7s
+        look $enemy for 0.6s
+    else
+      close_on $enemy 2

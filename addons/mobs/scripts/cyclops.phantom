@@ -1,0 +1,81 @@
+# A shepherd. By day it looks after its sheep, at night it sleeps, and you can sneak past. Hurt a sheep near it, and it comes.
+# Its eye is its weak spot: after every 40 damage it cannot see for 4 seconds.
+
+memory rustlers holds 6 persistent
+
+task cyclops
+  when attacked
+    remember $it in rustlers
+    crush $it
+  when sees $rustlers
+    crush $it
+  when sees @a[gamemode=!creative,gamemode=!spectator,distance=..13]
+    threaten $it
+  repeat
+    if score #day mobs.time matches 0 and not entity @a[gamemode=!creative,gamemode=!spectator,distance=..10]
+      sleep_it_off
+    else if entity @e[type=sheep,distance=..28]
+      herd_sheep
+    else
+      wander walk within 14 for 9s
+      look_around for 3s
+
+task sleep_it_off
+  calm_arms
+  run function mobs:cyclops/lie_down
+  repeat until hurt or score #day mobs.time matches 1 or entity @a[gamemode=!creative,gamemode=!spectator,distance=..7,predicate=!mobs:sneaks]
+    wait 0.5s
+  run function mobs:cyclops/get_up
+  wait 0.5s
+
+task herd_sheep
+  let flock 0
+  goto @e[type=sheep,distance=..28] within 2.6 timeout=9s
+  calm_arms
+  during play cyclops pat 2.4s
+    look @e[type=sheep,distance=..6] for 2s if entity @e[type=sheep,distance=..6]
+  wander walk within 9 for 7s
+  look_around for 3s
+
+# Once it only roars
+task threaten(guest:who)
+  calm_arms
+  during play cyclops roar 2s
+    look $guest for 1.8s
+  let patience 0
+  repeat until $patience above 5 or not near $guest within 15 or near $guest within 7
+    add 1 to patience
+    during look $guest for 0.8s
+      wait 0.8s
+  if near $guest within 13
+    crush $guest
+
+task crush(enemy:who)
+  run function mobs:cyclops/get_up if entity @s[tag=mobs.asleep]
+  calm_arms
+  repeat until not entity $enemy or not entity @a[gamemode=!creative,gamemode=!spectator,distance=..40]
+    calm_arms
+    if entity @s[tag=mobs.sightless]
+      run function mobs:cyclops/stagger_about
+      wait 4s
+      run function mobs:cyclops/sees_again
+      play cyclops roar 2s
+    else if health below 55 and entity @e[type=sheep,distance=..14] and $meals below 2
+      add 1 to meals
+      try goto @e[type=sheep,distance=..14] sprint within 2.8 timeout=4s
+      calm_arms
+      play cyclops eat 2.4s
+    else if near $enemy within 4.6
+      if chance 40%
+        during play cyclops club 1.7s
+          look $enemy for 0.65s
+      else if chance 55%
+        during play cyclops swipe 1.4s
+          look $enemy for 0.5s
+      else
+        play cyclops stomp 1.4s
+    else if near $enemy within 26 and sees $enemy and not near $enemy within 7 and chance 45%
+      during play cyclops boulder 2.2s
+        look $enemy for 1.3s
+    else
+      close_on $enemy 4

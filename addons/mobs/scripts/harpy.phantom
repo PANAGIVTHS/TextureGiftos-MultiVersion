@@ -1,0 +1,56 @@
+# Collects everything that glitters, and carries it to her nest. Her song pulls you to her, her claws take you up, and then she lets go.
+
+memory plunder holds 4 for 300s
+
+message sisters
+
+task harpy
+  when attacked
+    remember $it in plunder
+    plunge_on $it
+  when near item #mobs:shiny within 12
+    hoard_it $it
+  when told sisters
+    plunge_on @p[gamemode=!creative,gamemode=!spectator,distance=..40]
+  when sees @a[gamemode=!creative,gamemode=!spectator,distance=..20] or @p[gamemode=!creative,gamemode=!spectator,distance=..7]
+    plunge_on $it
+  remember nest ~ ~ ~ if not knows nest
+  repeat
+    wander walk near $nest within 12 for 8s
+    look_around for 2s
+    play harpy song 3s if chance 30% and entity @a[gamemode=!creative,gamemode=!spectator,distance=..24]
+    try goto $nest within 3 timeout=6s
+
+task hoard_it(loot:thing)
+  calm_arms
+  goto $loot sprint within 1.6 for 6s
+  run function mobs:harpy/hoard_it
+  play harpy hoard 1.6s
+  try goto $nest sprint within 3 timeout=6s
+
+task plunge_on(enemy:who)
+  calm_arms
+  if not knows called
+    remember called 1
+    play harpy shriek 1.5s if entity @e[type=mannequin,tag=mobs.harpy,distance=..40]
+  repeat until not entity $enemy or not entity @a[gamemode=!creative,gamemode=!spectator,distance=..36]
+    calm_arms
+    if health below 9 and not knows fled
+      remember fled 1
+      get_away $enemy 16 for 4s
+      play harpy song 3s
+    else if near $enemy within 2.6
+      during play harpy rake 1s
+        look $enemy for 0.35s
+      get_away $enemy 7 for 1s if chance 45%
+    else if near $enemy within 12 and sees $enemy and chance 45%
+      during play harpy dive 1.8s
+        look $enemy for 0.85s
+      get_away $enemy 8 for 1.2s if chance 50%
+    else if near $enemy within 18 and sees $enemy and chance 40%
+      during play harpy feathers 1.4s
+        look $enemy for 0.7s
+    else if near $enemy within 16 and chance 20%
+      play harpy song 3s
+    else
+      close_on $enemy 2.4

@@ -34,3 +34,4 @@ execute if score #beat20 mobs.time matches 0 unless entity @e[type=mannequin,tag
 execute if score #beat20 mobs.time matches 0 run function mobs:stay/tick
 function mobs:more/tick
 function mobs:hollow/world
+function mobs:wild/tick

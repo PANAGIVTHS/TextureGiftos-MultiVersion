@@ -1,0 +1,59 @@
+# Died in the snow with the axe in his hand. Stands in the ice until you come close or hit it. His voice throws you back, and the cold of his axe slows you down.
+
+message rise
+
+task draugr
+  when told rise
+    break_ice
+  if entity @s[tag=mobs.frozen]
+    repeat until hurt or entity @s[tag=mobs.called] or entity @a[gamemode=!creative,gamemode=!spectator,distance=..6]
+      wait 0.25s
+      if entity @a[gamemode=!creative,gamemode=!spectator,distance=..9] and chance 8%
+        run function mobs:draugr/crack_ice
+    break_ice
+  haunt_snow
+
+task break_ice
+  if entity @s[tag=mobs.frozen]
+    run function mobs:draugr/crack_ice
+    wait 0.5s
+    run function mobs:draugr/thaw
+    wait 0.6s
+
+task haunt_snow
+  when attacked
+    axe_down $it
+  when sees @a[gamemode=!creative,gamemode=!spectator,distance=..18] or @p[gamemode=!creative,gamemode=!spectator,distance=..8]
+    axe_down $it
+  repeat
+    wander walk within 10 for 9s
+    look_around for 3s
+
+task axe_down(enemy:who)
+  break_ice
+  if not knows woke
+    remember woke 1
+    tell @e[type=mannequin,tag=mobs.draugr,distance=..20] rise
+  repeat until not entity $enemy or not entity @a[gamemode=!creative,gamemode=!spectator,distance=..36]
+    if near $enemy within 9 and sees $enemy and chance 22% and not knows hoarse
+      remember hoarse 1
+      during look $enemy for 1s
+        press crouch for 0.8s
+        run function mobs:draugr/breath
+        wait 0.3s
+      look $enemy for 0.2s
+      run function mobs:draugr/shout
+    else if near $enemy within 3.5
+      forget hoarse if chance 15%
+      if chance 30%
+        during look $enemy for 0.6s
+          press back for 0.3s
+        look $enemy for 0.1s
+        run function mobs:draugr/frost
+      else if chance 50%
+        try exchange $enemy left
+      else
+        try exchange $enemy right
+      strafe $enemy for 0.5s if chance 20%
+    else
+      close_on $enemy 3

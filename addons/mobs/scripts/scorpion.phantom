@@ -1,0 +1,64 @@
+# Under the sand, with only its sting above it. It holds you with its pincers, and then the sting comes. Hit it from behind the guard, or wait until it opens.
+
+task scorpion
+  repeat
+    if entity @s[tag=mobs.sanded]
+      repeat until hurt or entity @a[gamemode=!creative,gamemode=!spectator,distance=..4] or entity @e[type=#mobs:livestock,distance=..3]
+        wait 0.25s
+      run function mobs:scorpion/strike_out
+      wait 1.1s
+    until entity @s[tag=mobs.sanded]
+      crawl_about
+
+task crawl_about
+  when attacked
+    pin_down $it
+  when sees @a[gamemode=!creative,gamemode=!spectator,distance=..14] or @p[gamemode=!creative,gamemode=!spectator,distance=..6]
+    warn_off $it
+  repeat 2
+    wander walk within 10 for 8s
+    look_around for 2s
+  calm_arms
+  if not entity @a[gamemode=!creative,gamemode=!spectator,distance=..12]
+    play scorpion bury 1.2s
+    run function mobs:scorpion/lurk
+
+# It rattles first. Go back, and it lets you
+task warn_off(guest:who)
+  calm_arms
+  let warned 0
+  repeat until near $guest within 5 or not near $guest within 15 or $warned above 2
+    add 1 to warned
+    during play scorpion rattle 1.2s
+      look $guest for 1s
+    wait 0.5s
+  if near $guest within 9
+    pin_down $guest
+
+task pin_down(enemy:who)
+  calm_arms
+  repeat until not entity $enemy or not entity @a[gamemode=!creative,gamemode=!spectator,distance=..26]
+    calm_arms
+    run tag @s remove mobs.gripping
+    if health below 15 and chance 35%
+      during play scorpion guard 1.6s
+        look $enemy for 1.4s
+    else if near $enemy within 3
+      if chance 50%
+        during play scorpion grab 1.1s
+          look $enemy for 0.35s
+        # Somebody is in its pincers
+        during play scorpion sting 1.2s if entity @s[tag=mobs.gripping] or chance 40%
+          look $enemy for 0.4s
+      else if chance 45%
+        play scorpion sweep 1.3s
+      else
+        during play scorpion sting 1.2s
+          look $enemy for 0.4s
+      if chance 30%
+        during look $enemy for 0.6s
+          press back for 0.6s
+    else if near $enemy within 7 and chance 20%
+      strafe $enemy for 0.8s
+    else
+      close_on $enemy 2.5

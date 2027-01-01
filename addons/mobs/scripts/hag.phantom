@@ -1,0 +1,83 @@
+# Brews. If you come by, she asks for what is still missing. Bring it, and you get a cup. Bring nothing, and you end up as a toad.
+# She keeps in mind who helped her.
+
+memory helpers holds 8 persistent
+memory thieves holds 6 persistent
+
+task hag
+  when attacked
+    remember $it in thieves
+    forget $it from helpers
+    curse_them $it
+  when sees $thieves
+    curse_them $it
+  when sees @a[gamemode=!creative,gamemode=!spectator,distance=..9] except $helpers
+    welcome $it
+  when sees $helpers
+    nod_to $it
+  repeat
+    run function mobs:hag/kettle
+    at_the_kettle
+    wander walk within 12 for 9s
+    look_around for 3s
+
+task at_the_kettle
+  calm_arms
+  goto @e[type=block_display,tag=mobs.brew,distance=..30] within 1.9 timeout=9s
+  repeat 2
+    run function mobs:hag/anim/stir/play
+    during look @e[type=block_display,tag=mobs.brew,distance=..8] for 8s
+      wait 8s
+    run tag @s remove mobs.busy
+    play hag taste 1.8s
+  play hag cackle 2s if chance 50%
+
+task nod_to(friend:who)
+  calm_arms
+  during play hag cackle 2s
+    look $friend for 1.5s
+
+task welcome(guest:who)
+  calm_arms
+  run tag @s remove mobs.fed
+  during play hag ask 2s
+    look $guest for 1.8s
+  run function mobs:hag/ask_for
+  let waited 0
+  repeat until entity @s[tag=mobs.fed] or $waited above 22 or not near $guest within 18
+    add 1 to waited
+    during look $guest for 1s
+      wait 1s
+    run function mobs:hag/given
+    play hag ask 2s if chance 12%
+  if entity @s[tag=mobs.fed]
+    remember $guest in helpers
+    during play hag taste 1.8s
+      look $guest for 1s
+    run function mobs:hag/serve
+  else if near $guest within 18
+    run function mobs:hag/refused
+    remember $guest in thieves
+    curse_them $guest
+
+task curse_them(enemy:who)
+  calm_arms
+  repeat until not entity $enemy or not entity @a[gamemode=!creative,gamemode=!spectator,distance=..32]
+    calm_arms
+    if health below 22 and $sips below 3
+      add 1 to sips
+      get_away $enemy 9 for 2s
+      play hag drink 1.5s
+      run function mobs:wild/heal {much:1}
+    else if near $enemy within 16 and sees $enemy and chance 22% and not entity @a[scores={mobs.toad=1..},distance=..24]
+      during play hag hex 2s
+        look $enemy for 1.4s
+      play hag cackle 2s if chance 60%
+    else if near $enemy within 14 and sees $enemy and not near $enemy within 3 and chance 60%
+      during play hag potion 1.4s
+        look $enemy for 0.7s
+      strafe $enemy for 1s
+    else if near $enemy within 5
+      get_away $enemy 10 for 1.8s
+    else
+      close_on $enemy 10

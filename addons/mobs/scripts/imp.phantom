@@ -1,0 +1,55 @@
+# Laughs at you, throws fire, and is gone when you swing. Water hurts it, and so does rain. It lights every campfire it comes across.
+
+task imp
+  when score @s mobs.sig matches 1..
+    run scoreboard players set @s mobs.sig 0
+    play imp fizzle 1.2s
+    run function mobs:more/hop_away {far:10}
+  when attacked
+    torment $it
+  when sees @a[gamemode=!creative,gamemode=!spectator,distance=..18] or @p[gamemode=!creative,gamemode=!spectator,distance=..7]
+    torment $it
+  repeat
+    try relight_fire
+    else wander walk within 10 for 7s
+    play imp laugh 1.4s if chance 40%
+    look_around for 2s
+
+task relight_fire
+  find block #mobs:can_burn within 8
+  goto $found within 1.9 timeout=7s
+  play imp laugh 1.4s
+  run function mobs:imp/relight
+  wander walk within 10 for 7s
+
+task torment(enemy:who)
+  calm_arms
+  repeat until not entity $enemy or not entity @a[gamemode=!creative,gamemode=!spectator,distance=..32]
+    calm_arms
+    if near $enemy within 2.4
+      if chance 55%
+        during play imp slash 0.9s
+          look $enemy for 0.3s
+      else
+        slip_away
+    else if near $enemy within 16 and sees $enemy
+      if chance 25%
+        during play imp volley 1.7s
+          look $enemy for 1s
+      else if chance 50%
+        during play imp fireball 1.3s
+          look $enemy for 0.7s
+      else if chance 20%
+        play imp laugh 1.4s
+      else if chance 25%
+        slip_away
+      else
+        strafe $enemy for 1.2s
+      get_away $enemy 6 for 1s if near $enemy within 4
+    else
+      close_on $enemy 9
+
+task slip_away
+  play imp vanish 0.6s
+  run function mobs:imp/gone
+  play imp appear 0.6s

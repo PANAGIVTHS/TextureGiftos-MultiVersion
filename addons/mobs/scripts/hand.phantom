@@ -1,0 +1,57 @@
+# Somebody lost it, and it does not know yet that it is dead. Lies there until you come close. Then it is in your face.
+
+task hand
+  repeat
+    if entity @s[tag=mobs.limp]
+      repeat until hurt or entity @s[tag=mobs.called] or entity @a[gamemode=!creative,gamemode=!spectator,distance=..3]
+        wait 0.25s
+      run function mobs:hand/alive
+    until entity @s[tag=mobs.limp]
+      crawl_free
+
+task crawl_free
+  when attacked
+    grab_face $it
+  when sees @a[gamemode=!creative,gamemode=!spectator,distance=..5] or @p[gamemode=!creative,gamemode=!spectator,distance=..3]
+    grab_face $it
+  when sees @a[gamemode=!creative,gamemode=!spectator,distance=..16]
+    wave_closer $it
+  repeat 2
+    wander walk within 8 for 6s
+    look_around for 1s
+  calm_arms
+  run function mobs:hand/play_dead if not entity @a[gamemode=!creative,gamemode=!spectator,distance=..10]
+
+# Come here
+task wave_closer(guest:who)
+  calm_arms
+  during play hand beckon 2s
+    look $guest for 1.9s
+  if near $guest within 10 or chance 50%
+    grab_face $guest
+  else
+    try goto $guest sprint within 6 timeout=3s
+
+task grab_face(enemy:who)
+  calm_arms
+  repeat until not entity $enemy or not entity @a[gamemode=!creative,gamemode=!spectator,distance=..26]
+    calm_arms
+    if health below 5 and not knows curled
+      # It plays dead again. Look closely
+      remember curled 1
+      get_away $enemy 7 for 2s
+      run function mobs:hand/play_dead
+      wait 3s to 5s
+      run function mobs:hand/alive
+    else if near $enemy within 1.7
+      during play hand claw 0.8s
+        look $enemy for 0.3s
+      get_away $enemy 5 for 0.8s if chance 40%
+    else if near $enemy within 5 and chance 60%
+      during play hand leap 1s
+        look $enemy for 0.25s
+    else if near $enemy within 11 and sees $enemy and chance 15%
+      during play hand snap 1s
+        look $enemy for 0.45s
+    else
+      close_on $enemy 1.6

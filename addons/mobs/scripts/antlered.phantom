@@ -1,0 +1,98 @@
+# Boss. Leave its forest alone, and it only looks at you, and now and then it leaves you something. Cut a tree near it, hit it, or come too close, and it is your enemy.
+# Its totem heals it: break that first. Under a roof its crows cannot follow you.
+
+memory pardoned holds 6 for 900s
+
+task antlered
+  when attacked
+    hunt_feller $it
+  when score @s mobs.sig matches 1.. and entity @p[gamemode=!creative,gamemode=!spectator,distance=..40]
+    run scoreboard players set @s mobs.sig 0
+    hunt_feller @p[gamemode=!creative,gamemode=!spectator,distance=..40]
+  when sees @a[gamemode=!creative,gamemode=!spectator,distance=..5]
+    hunt_feller $it
+  when sees @a[gamemode=!creative,gamemode=!spectator,distance=..22] except $pardoned
+    watch_closely $it
+  repeat
+    wander walk within 18 for 10s
+    play antlered stare 3s
+    look_around for 3s
+
+# It looks at you for a while. Stay away from it, and it is content
+task watch_closely(guest:who)
+  calm_arms
+  during play antlered stare 3s
+    look $guest for 2.8s
+  let seen 0
+  repeat until $seen above 9 or not near $guest within 26
+    add 1 to seen
+    during look $guest for 1.2s
+      wait 1.2s
+  if near $guest within 26
+    during play antlered bow 2.2s
+      look $guest for 1.8s
+    run function mobs:antlered/gifts
+    remember $guest in pardoned
+
+task hunt_feller(enemy:who)
+  calm_arms
+  forget pardoned
+  run function mobs:antlered/wrath
+  if not knows met
+    remember met 1
+    run tag @s add mobs.howling
+    play antlered howl 2.4s
+  repeat until not entity $enemy or not entity @a[gamemode=!creative,gamemode=!spectator,distance=..60]
+    calm_arms
+    if health below 250 and not entity @s[tag=mobs.broken]
+      play antlered frenzy 2.8s
+    else if health below 380 and chance 12% and not entity @e[type=interaction,tag=mobs.totem_touch,distance=..48]
+      get_away $enemy 9 for 1.5s
+      play antlered totem 2s
+    else if near $enemy within 4.6
+      if chance 60%
+        during play antlered claw 1.4s
+          look $enemy for 0.45s
+      else
+        during play antlered gore 1.3s
+          look $enemy for 0.5s
+      through_wood $enemy if chance 20%
+    else if near $enemy within 24 and sees $enemy and chance 70%
+      if chance 30%
+        antlers_first $enemy
+        antlers_first $enemy if entity @s[tag=mobs.broken] and sees $enemy and not near $enemy within 5
+      else if chance 40%
+        during play antlered roots 2s
+          look $enemy for 0.65s
+      else if chance 45%
+        during play antlered cage 2s
+          look $enemy for 0.65s
+      else if chance 55%
+        play antlered crows 2.2s
+      else
+        through_wood $enemy
+    else if chance 15% and not entity @e[type=mannequin,tag=mobs.hound,distance=..40]
+      run tag @s add mobs.howling
+      play antlered howl 2.4s
+    else
+      close_on $enemy 4
+  run function mobs:antlered/calm
+
+task antlers_first(victim:selector)
+  calm_arms
+  during look $victim for 0.7s
+    press back for 0.5s
+  run function mobs:antlered/rush
+  repeat until not entity @s[tag=mobs.charging]
+    wait 0.1s
+
+# Into the ground as a tree, and out of it somewhere else
+task through_wood(victim:selector)
+  calm_arms
+  play antlered root_in 1s
+  run function mobs:antlered/sink
+  wait 0.8s to 1.4s
+  run function mobs:antlered/emerge
+  wait 0.3s
+  run function mobs:antlered/come_out
+  wait 1s

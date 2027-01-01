@@ -17,5 +17,6 @@ execute if entity @s[tag=mobs.shot_spear] at @s run particle minecraft:crit ^ ^ 
 execute if entity @s[tag=mobs.shot_spear] at @s run particle minecraft:end_rod ~ ~ ~ 0 0 0 0 1
 # The light of the lantern is slow and comes after you
 execute if entity @s[tag=mobs.shot_light] at @s run particle minecraft:end_rod ~ ~ ~ 0.05 0.05 0.05 0.01 2
+function mobs:wild/looks
 execute at @s positioned ~ ~-0.9 ~ if entity @e[distance=..1.2,type=!#mobs:not_hit,tag=!mobs.mob,tag=!phantom_driver,tag=!mobs.minion] run return run function mobs:shots/hit
 execute at @s unless block ~ ~ ~ #mobs:open run function mobs:shots/hit

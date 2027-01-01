@@ -1,0 +1,66 @@
+# Stands at its post, and is only a suit of armour. Sneak in front of it, and it salutes: then you may pass. Everyone else has to fight it.
+# At a quarter of its health it falls apart, and after a few seconds it stands up again, unless somebody hits the heap.
+
+memory saluted holds 6 for 600s
+
+task armor
+  remember post ~ ~ ~ if not knows post
+  repeat
+    if entity @s[tag=mobs.posted]
+      repeat until hurt or entity @a[gamemode=!creative,gamemode=!spectator,distance=..6,predicate=!mobs:sneaks] or entity @a[gamemode=!creative,gamemode=!spectator,distance=..4]
+        wait 0.25s
+      if entity @a[gamemode=!creative,gamemode=!spectator,distance=..6,predicate=mobs:sneaks] and not hurt
+        run function mobs:armor/awake
+        wait 1.6s
+        let honoured 1
+        remember @p[gamemode=!creative,gamemode=!spectator,distance=..8] in saluted if entity @p[gamemode=!creative,gamemode=!spectator,distance=..8]
+        during play armor salute 1.8s
+          look @p[gamemode=!creative,gamemode=!spectator,distance=..8] for 1.5s if entity @p[gamemode=!creative,gamemode=!spectator,distance=..8]
+      else
+        run function mobs:armor/awake
+        wait 1.6s
+    until entity @s[tag=mobs.posted]
+      keep_watch
+
+task keep_watch
+  when attacked
+    forget $it from saluted
+    strike_down $it
+  when sees @a[gamemode=!creative,gamemode=!spectator,distance=..10] except $saluted
+    strike_down $it
+  repeat 2
+    wander walk near $post within 6 for 7s
+    look_around for 3s
+  try goto $post within 1.5 timeout=8s
+  calm_arms
+  run function mobs:armor/stand_guard
+
+task strike_down(enemy:who)
+  calm_arms
+  repeat until not entity $enemy or not entity @a[gamemode=!creative,gamemode=!spectator,distance=..28]
+    calm_arms
+    if health below 16 and $falls below 2
+      add 1 to falls
+      run function mobs:armor/fall_apart
+      wait 1s
+      run function mobs:armor/anim/heap/play
+      wait 3.5s
+      run function mobs:armor/stand_up
+      wait 1.7s
+    else if hurt and chance 35%
+      during play armor guard 1.6s
+        look $enemy for 1.3s
+    else if near $enemy within 3.6
+      if chance 45%
+        during play armor cut 1.3s
+          look $enemy for 0.4s
+      else if chance 50%
+        during play armor cleave 1.7s
+          look $enemy for 0.6s
+      else
+        play armor spin 1.5s
+    else if near $enemy within 16 and sees $enemy and not near $enemy within 6 and chance 30%
+      during play armor headthrow 2s
+        look $enemy for 0.8s
+    else
+      close_on $enemy 3.2

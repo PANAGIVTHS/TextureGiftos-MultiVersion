@@ -66,4 +66,5 @@ scoreboard objectives add mobs.cut_carrots minecraft.mined:minecraft.carrots
 scoreboard objectives add mobs.cut_potatoes minecraft.mined:minecraft.potatoes
 scoreboard objectives add mobs.cut_beetroots minecraft.mined:minecraft.beetroots
 scoreboard objectives add mobs.reaped dummy
+function mobs:wild/load
 function mobs:spawn/load

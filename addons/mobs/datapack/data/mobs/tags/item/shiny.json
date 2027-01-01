@@ -1,0 +1,16 @@
+{
+  "values": [
+    "minecraft:gold_ingot",
+    "minecraft:gold_nugget",
+    "minecraft:iron_ingot",
+    "minecraft:copper_ingot",
+    "minecraft:diamond",
+    "minecraft:emerald",
+    "minecraft:amethyst_shard",
+    "minecraft:lapis_lazuli",
+    "minecraft:quartz",
+    "minecraft:glowstone_dust",
+    "minecraft:golden_apple",
+    "minecraft:golden_carrot"
+  ]
+}

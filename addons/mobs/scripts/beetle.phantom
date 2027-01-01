@@ -1,0 +1,56 @@
+# Pushes its ball between the places it knows, and does not care about you, by day. Hit it, or stand in its way at night, and it rolls itself.
+# When it rolls into a wall it lies on its back: below it is soft.
+
+memory ball_path holds 4
+
+task beetle
+  when attacked
+    roll_over $it
+  when sees @a[gamemode=!creative,gamemode=!spectator,distance=..8] and score #day mobs.time matches 0
+    roll_over $it
+  when sees @a[gamemode=!creative,gamemode=!spectator,distance=..3]
+    roll_over $it
+  choose_path
+  repeat
+    push_ball
+    calm_arms
+    play beetle dig 1.6s
+    look_around for 3s
+
+task choose_path
+  repeat 3
+    try remember random within 12 in ball_path
+
+task push_ball
+  run tag @s add mobs.hauling
+  try patrol $ball_path
+  else wander walk within 12 for 9s
+  run tag @s remove mobs.hauling
+
+task roll_over(enemy:who)
+  run tag @s remove mobs.hauling
+  calm_arms
+  repeat until not entity $enemy or not entity @a[gamemode=!creative,gamemode=!spectator,distance=..28]
+    calm_arms
+    if near $enemy within 3
+      if chance 70%
+        during play beetle gore 1s
+          look $enemy for 0.35s
+      else
+        play beetle spray 1.4s
+      get_away $enemy 8 for 1.2s if chance 40%
+    else if near $enemy within 18 and sees $enemy and chance 60%
+      during play beetle curl 0.7s
+        look $enemy for 0.6s
+      run function mobs:beetle/rush
+      repeat until not entity @s[tag=mobs.charging]
+        wait 0.1s
+      if entity @s[tag=mobs.flipped]
+        wait 3.4s
+        run function mobs:beetle/on_its_feet
+      else
+        wait 0.3s
+    else if near $enemy within 8 and sees $enemy and chance 40%
+      play beetle spray 1.4s
+    else
+      close_on $enemy 2.6

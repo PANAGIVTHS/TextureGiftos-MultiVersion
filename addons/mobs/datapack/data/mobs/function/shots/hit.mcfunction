@@ -19,4 +19,5 @@ execute if entity @s[tag=mobs.shot_slag] run playsound minecraft:block.lava.exti
 execute if entity @s[tag=mobs.shot_slag] run particle minecraft:lava ~ ~ ~ 0.4 0.3 0.4 0 16
 execute if entity @s[tag=mobs.shot_spear] run playsound minecraft:item.trident.hit_ground hostile @a ~ ~ ~ 1.4 0.7
 execute if entity @s[tag=mobs.shot_spear] run particle minecraft:soul_fire_flame ~ ~ ~ 0.2 0.2 0.2 0.1 30
+function mobs:wild/shot_hit
 kill @s

@@ -1,0 +1,100 @@
+# Boss. First she only walks: claws, rows of blood spikes, and a look that pulls you to her until you turn away. She becomes bats and is behind you.
+# Below half of her health her cloak opens, and it was her wings all the time. Under the open sky by day she has no armour.
+
+task countess
+  when attacked
+    hunt_blood $it
+  when sees @a[gamemode=!creative,gamemode=!spectator,distance=..36] or @p[gamemode=!creative,gamemode=!spectator,distance=..20]
+    hunt_blood $it
+  repeat
+    wander walk within 12 for 9s
+    play countess laugh 2s if chance 30%
+    look_around for 3s
+
+task hunt_blood(enemy:who)
+  calm_arms
+  if not knows met
+    remember met 1
+    during play countess curtsy 2s
+      look $enemy for 1.8s
+    play countess laugh 2s
+  repeat until not entity $enemy or not entity @a[gamemode=!creative,gamemode=!spectator,distance=..60]
+    calm_arms
+    if health below 210 and not entity @s[tag=mobs.broken]
+      run function mobs:countess/rise_up
+      wait 2.5s
+    else if entity @s[tag=mobs.sunlit] and not knows burnt
+      remember burnt 1
+      play countess burn 1.4s
+      through_bats $enemy
+    else if entity @s[tag=mobs.broken]
+      from_above $enemy
+    else if near $enemy within 3.4
+      if chance 25%
+        suck_blood $enemy
+      else if chance 25%
+        play countess gust 1.5s
+      else
+        during play countess claw 1.2s
+          look $enemy for 0.4s
+      through_bats $enemy if chance 25%
+    else if near $enemy within 22 and sees $enemy and chance 65%
+      if chance 40%
+        during play countess spikes 1.5s
+          look $enemy for 0.7s
+      else if chance 55%
+        during play countess volley 1.6s
+          look $enemy for 1.2s
+      else if chance 50%
+        during play countess charm 2s
+          look $enemy for 1.8s
+        suck_blood $enemy if near $enemy within 4
+      else
+        through_bats $enemy
+    else
+      close_on $enemy 3
+
+task suck_blood(victim:selector)
+  during play countess drain 2.4s
+    look $victim for 0.3s
+  run function mobs:countess/let_go
+
+# Gone, and then right behind you
+task through_bats(victim:selector)
+  calm_arms
+  play countess scatter 0.6s
+  run function mobs:countess/bats
+  wait 0.7s to 1.3s
+  run function mobs:wild/behind
+  wait 0.1s
+  run function mobs:countess/reform
+  wait 0.8s
+  calm_arms
+  if near $victim within 3.6 and chance 70%
+    during play countess claw 1.2s
+      look $victim for 0.4s
+
+task from_above(victim:selector)
+  if near $victim within 3.4
+    if chance 20%
+      play countess gust 1.5s
+    else if chance 25%
+      suck_blood $victim
+    else
+      during play countess claw 1.2s
+        look $victim for 0.4s
+    get_away $victim 9 for 1.5s if chance 40%
+  else if near $victim within 15 and sees $victim and chance 40%
+    during play countess swoop 1.4s
+      look $victim for 0.3s
+  else if near $victim within 24 and sees $victim and chance 60%
+    if chance 45%
+      during play countess spikes 1.5s
+        look $victim for 0.7s
+    else
+      during play countess volley 1.6s
+        look $victim for 1.2s
+  else if chance 25%
+    through_bats $victim
+  else
+    close_on $victim 3
