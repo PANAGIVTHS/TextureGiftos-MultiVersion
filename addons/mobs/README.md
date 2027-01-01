@@ -14,7 +14,7 @@ Six wear our own skin, clothes and weapons, and have the body of a player:
 | Shadow Assassin | 28 | Throws knives, vanishes, appears behind you and stabs. Turn around in time |
 | Necromancer | 40 | Raises skeletons, throws soul fire, lets bones grow out of the ground and drains your life. Its skeletons die with it |
 
-Nine are Blockbench models of our own, each on top of an invisible NPC:
+Ten are Blockbench models of our own, each on top of an invisible NPC:
 
 | Mob | Health | How it fights |
 |---|---|---|
@@ -25,6 +25,7 @@ Nine are Blockbench models of our own, each on top of an invisible NPC:
 | Stone Golem | 110 | A heap of stones until you come near. Throws rocks and a beam of fire. Hit it while its chest is open, after both fists come down. Jump over that quake |
 | Mimic | 45 | A chest, until you open or hit it. Pulls you in with its tongue, spits coins and slams down on you |
 | The Hollow | 90 | See below |
+| Skinwalker | 70 | Looks like a player, until it does not. See below |
 | The Ashen King | 600 | A boss. Calls knights, thrusts, and sends pillars of fire out of the ground. At half of his health his armour bursts, and he gets faster |
 | The Dusk Archer | 400 | A boss with a bow as tall as he is. See below |
 
@@ -96,6 +97,24 @@ It eats, drags the body to the darkest spot under the trees it can find, and bur
 you hit it. It remembers its last 6 victims, and starts closer to them. The body is only for show: your items drop as always.
 
 With the game rule `mob_griefing` off, it breaks nothing, opens no doors and puts out no lights.
+
+### The Skinwalker
+
+It grows somebody's head, folds up, and then it is that player: same skin, name, armour and item in the hand. It copies
+somebody who is far away from you if it can, otherwise you.
+
+Then it acts like a player. It runs up to you and crouches to say hello, copies your crouching and jumping, punches you and
+runs, hits trees, throws you a present, writes in the chat, or runs ahead and waits for you to follow.
+
+**What gives it away:** its steps make no sound, trees do not break when it hits them, its bones crack now and then, and
+wolves growl and cats hiss at it.
+
+It takes the skin off when you hit it three times, when you turn your back on it while it is close (after about 25 seconds), or
+after 75 seconds near you. Nearly dead, it runs off and comes back as a player. If it kills you, it takes your skin,
+and waits where you died.
+
+It drops the head it wore half of the time. In `settings.json`, `patience` is the number of seconds, and `chats` how often it
+writes, from 0 to 1.
 
 ## Install
 

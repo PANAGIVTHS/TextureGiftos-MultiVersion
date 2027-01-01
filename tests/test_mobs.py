@@ -143,6 +143,26 @@ class MobTests(unittest.TestCase):
             self.assertLess(model.pose('run', part, 0.3, 3)[2], 0.05)
             self.assertGreater(model.pose('shoot', part, 0.8, 3)[2], 0.9)
 
+    def test_nothing_of_the_skinwalker_shows_in_a_skin(self):
+        model = self.models['skinwalker']
+        for part in model.parts:
+            self.assertEqual(model.pose('worn', part, 0.5, 1.8)[2], 0, part)
+            self.assertEqual(model.pose('fold', part, 3.4, 1.8)[2], 0, part)
+            self.assertEqual(model.pose('unfold', part, 0.5, 1.8)[2], 0, part)
+        events = {command.split('/')[-1]: tick for tick, command in model.events('fold')}
+        self.assertLess(events['take_face'], events['skin_on'])
+        # While it changes, only the arms stick out of the player
+        for part in model.parts:
+            scale = model.pose('fold', part, events['skin_on'] / 20 + 0.1, 1.8)[2]
+            self.assertLess(scale, 0.45 if not part.startswith(('arm', 'fore', 'hand')) else 1.1, part)
+
+    def test_the_skinwalker_can_be_hit_after_it_changed_back(self):
+        setting = mobs.SETTINGS['skinwalker']
+        text = self.files['data/mobs/function/skinwalker/skin_off.mcfunction'].decode()
+        chest, legs = re.search(r'boxes {chest:([\d.]+),legs:([\d.]+)}', text).groups()
+        self.assertAlmostEqual(float(chest) * 0.52, setting['box'][0], places=3)
+        self.assertAlmostEqual(float(legs) * 0.52, setting['legs'][0], places=3)
+
     def test_the_hollow_finds_windows_and_leaves_things_alone(self):
         read = lambda path: self.files[f'data/mobs/function/hollow/{path}.mcfunction'].decode()
         self.assertEqual(read('window/row').count('#mobs:window positioned'), 19)

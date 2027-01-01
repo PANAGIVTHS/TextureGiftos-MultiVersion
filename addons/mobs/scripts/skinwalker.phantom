@@ -1,0 +1,234 @@
+# Puts on the skin of a player, and acts like one: walks up to you, greets you by crouching, copies you, punches you and runs,
+# wants you to follow it. When you turn your back on it, hit it, or have known it for too long, it takes the skin off.
+# What it does next comes from a list of what it did lately, so it does not do the same thing twice in a row. Who it
+# killed is the next one it looks like. When to take the skin off is decided in skinwalker/second
+
+memory done_lately holds 5 for 70s
+memory shed_once holds 1 for 120s
+memory killed holds 8 persistent
+
+task skinwalker
+  when score @s mobs.rest matches 1.. and entity @a[gamemode=!creative,gamemode=!spectator,distance=..48]
+    shed_skin @p[gamemode=!creative,gamemode=!spectator]
+  when attacked and score @s mobs.gait matches 3
+    play_along $it
+  when attacked and entity @a[gamemode=!creative,gamemode=!spectator,distance=..48]
+    shed_skin @p[gamemode=!creative,gamemode=!spectator]
+  repeat
+    if entity @s[tag=mobs.disguised]
+      if entity @a[gamemode=!creative,gamemode=!spectator,distance=..48]
+        act_human @p[gamemode=!creative,gamemode=!spectator]
+      else
+        pass_time
+    else
+      if entity @a[gamemode=!creative,gamemode=!spectator,distance=..48]
+        dress_up @p[gamemode=!creative,gamemode=!spectator]
+      else
+        wander walk within 10 for 8s
+
+# ---- the skin
+
+# The first time, it does not care who sees it. Later it gets out of sight first
+task dress_up(enemy:who)
+  calm_arms
+  if knows unmasked_once
+    get_away $enemy 20 for 5s
+  run function mobs:skinwalker/choose_face
+  during play skinwalker fold 3.5s
+    try look $enemy for 3s
+
+task shed_skin(enemy:who)
+  calm_arms
+  remember unmasked_once 1
+  run execute as $enemy run tag @s add mobs.studied
+  run function mobs:skinwalker/study {as:"prey"}
+  if entity @s[tag=mobs.disguised]
+    during play skinwalker unfold 3.4s
+      try look $enemy for 3.2s
+  run function mobs:skinwalker/hunt
+  until $enemy is dead
+    repeat until not entity $enemy or entity @s[tag=mobs.sated]
+      # It fails when they die in the middle of a move
+      try tear_at $enemy
+      else wait 0.1s
+  calm_arms
+  run function mobs:skinwalker/is_it_dead
+  if score @s mobs.state matches 1
+    flay_victim $enemy
+  else
+    dress_up $enemy if entity $enemy
+
+task tear_at(enemy:selector)
+  calm_arms
+  if not near $enemy within 36
+    run tag @s add mobs.sated
+  else if health below 28 and not knows shed_once
+    # Away from here. It comes back as somebody else
+    remember 1 in shed_once
+    play skinwalker shriek 1.8s
+    run tag @s add mobs.sated
+  else if near $enemy within 2.9
+    if chance 45%
+      during play skinwalker bite 1.2s
+        look $enemy for 0.4s
+    else
+      during play skinwalker claws 1.2s
+        look $enemy for 0.75s
+    strafe $enemy for 0.5s if chance 35%
+  else if near $enemy within 8.5 and sees $enemy and chance 55%
+    during play skinwalker pounce 1.2s
+      look $enemy for 0.35s
+  else if near $enemy within 14 and chance 8%
+    play skinwalker shriek 1.8s
+  else
+    close_on $enemy 2.6 for 1s
+
+# It takes the skin of whoever it killed, and waits for them where they died
+task flay_victim(victim:who)
+  remember $victim in killed
+  play skinwalker flay 3s
+  run function mobs:skinwalker/take_skin
+  play skinwalker fold 3.5s
+  remember grave ~ ~ ~
+  repeat 3
+    look_around for 2s to 4s
+    repeat 3
+      press crouch for 0.15s
+      wait 0.15s
+    try goto random within 3 of $grave walk timeout=3s
+
+# ---- what a player does when nobody is there
+
+task pass_time
+  if chance 35%
+    try chop_air
+  else if chance 50%
+    wander chase within 14 for 6s
+  else
+    wander walk within 8 for 5s
+    look_around for 2s to 5s
+
+# ---- and when somebody is
+
+task act_human(enemy:who)
+  repeat until not entity $enemy or not near $enemy within 56 or not entity @s[tag=mobs.disguised]
+    come_over $enemy if not near $enemy within 14
+    # Somebody it has killed before: it knows they will not trust it, and goes away with them
+    now_and_then lead_away $enemy if $enemy in $killed
+    now_and_then wave_at $enemy
+    now_and_then copycat $enemy
+    now_and_then hop_about $enemy
+    now_and_then punch_and_run $enemy
+    now_and_then chop_air
+    now_and_then tag_along $enemy
+    now_and_then lead_away $enemy
+    now_and_then bring_present $enemy
+    now_and_then stand_staring $enemy
+    now_and_then breathe_on $enemy
+    if chance 40%
+      wander walk near position of $enemy within 8 for 2s to 5s
+
+# Only what it did not do lately, and not always. If something does not work out, it does the next thing
+task now_and_then(act:job)
+  if chance 40% and not $act in $done_lately
+    remember $act in done_lately
+    try do $act
+
+task crouch_up_down(times:int=4)
+  let done 0
+  repeat until $done is $times
+    press crouch for 0.15s
+    wait 0.1s to 0.2s
+    add 1 to done
+
+# Running and jumping, like everyone
+task come_over(enemy:selector)
+  try goto $enemy chase within 4 timeout=8s
+
+task wave_at(enemy:selector)
+  come_over $enemy if not near $enemy within 6
+  during look $enemy for 2.5s
+    wait 0.3s
+    run function mobs:skinwalker/say/hello
+    crouch_up_down 5
+
+# Whatever you do
+task copycat(enemy:selector)
+  come_over $enemy if not near $enemy within 7
+  during look $enemy for 7s to 11s
+    repeat
+      if $enemy is crouching
+        press crouch for 0.15s
+      else if $enemy is jumping
+        press jump
+      else
+        wait 0.05s
+
+task hop_about(enemy:selector)
+  wander chase near position of $enemy within 9 for 4s to 7s
+  look $enemy for 0.6s
+
+# One punch, away, and it looks back to see if you come after it
+task punch_and_run(enemy:selector)
+  goto $enemy chase within 2.4 timeout=5s
+  hit $enemy timeout=2s
+  get_away $enemy 9 for 2.5s
+  during look $enemy for 1.8s
+    wait 0.3s
+    crouch_up_down 3
+
+# Hits a tree, but nothing breaks
+task chop_air
+  find block #minecraft:logs
+  let trunk $found
+  goto $trunk within 2.5 timeout=5s
+  during look $trunk for 3s to 5s
+    repeat
+      run function mobs:skinwalker/chop
+      wait 0.25s
+
+task tag_along(enemy:who)
+  follow $enemy sprint for 8s to 14s
+
+# Runs ahead, stops, and waits for you
+task lead_away(enemy:selector)
+  come_over $enemy if not near $enemy within 6
+  during look $enemy for 1.6s
+    run function mobs:skinwalker/say/come
+    crouch_up_down 2
+  repeat 3
+    try goto away from $enemy by 12 sprint within 2 timeout=4s
+    during look $enemy for 5s
+      wait 0.5s
+      until near $enemy within 6
+        repeat
+          crouch_up_down 2
+          wait 1s
+
+task bring_present(enemy:selector)
+  goto $enemy sprint within 3.5 timeout=6s
+  look $enemy for 0.5s
+  run function mobs:skinwalker/present
+  throw 1 #mobs:presents to $enemy
+  get_away $enemy 6 for 1s
+  look $enemy for 1s
+
+# Stands there. Too long
+task stand_staring(enemy:selector)
+  look $enemy for 5s to 8s
+
+# Comes very close, without a sound
+task breathe_on(enemy:selector)
+  try goto $enemy sneak within 1.6 timeout=5s
+  during look $enemy for 3s
+    run function mobs:skinwalker/say/odd
+
+# Hit by somebody. The first two times it plays along
+task play_along(attacker:selector)
+  during look $attacker for 0.7s
+    press back jump for 0.3s
+    press left for 0.3s
+  if near $attacker within 3.5 and chance 60%
+    try hit $attacker timeout=1.5s
+  during look $attacker for 1s
+    crouch_up_down 2
