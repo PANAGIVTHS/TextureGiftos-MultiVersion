@@ -1,3 +1,5 @@
+tag @s remove mobs.still
+tag @s remove mobs.sunk
 tag @s remove mobs.silent
 function mobs:rig/show
 function mobs:rig/labels

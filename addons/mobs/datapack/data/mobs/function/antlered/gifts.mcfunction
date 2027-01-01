@@ -1,4 +1,2 @@
-# It nods, and there is something on the ground
-execute rotated ~ 0 run loot spawn ^ ^0.6 ^1.6 loot mobs:antlered_gift
-particle minecraft:happy_villager ~ ~1 ~ 0.8 0.5 0.8 0 16
-playsound minecraft:block.azalea_leaves.place hostile @a ~ ~ ~ 1 0.8
+# It nods. Something grows out of the ground before you, and the forest looks after you for a while
+execute at @p[gamemode=!creative,gamemode=!spectator,distance=..26] rotated ~ 0 positioned ^ ^ ^1.6 run function mobs:antlered/gift_grows

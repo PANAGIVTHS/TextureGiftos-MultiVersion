@@ -2,6 +2,7 @@
 # She keeps in mind who helped her.
 
 memory helpers holds 8 persistent
+memory nodded for 90s
 memory thieves holds 6 persistent
 
 task hag
@@ -40,7 +41,7 @@ task pick_herbs
     look_around for 1s
 
 task nod_to(friend:who)
-  remember nodded 1 for 90s
+  remember 1 in nodded
   calm_arms
   during play hag cackle 2s
     look $friend for 1.5s

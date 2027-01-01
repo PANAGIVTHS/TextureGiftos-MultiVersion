@@ -225,6 +225,17 @@ class MobTests(unittest.TestCase):
             self.assertLess(sum(float(part) ** 2 for part in bone) ** 0.5, reach)
         self.assertIn('tag=mobs.zone_part', function('more/second'))  # removes those left by older versions
 
+    def test_who_is_hidden_does_not_stand_up_again(self):
+        function = lambda name: self.files[f'data/mobs/function/{name}.mcfunction'].decode()
+        for gone, back in (('antlered/sink', 'antlered/come_out'), ('countess/bats', 'countess/reform')):
+            self.assertIn('tag @s add mobs.still', function(gone))  # without it the idle pose starts again
+            self.assertIn('tag @s remove mobs.still', function(back))
+
+    def test_memories_that_should_fade_do(self):
+        script = (mobs.MODELS.parent / 'scripts/countess.phantom').read_text()
+        self.assertIn('memory drunk_up for', script)  # `remember x 1 for 8s` never forgets
+        self.assertIn('remember 1 in drunk_up', script)
+
     def test_older_versions_do_not_have_them(self):
         self.assertFalse(any('assets/mobs/' in path for path in collect('1.21.11')))
 

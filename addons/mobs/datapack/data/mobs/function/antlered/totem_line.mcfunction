@@ -1,0 +1,16 @@
+execute if entity @e[type=mannequin,tag=mobs.antlered,distance=1..] positioned ~ ~2 ~ positioned ^ ^ ^1 run particle minecraft:dust{color:[0.55,0.95,0.35],scale:1.1} ~ ~ ~ 0.06 0.06 0.06 0 3
+execute if entity @e[type=mannequin,tag=mobs.antlered,distance=2..] positioned ~ ~2 ~ positioned ^ ^ ^2 run particle minecraft:dust{color:[0.55,0.95,0.35],scale:1.1} ~ ~ ~ 0.06 0.06 0.06 0 3
+execute if entity @e[type=mannequin,tag=mobs.antlered,distance=3..] positioned ~ ~2 ~ positioned ^ ^ ^3 run particle minecraft:dust{color:[0.55,0.95,0.35],scale:1.1} ~ ~ ~ 0.06 0.06 0.06 0 3
+execute if entity @e[type=mannequin,tag=mobs.antlered,distance=4..] positioned ~ ~2 ~ positioned ^ ^ ^4 run particle minecraft:dust{color:[0.55,0.95,0.35],scale:1.1} ~ ~ ~ 0.06 0.06 0.06 0 3
+execute if entity @e[type=mannequin,tag=mobs.antlered,distance=5..] positioned ~ ~2 ~ positioned ^ ^ ^5 run particle minecraft:dust{color:[0.55,0.95,0.35],scale:1.1} ~ ~ ~ 0.06 0.06 0.06 0 3
+execute if entity @e[type=mannequin,tag=mobs.antlered,distance=6..] positioned ~ ~2 ~ positioned ^ ^ ^6 run particle minecraft:dust{color:[0.55,0.95,0.35],scale:1.1} ~ ~ ~ 0.06 0.06 0.06 0 3
+execute if entity @e[type=mannequin,tag=mobs.antlered,distance=7..] positioned ~ ~2 ~ positioned ^ ^ ^7 run particle minecraft:dust{color:[0.55,0.95,0.35],scale:1.1} ~ ~ ~ 0.06 0.06 0.06 0 3
+execute if entity @e[type=mannequin,tag=mobs.antlered,distance=8..] positioned ~ ~2 ~ positioned ^ ^ ^8 run particle minecraft:dust{color:[0.55,0.95,0.35],scale:1.1} ~ ~ ~ 0.06 0.06 0.06 0 3
+execute if entity @e[type=mannequin,tag=mobs.antlered,distance=9..] positioned ~ ~2 ~ positioned ^ ^ ^9 run particle minecraft:dust{color:[0.55,0.95,0.35],scale:1.1} ~ ~ ~ 0.06 0.06 0.06 0 3
+execute if entity @e[type=mannequin,tag=mobs.antlered,distance=10..] positioned ~ ~2 ~ positioned ^ ^ ^10 run particle minecraft:dust{color:[0.55,0.95,0.35],scale:1.1} ~ ~ ~ 0.06 0.06 0.06 0 3
+execute if entity @e[type=mannequin,tag=mobs.antlered,distance=11..] positioned ~ ~2 ~ positioned ^ ^ ^11 run particle minecraft:dust{color:[0.55,0.95,0.35],scale:1.1} ~ ~ ~ 0.06 0.06 0.06 0 3
+execute if entity @e[type=mannequin,tag=mobs.antlered,distance=12..] positioned ~ ~2 ~ positioned ^ ^ ^12 run particle minecraft:dust{color:[0.55,0.95,0.35],scale:1.1} ~ ~ ~ 0.06 0.06 0.06 0 3
+execute if entity @e[type=mannequin,tag=mobs.antlered,distance=13..] positioned ~ ~2 ~ positioned ^ ^ ^13 run particle minecraft:dust{color:[0.55,0.95,0.35],scale:1.1} ~ ~ ~ 0.06 0.06 0.06 0 3
+execute if entity @e[type=mannequin,tag=mobs.antlered,distance=14..] positioned ~ ~2 ~ positioned ^ ^ ^14 run particle minecraft:dust{color:[0.55,0.95,0.35],scale:1.1} ~ ~ ~ 0.06 0.06 0.06 0 3
+execute if entity @e[type=mannequin,tag=mobs.antlered,distance=15..] positioned ~ ~2 ~ positioned ^ ^ ^15 run particle minecraft:dust{color:[0.55,0.95,0.35],scale:1.1} ~ ~ ~ 0.06 0.06 0.06 0 3
+execute if entity @e[type=mannequin,tag=mobs.antlered,distance=16..] positioned ~ ~2 ~ positioned ^ ^ ^16 run particle minecraft:dust{color:[0.55,0.95,0.35],scale:1.1} ~ ~ ~ 0.06 0.06 0.06 0 3

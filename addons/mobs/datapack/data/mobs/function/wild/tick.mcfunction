@@ -5,6 +5,7 @@ execute as @e[type=marker,tag=mobs.root_at] at @s run function mobs:wild/root_at
 execute as @e[type=marker,tag=mobs.spike_line] at @s run function mobs:wild/line
 execute as @e[type=marker,tag=mobs.blood] at @s run function mobs:countess/pool
 execute as @e[type=marker,tag=mobs.murder] at @s run function mobs:antlered/murder
+execute as @e[type=interaction,tag=mobs.totem_touch] if data entity @s attack at @s run function mobs:antlered/totem_hit
 execute as @e[type=item_display,tag=mobs.orbiting] at @s run function mobs:colossus/orbit
 execute as @e[type=marker,tag=mobs.ring] at @s run function mobs:colossus/ring
 execute as @e[type=block_display,tag=mobs.debris] run scoreboard players remove @s mobs.time 1

@@ -11613,7 +11613,7 @@
    "name": "burrow",
    "loop": "hold",
    "override": false,
-   "length": 1.3,
+   "length": 1.7,
    "snapping": 20,
    "selected": false,
    "animators": {
@@ -11658,8 +11658,8 @@
          "z": 0
         }
        ],
-       "uuid": "8fe0b2a9-33a9-522d-a8e9-cbe2ea033371",
-       "time": 1.3,
+       "uuid": "89c0aad4-bbaa-55ad-9223-e054fa19f6c8",
+       "time": 1.7,
        "color": -1,
        "interpolation": "catmullrom"
       }
@@ -11706,8 +11706,8 @@
          "z": 0
         }
        ],
-       "uuid": "3ff494a4-72ec-5728-9a25-e0ca4befc274",
-       "time": 1.3,
+       "uuid": "ffef9f60-6570-5b2d-8c5f-be3dc68abc6c",
+       "time": 1.7,
        "color": -1,
        "interpolation": "catmullrom"
       }
@@ -11740,8 +11740,8 @@
          "z": 0
         }
        ],
-       "uuid": "573c52e9-9367-52dd-bfb6-5b051c2be72d",
-       "time": 1.3,
+       "uuid": "62fe6a65-6d57-5d31-ae11-a92ed6e98e30",
+       "time": 1.7,
        "color": -1,
        "interpolation": "catmullrom"
       }
@@ -11774,8 +11774,8 @@
          "z": 0
         }
        ],
-       "uuid": "3734a073-6605-5b18-a348-c2f77d6dd73b",
-       "time": 1.3,
+       "uuid": "49370ac6-f2ff-56da-8c19-974952dc0159",
+       "time": 1.7,
        "color": -1,
        "interpolation": "catmullrom"
       }
@@ -11808,8 +11808,8 @@
          "z": 0
         }
        ],
-       "uuid": "646c782d-5020-5de3-92e8-15511aec13d9",
-       "time": 1.3,
+       "uuid": "735275d5-ce4a-590c-874d-3218792b6fd9",
+       "time": 1.7,
        "color": -1,
        "interpolation": "catmullrom"
       }
@@ -11886,6 +11886,20 @@
        ],
        "uuid": "42bef1c9-9ec7-5e2e-81e7-5fb0a201ea77",
        "time": 1.3,
+       "color": -1,
+       "interpolation": "catmullrom"
+      },
+      {
+       "channel": "position",
+       "data_points": [
+        {
+         "x": 0,
+         "y": -17.4,
+         "z": 0
+        }
+       ],
+       "uuid": "9d5af021-d4ad-5aed-b7ba-2dea3dddc8c3",
+       "time": 1.7,
        "color": -1,
        "interpolation": "catmullrom"
       },
@@ -11968,8 +11982,8 @@
          "z": 0
         }
        ],
-       "uuid": "78bf378a-e763-50f3-93fe-c3f5fd7602ef",
-       "time": 1.3,
+       "uuid": "37e5942c-8012-59a5-b819-38becc5bf542",
+       "time": 1.7,
        "color": -1,
        "interpolation": "catmullrom"
       }

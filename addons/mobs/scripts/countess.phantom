@@ -1,6 +1,8 @@
 # Boss. First she only walks: claws, rows of blood spikes, and a look that pulls you to her until you turn away. She becomes bats and is behind you.
 # Below half of her health her cloak opens, and it was her wings all the time. Under the open sky by day she has no armour.
 
+memory drunk_up for 9s
+
 task countess
   when attacked
     hunt_blood $it
@@ -29,10 +31,10 @@ task hunt_blood(enemy:who)
       through_bats $enemy
     else if entity @s[tag=mobs.broken]
       from_above $enemy
+    else if near $enemy within 6.5 and sees $enemy and not knows drunk_up and chance 60%
+      suck_blood $enemy
     else if near $enemy within 3.4
       if chance 25%
-        suck_blood $enemy
-      else if chance 25%
         play countess gust 1.5s
       else
         during play countess claw 1.2s
@@ -48,13 +50,15 @@ task hunt_blood(enemy:who)
       else if chance 50%
         during play countess charm 2s
           look $enemy for 1.8s
-        suck_blood $enemy if near $enemy within 4
+        suck_blood $enemy if near $enemy within 6.5
       else
         through_bats $enemy
     else
       close_on $enemy 3
 
+# From up to 6 blocks away she darts at you and pulls you close. After that she is not thirsty for a while
 task suck_blood(victim:selector)
+  remember 1 in drunk_up
   during play countess drain 2.4s
     look $victim for 0.3s
   run function mobs:countess/let_go
@@ -75,11 +79,11 @@ task through_bats(victim:selector)
       look $victim for 0.4s
 
 task from_above(victim:selector)
-  if near $victim within 3.4
+  if near $victim within 6.5 and sees $victim and not knows drunk_up and chance 80%
+    suck_blood $victim
+  else if near $victim within 3.4
     if chance 20%
       play countess gust 1.5s
-    else if chance 25%
-      suck_blood $victim
     else
       during play countess claw 1.2s
         look $victim for 0.4s
