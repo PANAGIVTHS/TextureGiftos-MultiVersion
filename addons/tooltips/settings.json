@@ -1,0 +1,50 @@
+{
+  "aatrox": {
+    "model": "swords/aatrox",
+    "name": "Aatrox", "name_color": "#E2C4FF",
+    "subtitle": "World Ender", "subtitle_color": "#A95CF5",
+    "lore": "It remembers every hand that ever held it. None of them let go.",
+    "lore_color": "#9A88AE", "enchantment_color": "#C698F0",
+    "stats": "sword"
+  },
+  "guts": {
+    "model": "swords/guts",
+    "name": "Guts' Sword", "name_color": "#F1EBDD",
+    "subtitle": "Hundred-Man Slayer", "subtitle_color": "#9DB4CC",
+    "lore": "One man walked into the night with it. A hundred did not see the morning.",
+    "lore_color": "#8E98A3", "enchantment_color": "#C9D3DA",
+    "stats": "sword"
+  },
+  "varus": {
+    "model": "bows/varus_dusk",
+    "name": "Varus", "name_color": "#FFD3EE",
+    "subtitle": "Arrow of Retribution", "subtitle_color": "#DC64B4",
+    "lore": "Dusk fell on everything he loved. Now it falls on you, one arrow at a time.",
+    "lore_color": "#A48AA8", "enchantment_color": "#D6A4FF",
+    "stats": [["6-10", "Damage"], ["1.0s", "Draw"]]
+  },
+  "old_varus": {
+    "model": "bows/varus",
+    "name": "Old Varus", "name_color": "#EAD0FF",
+    "subtitle": "Heart of the Geode", "subtitle_color": "#B07AE4",
+    "lore": "Grown in the dark out of obsidian and amethyst, long before anyone drew it.",
+    "lore_color": "#9588A6", "enchantment_color": "#C698F0",
+    "stats": [["6-10", "Damage"], ["1.0s", "Draw"]]
+  },
+  "enders_wrath": {
+    "model": "misc/enders_wrath",
+    "name": "Ender's Wrath", "name_color": "#DCEC94",
+    "subtitle": "It Never Looks Away", "subtitle_color": "#64A052",
+    "lore": "Throw it and it shows you the way. Keep it and it watches you sleep.",
+    "lore_color": "#86998A", "enchantment_color": "#D184EE",
+    "stats": [["", "Finds strongholds"]]
+  },
+  "scanner": {
+    "model": "misc/scanner_detector",
+    "name": "Scanner", "name_color": "#C9F7B0",
+    "subtitle": "Motion Detected", "subtitle_color": "#FF8C3A",
+    "lore": "It beeps when something moves nearby. It has not stopped since you picked it up.",
+    "lore_color": "#8A957B", "enchantment_color": "#58CF45",
+    "stats": [["", "Also steers pigs"]]
+  }
+}

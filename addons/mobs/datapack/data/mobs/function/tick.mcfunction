@@ -33,3 +33,4 @@ execute as @e[scores={mobs.rooted=1..}] at @s run function mobs:dusk/chain/held
 execute if score #beat20 mobs.time matches 0 unless entity @e[type=mannequin,tag=mobs.dusk] run bossbar set mobs:dusk players
 execute if score #beat20 mobs.time matches 0 run function mobs:stay/tick
 function mobs:more/tick
+function mobs:hollow/world

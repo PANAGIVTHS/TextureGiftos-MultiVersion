@@ -16,6 +16,12 @@ execute if score #eye mobs.x matches 0 run tag @s remove mobs.noticing
 execute unless score #eye mobs.x matches 2 if score #beat4 mobs.time matches 0 if score @s mobs.rest matches 1.. run scoreboard players remove @s mobs.rest 1
 execute if score #beat20 mobs.time matches 0 if score @s mobs.glance matches 1.. if predicate {condition:"random_chance",type:"random_chance",chance:0.025} run scoreboard players remove @s mobs.glance 1
 execute if score @s mobs.rest matches 35 if score #eye mobs.x matches 2 run playsound minecraft:entity.creaking.sway hostile @a[distance=..24] ~ ~ ~ 1.4 0.5
+execute if score @s mobs.rest matches 26 if score #eye mobs.x matches 2 run function mobs:hollow/long_look
+execute if score @s mobs.rest matches 14.. if entity @s[tag=mobs.at_home] run function mobs:hollow/home/caught
+execute if score @s mobs.rest matches 16.. if entity @s[tag=mobs.hangs,tag=mobs.up] run function mobs:hollow/up/falls
+# Steps behind them
+execute if entity @s[tag=mobs.echoes] if score #step mobs.x matches 0 unless entity @s[tag=mobs.watched] as @a[gamemode=!creative,gamemode=!spectator,distance=..40] at @s run function mobs:hollow/sound/steps
+execute if entity @s[tag=mobs.posing,tag=!mobs.busy,tag=!mobs.at_bed] run function mobs:hollow/pose_again
 # Then it knows that you know
 execute if score @s mobs.rest matches $HOLLOW_STARE.. run tag @s add mobs.angry
 execute if score @s mobs.glance matches $HOLLOW_GLANCES.. unless entity @s[tag=mobs.watched] run tag @s add mobs.angry

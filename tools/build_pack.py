@@ -25,6 +25,7 @@ import health_bars
 import mobs
 import runes
 import tenryu
+import tooltips
 from config import (ASSETS, ITEM_DEFINITIONS, NAME, PACK_FORMATS, RANGE_FORMAT, ROOT, at_least,
                     NAMESPACE, configured_items, is_modded, models_for, too_new)
 from convert import convert
@@ -32,7 +33,7 @@ from definitions import generate, generate_copy
 from pack_files import is_kind, read_mod_definitions, to_json, write_zip
 from validate import find_errors
 
-ADDONS = (tenryu.ADDON, damage_numbers.ADDON, health_bars.ADDON, runes.ADDON, dragonslayer.ADDON, mobs.ADDON)
+ADDONS = (tenryu.ADDON, damage_numbers.ADDON, health_bars.ADDON, runes.ADDON, dragonslayer.ADDON, tooltips.ADDON, mobs.ADDON)
 ITEM_ID = re.compile(r'[a-z0-9_.-]+:[a-z0-9_./-]+')
 
 

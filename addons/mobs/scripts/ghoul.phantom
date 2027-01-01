@@ -15,7 +15,7 @@ task prowl_night
   when attacked
     rend_open $it
   when near item #mobs:carrion within 12
-    feast $it
+    eat_carrion $it
   when sees @a[gamemode=!creative,gamemode=!spectator,distance=..20] or @p[gamemode=!creative,gamemode=!spectator,distance=..9]
     rend_open $it
   when sees @e[type=#mobs:livestock,distance=..14]
@@ -29,7 +29,7 @@ task prowl_night
     play ghoul bury 1.6s
     run function mobs:ghoul/lie
 
-task feast(meal:thing)
+task eat_carrion(meal:thing)
   calm_arms
   goto $meal sprint within 1.5 for 6s
   play ghoul feed 3s

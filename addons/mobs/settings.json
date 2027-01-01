@@ -129,8 +129,8 @@
     "size": 1.0,
     "knockback_resistance": 1,
     "set": {"sprint_speed": 1.9},
-    "enter": {"idle": 1, "tree": 1, "still1": 1, "still2": 1, "still3": 1, "still4": 1, "folded": 1, "lean": 1, "crouch": 1, "beckon": 1, "hides": 1, "tall": 1},
-    "gaits": ["idle", "walk", "run", "crawl_idle", "crawl", "crawl_run", "squeeze_idle", "squeeze", "squeeze_run"],
+    "enter": {"idle": 1, "tree": 1, "still1": 1, "still2": 1, "still3": 1, "still4": 1, "folded": 1, "lean": 1, "crouch": 1, "beckon": 1, "hides": 1, "tall": 1, "lean2": 1, "wave": 1, "cling": 1, "hang": 1, "bedside": 1},
+    "gaits": ["idle", "walk", "run", "crawl_idle", "crawl", "crawl_run", "squeeze_idle", "squeeze", "squeeze_run", "drag_idle", "drag", "drag_run"],
     "looks_with": ["head", "half_r", "half_l"],
     "sounds": {"hurt": [["entity.creaking.sway", 1.2, 0.5], ["block.wood.break", 1, 0.5]]},
     "claw": 11,
@@ -142,7 +142,9 @@
     "glances": 6,
     "stare": 70,
     "spawns": {"forest": 1},
-    "alone": 300
+    "alone": 300,
+    "yank": 8,
+    "full": 3600
   },
   "minotaur": {
     "name": "Minotaur",

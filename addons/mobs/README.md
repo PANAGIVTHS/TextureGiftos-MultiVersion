@@ -69,11 +69,33 @@ default of a kind in new worlds.
 ### The Hollow
 
 It looks like a dead tree, and only moves while nobody looks at it. Every time it is closer, in another pose, until it
-stands behind you. If you are in a house, it knocks at the door or stares through the nearest window.
+stands behind you.
+
+**While it stalks you**
+
+- **Windows:** in a house, it finds the real windows around you, looks in through one, and takes another one next time.
+  Upstairs, it climbs the wall. If you look back for too long, it hits the glass.
+- **Doors:** it knocks. Sometimes the door opens by itself a little later, and it stands a few steps back.
+- **Trees and ceilings:** it leans out from behind trunks. In high rooms and caves it hangs above you, and lets go when you look up.
+- **Light:** it puts out torches and lanterns near you (they drop). It stays at least 9 blocks away from a light in your hand.
+- **Your bed:** if you sleep near it, it may wake you, and be gone a moment later.
+- **Your home:** it remembers where you live, and may wait inside while you are out.
+- **Sounds:** steps behind you that stop just after yours, and voices it has learned. Cats hiss and dogs growl at it.
+- **If you keep looking** from far away, it may grin, or everything goes dark and it is somewhere else.
+
+**When it hunts you**
 
 It hunts you when you glance at it too often, stare at it for a few seconds, hit it or touch it. Then it breaks doors and
-windows, runs bent over under low ceilings and squeezes through gaps one block high. If you get away, it goes back to stalking.
-With the game rule `mob_griefing` off, it breaks nothing.
+windows, runs bent over under low ceilings, squeezes through gaps one block high and pulls you down from pillars.
+To get away, break its line of sight, move and sneak: it goes where it saw you last, listens, and gives up sooner.
+Badly hurt, it flees into the dark to heal. Hit it on the way, and it turns around.
+
+**When it kills somebody**
+
+It eats, drags the body to the darkest spot under the trees it can find, and buries it there. For 3 minutes it is only a tree, unless
+you hit it. It remembers its last 6 victims, and starts closer to them. The body is only for show: your items drop as always.
+
+With the game rule `mob_griefing` off, it breaks nothing, opens no doors and puts out no lights.
 
 ## Install
 
@@ -118,7 +140,7 @@ These numbers in `settings.json` are for models only, in blocks unless it says o
 
 ## Limits
 
-- A tick has 50 ms. 10 archers, golems or Hollows take 11 to 14 of them, 10 werewolves 18.
+- A tick has 50 ms. 10 archers or golems take 11 to 14 of them, 10 werewolves 18 and 10 Hollows 20.
 - In spectator mode you can see the cubes that take the hits, as faint boxes.
 - A goblin that despawns or is removed with a command takes what it stole with it. Kill it with a weapon or `/kill`.
 - Each boss has one boss bar, so summon one Ashen King and one Dusk Archer at a time.

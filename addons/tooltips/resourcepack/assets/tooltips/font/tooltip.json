@@ -1,0 +1,46 @@
+{
+ "providers": [
+  {
+   "type": "bitmap",
+   "file": "tooltips:font/hide_name.png",
+   "height": 24,
+   "ascent": 21,
+   "chars": [
+    "\ue050",
+    "\ue051",
+    "\ue052",
+    "\ue053",
+    "\ue054",
+    "\ue055"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "tooltips:font/hide_edge.png",
+   "height": 40,
+   "ascent": 31,
+   "chars": [
+    "\ue060",
+    "\ue061",
+    "\ue062",
+    "\ue063",
+    "\ue064",
+    "\ue065"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "tooltips:font/line.png",
+   "height": 9,
+   "ascent": 7,
+   "chars": [
+    "\ue070",
+    "\ue071",
+    "\ue072",
+    "\ue073",
+    "\ue074",
+    "\ue075"
+   ]
+  }
+ ]
+}

@@ -122,9 +122,9 @@ def stats_layout(digits, decimal, crit_digits):
     return max(0, LONGEST_LINE - width), gap
 
 
-def stats_line(damage, crit, speed, before, between):
-    return line(before, text(damage), text(' Damage', LABEL), between, text(f'{crit}%'), text(' Crit', LABEL),
-                between, text(speed), text(' Speed', LABEL))
+def stats_line(damage, crit, speed, before, between, label=LABEL):
+    return line(before, text(damage), text(' Damage', label), between, text(f'{crit}%'), text(' Crit', label),
+                between, text(speed), text(' Speed', label))
 
 
 def lore(level):
@@ -191,6 +191,27 @@ def item(key, version):
         'minecraft:lore': [text(line, 'gray', italic=True) for line in wrap(spec['lore'], 160)]}
 
 
+def length_lines(storage):
+    """Commands that put the spaces for `stats_line` into `storage`. Each length of the numbers needs its
+    own space in front, so that the line stays centred."""
+    lengths = []
+    for digits, damage in ((1, '..9'), (2, '10..99'), (3, '100..')):
+        for decimal in (False, True) if digits < 3 else (False,):
+            for crit_digits, crit in ((1, '..9'), (2, '10..99'), (3, '100..')):
+                before, between = stats_layout(digits, decimal, crit_digits)
+                lengths.append(f'execute if score #whole runes matches {damage} if score #crit {storage} matches {crit} '
+                               f'{"unless" if decimal else "if"} data storage {storage}: stats{{decimal:""}} run data modify '
+                               f'storage {storage}: stats merge value {{before:"{space(before)["text"]}",'
+                               f'between:"{space(between)["text"]}"}}')
+    return '\n'.join(lengths)
+
+
+def decimal_lines(storage):
+    """Commands that put the decimal of the damage into `storage`, if there is one and room for it."""
+    return '\n'.join(f'execute if score #whole runes matches ..99 if data storage runes: show{{tenth:{tenth}}} run '
+                     f'data modify storage {storage}: stats.decimal set value ".{tenth}"' for tenth in range(1, 10))
+
+
 def words(version):
     """What the $WORDS in the datapack stand for."""
     kind = 'type' if at_least(version, NEW_LOOT_KEYS) else 'function'
@@ -206,16 +227,6 @@ def words(version):
             test = ' '.join(t if dead else t.replace('if', 'unless', 1) for t, dead in zip((left, right), killed))
             boss_lines.append(f'execute {test} run data modify storage dragonslayer: show.lore[{BOSS_LINE + row}] '
                               f'set value {runes.snbt(boss_line(row, killed))}')
-    # Each length of the numbers needs its own space in front, so that the line stays centred
-    lengths = []
-    for digits, damage in ((1, '..9'), (2, '10..99'), (3, '100..')):
-        for decimal in (False, True) if digits < 3 else (False,):
-            for crit_digits, crit in ((1, '..9'), (2, '10..99'), (3, '100..')):
-                before, between = stats_layout(digits, decimal, crit_digits)
-                lengths.append(f'execute if score #whole runes matches {damage} if score #crit dragonslayer matches {crit} '
-                               f'{"unless" if decimal else "if"} data storage dragonslayer: stats{{decimal:""}} run data modify '
-                               f'storage dragonslayer: stats merge value {{before:"{space(before)["text"]}",'
-                               f'between:"{space(between)["text"]}"}}')
     shown = stats_line('$(whole)$(decimal)', '$(crit)', '$(speed).$(speed_tenth)',
                        {**space(0), 'text': '$(before)'}, {**space(0), 'text': '$(between)'})
     cut = SETTINGS['wide_cut']
@@ -248,9 +259,7 @@ def words(version):
         # Only if nobody renamed the sword
         '$OLD_NAME': runes.snbt(text(SETTINGS['name'], SETTINGS['name_color'], bold=True)),
         '$SET_NAME': f'{{{kind}:"minecraft:set_components",components:{{"minecraft:custom_name":{runes.snbt(real_name())}}}}}',
-        '$DECIMALS': '\n'.join(f'execute if score #whole runes matches ..99 if data storage runes: show{{tenth:{tenth}}} run '
-                               f'data modify storage dragonslayer: stats.decimal set value ".{tenth}"' for tenth in range(1, 10)),
-        '$LENGTHS': '\n'.join(lengths),
+        '$DECIMALS': decimal_lines('dragonslayer'), '$LENGTHS': length_lines('dragonslayer'),
         '$STATS': f'{{{kind}:"minecraft:set_lore",mode:"replace_section",offset:{STATS_LINE},size:1,lore:[{runes.snbt(shown)}]}}',
     }
 

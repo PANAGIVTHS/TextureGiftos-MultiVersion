@@ -1,0 +1,1 @@
+loot replace entity @n[type=item_display,tag=mobs.face] contents loot {pools:[{rolls:1,entries:[{type:"minecraft:item",name:"minecraft:player_head",functions:[{function:"minecraft:fill_player_head",entity:"this"}]}]}]}
