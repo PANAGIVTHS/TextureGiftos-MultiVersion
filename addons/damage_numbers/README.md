@@ -64,3 +64,13 @@ show its own number, up to 99999, above a mob:
 ```mcfunction
 execute as <mob> at @s run function damage_numbers:show {amount:4830}
 ```
+
+A mob can also have no numbers for a while, such as when it is invisible, or have them at another height, such as when it is not as tall as it looks:
+
+```mcfunction
+execute as <mob> run function damage_numbers:of_mob/hide
+execute as <mob> run function damage_numbers:of_mob/show
+execute as <mob> run function damage_numbers:of_mob/height {blocks:3.2}
+```
+
+The height is counted from its feet, and 0 is the normal place again.

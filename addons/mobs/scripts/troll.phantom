@@ -34,7 +34,7 @@ task brawl(enemy:who)
     else if chance 40%
       hurl $enemy
     else
-      try goto $enemy sprint within 3.2 timeout=2.5s
+      close_on $enemy 3.2
 
 task strike(enemy:selector)
   look $enemy for 0.15s

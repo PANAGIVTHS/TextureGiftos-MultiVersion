@@ -8,24 +8,33 @@ Six wear our own skin, clothes and weapons, and have the body of a player:
 | Mob | Health | How it fights |
 |---|---|---|
 | Ashen Knight | 36 | Circles behind its shield, then lunges |
-| Ashen Archer | 26 | Shoots from a distance and runs when you come close |
-| Plague Doctor | 34 | Throws poison, and heals every mob around it |
-| Blood Cultist | 18 | The egg makes three. Each one that dies makes the others stronger |
-| Shadow Assassin | 28 | Vanishes, appears behind you and stabs. Turn around in time |
-| Necromancer | 40 | Raises skeletons and throws soul fire. Its skeletons die with it |
+| Ashen Archer | 26 | Shoots on the move, in volleys and as a rain of arrows. Sprints away when you come close, and kicks if it cannot |
+| Plague Doctor | 34 | Throws poison and acid, heals hurt mobs around it, and runs from you behind a cloud of fumes |
+| Blood Cultist | 18 | The egg makes three. Each one that dies makes the others stronger. Nearly dead, one may blow itself up |
+| Shadow Assassin | 28 | Throws knives, vanishes, appears behind you and stabs. Turn around in time |
+| Necromancer | 40 | Raises skeletons, throws soul fire, lets bones grow out of the ground and drains your life. Its skeletons die with it |
 
 Eight are Blockbench models of our own, each on top of an invisible NPC:
 
 | Mob | Health | How it fights |
 |---|---|---|
 | Troll | 80 | Smashes, sweeps its club and throws boulders |
-| Goblin | 14 | The egg makes three. Steals what you hold and runs: kill it to get that back |
-| Werewolf | 60 | Runs on all fours, leaps, and its howl calls others |
-| Minotaur | 100 | Charges straight ahead. If it hits a wall, it is stunned and without armour for 3 seconds |
-| Stone Golem | 110 | A heap of stones until you come close. Hit it while its chest is open, after both fists come down. Jump over that quake |
-| Mimic | 45 | A chest, until you open or hit it. Pulls you in with its tongue |
-| The Hollow | 90 | A dead tree. It only moves while nobody looks at it. Do not stare at it from close by either |
-| The Ashen King | 300 | A boss. Calls knights, sends fire through the ground. At half of his health his armour bursts, and he gets faster |
+| Goblin | 14 | The egg makes three. Throws stones, rolls away from blows, steals what you hold and runs: kill it to get that back |
+| Werewolf | 60 | Circles on all fours, leaps and bites. Its howl calls others, and it licks its wounds if you let it |
+| Minotaur | 100 | Charges straight ahead. If it hits a wall, it is stunned and without armour for 3 seconds. Below 30 health it charges twice |
+| Stone Golem | 110 | A heap of stones until you come close. Throws rocks and a beam of fire. Hit it while its chest is open, after both fists come down. Jump over that quake |
+| Mimic | 45 | A chest, until you open or hit it. Pulls you in with its tongue, spits coins and slams down on you |
+| The Hollow | 90 | See below |
+| The Ashen King | 300 | A boss. Calls knights, thrusts, and sends pillars of fire out of the ground. At half of his health his armour bursts, and he gets faster |
+
+### The Hollow
+
+It looks like a dead tree, and only moves while nobody looks at it. Every time it is closer, in another pose, until it
+stands behind you. If you are in a house, it knocks at the door or stares through the nearest window.
+
+It hunts you when you glance at it too often, stare at it for a few seconds, hit it or touch it. Then it breaks doors and
+windows, crawls through low rooms and squeezes through gaps one block high. If you get away, it goes back to stalking.
+With the game rule `mob_griefing` off, it breaks nothing.
 
 ## Install
 
@@ -56,11 +65,21 @@ The last command also puts that version of NpcsMC into `engine.zip`, because scr
 compiled for.
 
 In Blockbench, every group of a model becomes one moving part, at most 48 units long. Use numbers in keyframes, not
-formulas. What an animation does, such as the hit of a blow, is in its effects timeline.
+formulas. What an animation does, such as the hit of a blow, is in its effects timeline. Of the animations `death`,
+`death2` and so on, one is picked at random.
+
+These numbers in `settings.json` are for models only, in blocks unless it says otherwise:
+
+| Setting | Meaning |
+|---|---|
+| `box` | Width, and height above the ground, of the invisible cube that takes hits. It should cover the chest |
+| `legs` | The same for a second cube, for tall and thin mobs |
+| `hitbox`, `walks_as` | Size of the body and of what walks, compared to a player. They decide where it fits through |
+| `bar` | Height of the health bar and damage numbers |
 
 ## Limits
 
-- A tick has 50 ms. 10 archers or cultists take about 9 of them, 10 trolls or goblins 12 to 17, 10 werewolves 23.
-- The bar of the [health bars](../health_bars/README.md) addon is hidden inside the head of the big ones.
+- A tick has 50 ms. 10 archers, golems or Hollows take 11 to 14 of them, 10 werewolves 18.
+- In spectator mode you can see the cubes that take the hits, as faint boxes.
 - A goblin that despawns or is removed with a command takes what it stole with it. Kill it with a weapon or `/kill`.
 - There is one boss bar, so summon one Ashen King at a time.

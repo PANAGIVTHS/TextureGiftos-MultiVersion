@@ -22,18 +22,32 @@ task judge(enemy:who)
     else if near $enemy within 4.2
       punish $enemy
       wait 0.3s to 0.8s if not entity @s[tag=mobs.broken]
-    else if near $enemy within 14 and sees $enemy and chance 40%
-      slam $enemy
+    else if near $enemy within 20 and sees $enemy and chance 45%
+      if score @s mobs.rest matches 1.. or chance 40%
+        slam $enemy
+      else
+        run scoreboard players set @s mobs.rest 200
+        during play king pillars 3s
+          look $enemy for 0.7s
     else if chance 8%
       play king call 2.2s
     else
-      try goto $enemy sprint within 3.8 timeout=2s
+      close_on $enemy 3.8
 
 task punish(enemy:selector)
   if entity @s[tag=mobs.broken] and chance 35%
     play king whirl 1.9s
-  else if chance 25%
+  else if chance 20%
     slam $enemy
+  else if chance 25%
+    # A step back, and then the point of the sword
+    look $enemy for 0.1s
+    play king step_back 0.9s
+    during play king thrust 1.2s
+      look $enemy for 0.45s
+  else if chance 25%
+    during play king thrust 1.2s
+      look $enemy for 0.45s
   else if chance 50%
     during play king slash 1.3s
       look $enemy for 0.5s

@@ -1,13 +1,26 @@
-# It only moves while nobody looks
+# It only moves while nobody looks.
+# #eye: 0 = nobody sees it, 1 = in the corner of an eye, 2 = somebody looks straight at it
+scoreboard players set #eye mobs.x 0
+execute if score @s mobs.low matches 0 positioned ~ ~3.2 ~ as @a[distance=..64,gamemode=!spectator] run function mobs:hollow/eyes
+execute if score #eye mobs.x matches ..1 if score @s mobs.low matches 0 positioned ~ ~1.7 ~ as @a[distance=..64,gamemode=!spectator] run function mobs:hollow/eyes
+execute if score #eye mobs.x matches ..1 if score @s mobs.low matches 1.. positioned ~ ~0.8 ~ as @a[distance=..64,gamemode=!spectator] run function mobs:hollow/eyes
 tag @s remove mobs.watched
-tag @s add mobs.looked_at
-execute as @a[distance=..48,gamemode=!spectator] at @s anchored eyes facing entity @e[type=mannequin,tag=mobs.looked_at,limit=1] eyes anchored feet positioned ^ ^ ^1 rotated as @s positioned ^ ^ ^-1 if entity @s[distance=..1.05] at @s run function mobs:hollow/look
-tag @s remove mobs.looked_at
-execute if entity @s[tag=mobs.watched] unless entity @s[tag=mobs.frozen] run function mobs:hollow/freeze
-execute unless entity @s[tag=mobs.watched] if entity @s[tag=mobs.frozen] run function mobs:hollow/thaw
-execute if entity @s[tag=!mobs.watched] if score #beat4 mobs.time matches 0 if predicate {condition:"random_chance",type:"random_chance",chance:0.35} run function mobs:hollow/pose
-# Stare at it from close by for too long, and it stops pretending
-execute if entity @s[tag=mobs.watched] if entity @a[gamemode=!creative,gamemode=!spectator,distance=..9] run scoreboard players add @s mobs.rest 1
-execute if score @s mobs.rest matches 90.. run tag @s add mobs.angry
-execute if score @s mobs.rest matches 50 run playsound minecraft:entity.creaking.sway hostile @a[distance=..16] ~ ~ ~ 1 0.5
-execute if score #beat20 mobs.time matches 0 if entity @a[gamemode=!creative,gamemode=!spectator,distance=..14] run playsound minecraft:entity.warden.heartbeat hostile @a[distance=..16] ~ ~ ~ 1 0.7
+execute if score #eye mobs.x matches 1.. run tag @s add mobs.watched
+execute if entity @s[tag=mobs.watched,tag=!mobs.frozen] run function mobs:hollow/freeze
+execute if entity @s[tag=!mobs.watched,tag=mobs.frozen] run function mobs:hollow/thaw
+# Every look counts, and so does how long it takes
+execute if score #eye mobs.x matches 2 unless entity @s[tag=mobs.noticing] run function mobs:hollow/glance
+execute if score #eye mobs.x matches 2 run scoreboard players add @s mobs.rest 1
+execute if score #eye mobs.x matches 2 if entity @s[tag=mobs.looming] run scoreboard players add @s mobs.rest 12
+execute if score #eye mobs.x matches 0 run tag @s remove mobs.noticing
+execute unless score #eye mobs.x matches 2 if score #beat4 mobs.time matches 0 if score @s mobs.rest matches 1.. run scoreboard players remove @s mobs.rest 1
+execute if score #beat20 mobs.time matches 0 if score @s mobs.glance matches 1.. if predicate {condition:"random_chance",type:"random_chance",chance:0.025} run scoreboard players remove @s mobs.glance 1
+execute if score @s mobs.rest matches 35 if score #eye mobs.x matches 2 run playsound minecraft:entity.creaking.sway hostile @a[distance=..24] ~ ~ ~ 1.4 0.5
+# Then it knows that you know
+execute if score @s mobs.rest matches $HOLLOW_STARE.. run tag @s add mobs.angry
+execute if score @s mobs.glance matches $HOLLOW_GLANCES.. unless entity @s[tag=mobs.watched] run tag @s add mobs.angry
+execute if entity @a[gamemode=!creative,gamemode=!spectator,distance=..1.7] run tag @s add mobs.angry
+# On its way, it is in another pose each time you could see it. Where it waits, it changes now and then
+execute if entity @s[tag=!mobs.watched,tag=!mobs.posing] if score #beat4 mobs.time matches 0 if predicate {condition:"random_chance",type:"random_chance",chance:0.3} run function mobs:hollow/pose
+execute if entity @s[tag=!mobs.watched,tag=mobs.posing] run function mobs:hollow/waits
+execute if score #beat20 mobs.time matches 0 if score @s mobs.glance matches 3.. run playsound minecraft:entity.warden.heartbeat hostile @a[distance=..20] ~ ~ ~ 1 0.7

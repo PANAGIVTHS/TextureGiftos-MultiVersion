@@ -1,6 +1,11 @@
 # It goes quiet again. Where is it?
 tag @s remove mobs.angry
+tag @s remove mobs.bashing
 scoreboard players set @s mobs.rest 0
 scoreboard players set @s mobs.state 0
-effect give @a[distance=..20,gamemode=!creative,gamemode=!spectator] darkness 4 0 true
+scoreboard players set @s mobs.glance 0
+scoreboard players set @s mobs.near 18
+effect give @a[distance=..24,gamemode=!creative,gamemode=!spectator] darkness 5 0 true
+playsound minecraft:entity.warden.nearby_closest hostile @a[distance=..32] ~ ~ ~ 1 0.5
+function mobs:hollow/nowhere
 function mobs:hollow/pose

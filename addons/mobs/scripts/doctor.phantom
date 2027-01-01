@@ -1,7 +1,8 @@
-# Flasks of poison from a distance, and a cloud that heals everyone on its side.
+# Flasks from a distance, and a cloud that heals everyone on its side. Close in, and it vanishes in its own fumes.
+# mobs.rest: ticks until it heals again. mobs.state: until the next fumes
 
 task doctor
-  when sees @a[gamemode=!creative,gamemode=!spectator,distance=..22]
+  when sees @a[gamemode=!creative,gamemode=!spectator,distance=..24]
     treat $it
   when attacked
     treat $it
@@ -11,26 +12,33 @@ task doctor
 
 task treat(patient:who)
   repeat until not entity $patient
-    if score @s mobs.rest matches 0
-      run scoreboard players set @s mobs.rest 180
-      wait 0.3s
+    if near $patient within 4.5
+      if near $patient within 2.6 and chance 50%
+        # The needle: it slows you down
+        look $patient for 0.15s
+        run function mobs:doctor/needle
+      else if score @s mobs.state matches 0
+        run function mobs:doctor/fumes
+      get_away $patient 10 for 2.5s
+      pour $patient if sees $patient within 14
+    else if score @s mobs.rest matches 0 and entity @s[tag=mobs.needed]
+      run scoreboard players set @s mobs.rest 160
+      look $patient for 0.3s
       run function mobs:doctor/mend
-      wait 0.6s
-    else if near $patient within 5
-      try goto away from $patient by 7 sprint timeout=2s
+      wait 0.5s
+    else if sees $patient within 13
       pour $patient
-    else if sees $patient within 12
-      pour $patient
-      during wait 1.2s to 1.9s
-        if chance 50%
-          press back left
-        else
-          press back right
+      strafe $patient for 0.8s
+      if chance 30%
+        try goto random within 6 chase timeout=1s
     else
-      try goto $patient sprint within 9 timeout=2.5s
+      find_view $patient 12 for 5s
 
 task pour(patient:selector)
-  look $patient for 0.4s
+  strafe $patient for 0.4s
   run execute as $patient run tag @s add mobs.aim
-  run function mobs:doctor/throw
-  wait 0.4s
+  if chance 65%
+    run function mobs:doctor/throw
+  else
+    run function mobs:doctor/throw_acid
+  wait 0.25s

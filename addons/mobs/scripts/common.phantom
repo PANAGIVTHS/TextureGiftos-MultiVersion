@@ -9,3 +9,34 @@ task play(mob:name, name:name, long:time)
 task calm_arms
   repeat until not entity @s[tag=mobs.busy]
     wait 0.1s
+
+# As fast as it can, jumping as it runs. When there is no way straight back, any other way will do
+task get_away(enemy:selector, far:number=11)
+  repeat until not near $enemy within $far
+    try goto away from $enemy by 10 chase within 3 timeout=1.5s
+    else
+      try goto random within 8 chase timeout=1s
+      else press back jump for 0.3s
+
+# Until it has them in view, and never just standing there: if there is no way to them, it looks for another place
+task find_view(enemy:selector, range:number=24)
+  until sees $enemy within $range
+    try goto $enemy chase within 2.5 timeout=3s
+    else
+      try goto random within 8 chase timeout=1.2s
+
+# Comes up to someone. If it cannot get there, it keeps moving
+task close_on(enemy:selector, near_by:number)
+  try goto $enemy sprint within $near_by timeout=2s
+  else
+    if not near $enemy within $near_by
+      try goto random within 5 sprint timeout=0.8s
+      else wait 0.1s
+
+task strafe(enemy:selector)
+  during look $enemy for 4s
+    repeat
+      if chance 50%
+        press left for 0.3s to 0.8s
+      else
+        press right for 0.3s to 0.8s

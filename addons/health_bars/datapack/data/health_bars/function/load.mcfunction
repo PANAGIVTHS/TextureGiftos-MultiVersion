@@ -8,6 +8,8 @@ scoreboard objectives add health_bars.time dummy
 # Links a bar to its mob, and the last tick the mob moved it
 scoreboard objectives add health_bars.id dummy
 scoreboard objectives add health_bars.seen dummy
+# How high above its feet the bar of a mob is, in hundredths of a block. Other datapacks can set it, see of_mob/height
+scoreboard objectives add health_bars.height dummy
 # Everything else, such as #now
 scoreboard objectives add health_bars dummy
 scoreboard players set #4 health_bars 4

@@ -3,7 +3,7 @@ tag @s remove mobs.stalking
 tag @s remove mobs.angry
 tag @s remove mobs.watched
 function mobs:hollow/thaw
-function mobs:hollow/anim/idle/play
-tag @s add mobs.busy
+function mobs:hollow/nowhere
+function mobs:hollow/anim/tree/play
 tag @s add mobs.locked
 scoreboard players set @s mobs.rest 0

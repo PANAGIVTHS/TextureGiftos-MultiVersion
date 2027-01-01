@@ -19,4 +19,6 @@ scoreboard players set @s health_bars.time 0
 tag @s add health_bars.shown
 scoreboard players add #next health_bars 1
 scoreboard players operation @s health_bars.id = #next health_bars
+execute if score @s health_bars.height matches 1.. store result storage health_bars: place.y double 0.01 run scoreboard players get @s health_bars.height
+execute if score @s health_bars.height matches 1.. at @s run return run function health_bars:new_at with storage health_bars: place
 execute at @s anchored eyes positioned ^ ^ ^ positioned ~ ~$ABOVE ~ summon minecraft:text_display run function health_bars:new_bar

@@ -1,1 +1,1 @@
-$function mobs:$(mob)/anim/$(name)/play
+$execute as $(enemy) run tag @s add mobs.aim

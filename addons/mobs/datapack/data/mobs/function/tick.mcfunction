@@ -5,6 +5,7 @@ scoreboard players operation #beat4 mobs.time %= #4 mobs.time
 scoreboard players operation #beat20 mobs.time = #now mobs.time
 scoreboard players operation #beat20 mobs.time %= #20 mobs.time
 execute as @e[type=mannequin,tag=mobs.mob] at @s run function mobs:each
+execute as @e[type=magma_cube,tag=mobs.box] unless score @s mobs.seen = #now mobs.time at @s run function mobs:rig/box_gone
 # A model without a living mob below it: that one just died
 execute as @e[type=item_display,tag=mobs.lead] unless score @s mobs.seen = #now mobs.time at @s run function mobs:dead
 execute as @e[type=item_display,tag=mobs.rock] at @s run function mobs:troll/rock
@@ -15,3 +16,10 @@ execute as @e[type=marker,tag=mobs.bolt] at @s run function mobs:necromancer/bol
 # Skeletons fall apart without their necromancer
 execute as @e[type=skeleton,tag=mobs.minion] run scoreboard players remove @s mobs.time 1
 execute as @e[type=skeleton,tag=mobs.minion,scores={mobs.time=..0}] run kill @s
+execute as @e[type=marker,tag=mobs.rain] at @s run function mobs:archer/rain
+execute as @e[type=item_display,tag=mobs.missile] at @s run function mobs:rig/missile
+execute as @e[type=item_display,tag=mobs.stuck] run scoreboard players remove @s mobs.time 1
+execute as @e[type=item_display,tag=mobs.stuck,scores={mobs.time=..0}] run kill @s
+execute if score #beat20 mobs.time matches 0 unless entity @e[type=mannequin,tag=mobs.king] run bossbar set mobs:king players
+execute as @e[type=marker,tag=mobs.pillar] at @s run function mobs:king/pillar_tick
+execute as @e[type=item_display,tag=mobs.held_rock] at @s run function mobs:golem/hold_rock

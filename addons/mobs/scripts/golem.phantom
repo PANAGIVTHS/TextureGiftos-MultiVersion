@@ -14,11 +14,22 @@ task golem
 task grind(enemy:who)
   calm_arms
   if near $enemy within 4
-    if chance 40%
+    if chance 30%
       play golem quake 4.6s
+    else if chance 40%
+      during play golem kick 1.2s
+        look $enemy for 0.35s
+      wait 0.2s to 0.5s
     else
       during play golem punch 1.5s
         look $enemy for 0.6s
-      wait 0.3s to 0.9s
+      wait 0.3s to 0.7s
+  else if near $enemy within 20 and sees $enemy and chance 50%
+    if chance 45%
+      during play golem beam 3s
+        look $enemy for 2.3s
+    else
+      during play golem hurl 2.2s
+        look $enemy for 1.35s
   else
-    try goto $enemy sprint within 3.4 timeout=2s
+    close_on $enemy 3.4

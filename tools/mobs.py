@@ -45,6 +45,8 @@ LEAD = 'hips'  # the part that stands for the whole model
 STEP = {'idle': 5}  # ticks between two poses, the game moves the parts in between
 ENTER = 4  # ticks to get from one animation into the next
 GAITS = ('idle', 'walk', 'run')
+HITS = ('_hit', '/jump', '/throw_rock', '/throw_stone', '/coin')  # what ends the aiming in the timeline of a move
+DODGE = 4  # ticks before that, a mob does not turn any more: time to step aside
 MODELLED = {name: mob for name, mob in SETTINGS.items() if 'size' in mob}  # with a Blockbench model, the others have a skin
 
 # How the knight holds the shield in front of it
@@ -86,6 +88,7 @@ def written(name, function):
 def model_functions(name, mob, model):
     """The functions that build the model of a mob and play its animations."""
     files, parts, ride, size = {}, model.parts, height(mob), mob['size']
+    gaits = mob.get('gaits', GAITS)
     look = lambda animation, part, tick: transformation(model.pose(animation, part, tick / 20, ride, size))
 
     rig = ['# As the new body, at it: one item display for each part']
@@ -105,7 +108,7 @@ def model_functions(name, mob, model):
         step = STEP.get(title, 2)
         if length % step:
             raise ValueError(f'{name}: {title} has to last a multiple of {step / 20} seconds')
-        dies = title == 'death'
+        dies = title.startswith('death')
         enter = mob.get('enter', {}).get(title, ENTER)
         everyone = ('execute as @e[type=item_display,tag=mobs.part,distance=..8] if score @s mobs.id = #id mobs.id run function '
                     if dies else 'execute on passengers run function ')
@@ -138,18 +141,25 @@ def model_functions(name, mob, model):
             own += [f'execute if score @s mobs.time matches {length}.. run tag @s remove mobs.locked',
                     f'execute if score @s mobs.time matches {length}.. run tag @s remove mobs.busy']
         own += [f'execute if score @s mobs.time matches {tick} {place}{command}' for tick, command in events]
+        hits = [tick for tick, command in events if command.endswith(HITS)]
+        if hits and not dies:
+            own.append(f'execute if score @s mobs.time matches {max(hits[0] - DODGE, 3)} run tag @s add mobs.locked')
         files[f'anim/{title}/tick'] = own
         if dies:
             continue
         files[f'anim/{title}/play'] = [
             f'scoreboard players set @s mobs.anim {number}', 'scoreboard players set @s mobs.time 0', 'tag @s remove mobs.locked',
-            *(['tag @s add mobs.busy'] if title not in GAITS else []), pose('start', enter, enter)]
+            *(['tag @s add mobs.busy'] if title not in gaits else []), pose('start', enter, enter)]
         ticks.append(f'execute if score @s mobs.anim matches {number} run return run function mobs:{name}/anim/{title}/tick')
     files['anim/tick'] = ticks
     numbers_of = {title: n for n, title in enumerate(model.animations, 1)}
-    files['anim/stand'] = ['# Stands, walks or runs'] + [
+    files['anim/stand'] = ['# What its legs do. 0 stands, 1 walks, 2 runs, and from 3 on the same for a mob that also crawls'] + [
         f'execute if score @s mobs.gait matches {gait} unless score @s mobs.anim matches {numbers_of[title]} run function mobs:{name}/anim/{title}/play'
-        for gait, title in enumerate(GAITS)]
+        for gait, title in enumerate(gaits)]
+    deaths = [title for title in model.animations if title.startswith('death')]
+    files['anim/fall'] = [f'execute if score @s mobs.anim matches {n} run function mobs:{name}/anim/{title}/tick' for n, title in enumerate(deaths, 1)]
+    files['anim/fall_how'] = ['# One of its deaths', f'execute store result score @s mobs.anim run random value 1..{len(deaths)}' if len(deaths) > 1
+                              else 'scoreboard players set @s mobs.anim 1']
     return files
 
 
@@ -165,6 +175,11 @@ def worn(mob):
         parts += more
         items.append(f'{slot}:{{id:"minecraft:{item}",count:1,components:{{{",".join(parts)}}}}}')
     return '{' + ','.join(items) + '}'
+
+
+def label(name, mob):
+    """How many blocks above the ground its health bar floats."""
+    return mob.get('bar', round(height(mob) + 0.45, 2))
 
 
 def mob_functions(name, mob):
@@ -184,18 +199,35 @@ def mob_functions(name, mob):
         f'data merge entity @s {{Silent:1b,CustomName:{title},hide_description:1b}}',
         f'attribute @s scale base set {mob["hitbox"]}', f'attribute @s armor base set {mob.get("armor", 0)}',
         f'attribute @s knockback_resistance base set {mob.get("knockback_resistance", 0)}',
+        # How high the health bar and the damage numbers of our other addons are, in hundredths of a block
+        *(f'scoreboard players set @s {addon}.height {round(label(name, mob) * 100)}' for addon in ('health_bars', 'damage_numbers')),
         *(f'scoreboard players set @s mobs.{score} 0' for score in ('anim', 'time', 'red', 'hurt', 'state', 'rest')),
         'scoreboard players operation #new mobs.id = @s phantom.id',
         f'execute as @e[type=zombified_piglin,tag=phantom_driver,distance=..2] if score @s phantom.id = #new mobs.id at @s run function mobs:{name}/driver']
+    tick = ['# As a body, at it', 'scoreboard players operation #id mobs.id = @s mobs.id']
+    if modelled:
+        tick += ['execute on passengers if entity @s[tag=mobs.lead] run scoreboard players operation @s mobs.seen = #now mobs.time',
+                 '# From the moment a blow comes down it does not turn any more, so you can step aside',
+                 'execute unless entity @s[tag=mobs.locked] unless entity @s[tag=mobs.busy] rotated ~ 0 on passengers run function mobs:rig/turn',
+                 'execute if entity @s[tag=mobs.busy,tag=!mobs.locked,tag=!mobs.beaming] on passengers run function mobs:rig/aim',
+                 'execute unless entity @s[tag=mobs.locked] run tag @s remove mobs.kept',
+                 'execute if entity @s[tag=mobs.locked] on passengers if entity @s[tag=mobs.lead] run function mobs:rig/keep']
     files['driver'] = [
         '# As what walks: an invisible mob of the engine. It is what hits, so its name is in the death message',
         f'data modify entity @s CustomName set value {title}',
         f'attribute @s knockback_resistance base set {mob.get("knockback_resistance", 0)}']
     if modelled:
-        # As big as the body, so that it does not plan ways through narrow gaps
-        files['driver'] += [f'attribute @s scale base set {min(mob["hitbox"], 1.6)}', 'attribute @s step_height base set 1.1']
+        # Always inside the body: nothing can hurt it, so a hit that lands on it is lost
+        files['driver'] += [f'attribute @s scale base set {mob.get("walks_as", round(min(mob["hitbox"], 1.6) * 0.8, 3))}', 'attribute @s step_height base set 1.1']
         files['init'] += ['scoreboard players add #next mobs.id 1', 'scoreboard players operation @s mobs.id = #next mobs.id',
-                          'tag @s add mobs.new_mob', f'function mobs:{name}/rig', 'tag @s remove mobs.new_mob']
+                          'tag @s add mobs.new_mob', f'function mobs:{name}/rig', 'tag @s remove mobs.new_mob',
+                          f'function mobs:rig/box {{width:{mob["box"][0] / 0.52:.4f},part:"chest"}}']
+        # Tall and thin mobs have a second cube around the legs
+        if 'legs' in mob:
+            files['init'].append(f'function mobs:rig/box {{width:{mob["legs"][0] / 0.52:.4f},part:"legs"}}')
+        for part, key in (('chest', 'box'), ('legs', 'legs')):
+            if key in mob:
+                tick.append(f'execute as @e[type=magma_cube,tag=mobs.box_{part},distance=..12] if score @s mobs.id = #id mobs.id run function mobs:rig/box_tick {{y:{mob[key][1]}}}')
     else:
         # The engine has no command yet to give an NPC items with a look of their own
         files['driver'].append(f'function mobs:{name}/dress')
@@ -208,13 +240,6 @@ def mob_functions(name, mob):
         files['init'].append(f'function mobs:{name}/born')
     files['init'].append(f'function phantom:api/assign {{task:"mobs:{name}"}}')
 
-    tick = [f'# As a body, at it']
-    if modelled:
-        tick += ['execute on passengers if entity @s[tag=mobs.lead] run scoreboard players operation @s mobs.seen = #now mobs.time',
-                 '# From the moment a blow comes down it does not turn any more, so you can step aside',
-                 'execute unless entity @s[tag=mobs.locked] rotated ~ 0 on passengers run function mobs:rig/turn',
-                 'execute unless entity @s[tag=mobs.locked] run tag @s remove mobs.kept',
-                 'execute if entity @s[tag=mobs.locked] on passengers if entity @s[tag=mobs.lead] run function mobs:rig/keep']
     tick += ['execute store result score #hurt mobs.hurt run data get entity @s HurtTime',
              f'execute if score #hurt mobs.hurt > @s mobs.hurt run function mobs:{name}/hurt',
              'scoreboard players operation @s mobs.hurt = #hurt mobs.hurt']
@@ -230,16 +255,17 @@ def mob_functions(name, mob):
         tick.append(f'function mobs:{name}/each_tick')
     if modelled:
         tick += ['execute if score #beat4 mobs.time matches 0 run function mobs:rig/gait',
+                 *([f'execute if score #beat4 mobs.time matches 0 run function mobs:{name}/gait'] if written(name, 'gait') else []),
                  f'execute unless entity @s[tag=mobs.busy] run function mobs:{name}/anim/stand', f'function mobs:{name}/anim/tick']
         files['die'] = [
-            '# As the first part of a model, in the moment its mob died', 'tag @s add mobs.dying', 'scoreboard players set @s mobs.time 0',
+            '# As the first part of a model, in the moment its mob died', 'tag @s add mobs.dying', 'scoreboard players set @s mobs.time 0', f'function mobs:{name}/anim/fall_how',
             'scoreboard players operation #id mobs.id = @s mobs.id',
             'execute as @e[type=item_display,tag=mobs.part,distance=..4] if score @s mobs.id = #id mobs.id run function mobs:rig/let_go',
             f'summon experience_orb ~ ~-{height(mob):g} ~ {{Value:{mob["xp"]}}}',
             *([f'function mobs:{name}/died'] if written(name, 'died') else [])]
         files['dead'] = [
             '# The parts stay here and fall over', f'execute unless entity @s[tag=mobs.dying] run function mobs:{name}/die',
-            'scoreboard players operation #id mobs.id = @s mobs.id', f'function mobs:{name}/anim/death/tick']
+            'scoreboard players operation #id mobs.id = @s mobs.id', f'function mobs:{name}/anim/fall']
     files['tick'] = tick
     return files
 

@@ -1,7 +1,8 @@
-# Keeps its distance and shoots. Come close, and it runs.
+# Keeps its distance and never stands still while it shoots. Come close, and it is gone.
+# mobs.rest: ticks until the next trick, see archer/each_tick
 
 task archer
-  when sees @a[gamemode=!creative,gamemode=!spectator,distance=..28]
+  when sees @a[gamemode=!creative,gamemode=!spectator,distance=..30]
     hunt_down $it
   when attacked
     hunt_down $it
@@ -11,21 +12,44 @@ task archer
 
 task hunt_down(enemy:who)
   repeat until not entity $enemy
-    if near $enemy within 3 and chance 35%
-      # No way out: it hits with the bow
-      try exchange $enemy left
+    if near $enemy within 2.8 and chance 60%
+      # Too close to run from: a kick, then away
+      look $enemy for 0.15s
+      run function mobs:archer/kick
+      get_away $enemy 11 for 2.5s
     else if near $enemy within 7
-      try goto away from $enemy by 9 sprint timeout=2s
-      look $enemy for 0.2s
-    else if sees $enemy within 26
-      during use at $enemy for 1.1s
-        run function mobs:archer/draw
-      # Never stands on one spot for long
-      during wait 0.3s to 0.7s
-        if chance 50%
-          press left
-        else
-          press right
+      get_away $enemy 12 for 2.5s
+    else if not sees $enemy within 27
+      find_view $enemy 25 for 6s
+    else if score @s mobs.rest matches 0 and chance 55%
+      trick $enemy
     else
-      look $enemy for 0.2s
-      try goto $enemy sprint within 14 timeout=2s if not sees $enemy within 26
+      shoot $enemy
+      # On to another place, now and then
+      if chance 35%
+        try goto random within 7 chase timeout=1.2s
+
+task shoot(enemy:selector)
+  during use at $enemy for 1.1s
+    run function mobs:archer/draw
+    repeat
+      if chance 50%
+        press left for 0.3s to 0.7s
+      else
+        press right for 0.3s to 0.7s
+
+task trick(enemy:selector)
+  run scoreboard players set @s mobs.rest 150
+  look $enemy for 0.2s
+  run function mobs:archer/draw
+  if chance 50%
+    # Five arrows side by side
+    strafe $enemy for 0.7s
+    run execute as $enemy run tag @s add mobs.aim
+    run function mobs:archer/volley
+  else
+    # Straight up. They come down where you stand now
+    look ^ ^6 ^4 for 0.7s
+    run execute as $enemy run tag @s add mobs.aim
+    run function mobs:archer/rain_start
+  wait 0.2s

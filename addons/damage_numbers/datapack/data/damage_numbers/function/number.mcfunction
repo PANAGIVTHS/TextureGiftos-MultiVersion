@@ -1,4 +1,5 @@
 # Put #amount above the mob that runs this
+execute if entity @s[tag=damage_numbers.hidden] run return 0
 execute if score #amount damage_numbers matches 100000.. run scoreboard players set #amount damage_numbers 99999
 $TIERS
 execute unless score #by_damage damage_numbers matches 1 run function damage_numbers:crit_color
@@ -20,4 +21,6 @@ execute if score #amount damage_numbers matches 10..99 run data modify storage d
 execute if score #amount damage_numbers matches 100..999 run data modify storage damage_numbers: number merge value {a:"",b:"",sa:"",sb:"",sc:"$S",sd:"$S"}
 execute if score #amount damage_numbers matches 1000..9999 run data modify storage damage_numbers: number merge value {a:"",sa:"",sb:"$S",sc:"$S",sd:"$S"}
 execute if score #amount damage_numbers matches 10000.. run data modify storage damage_numbers: number merge value {sa:"$S",sb:"$S",sc:"$S",sd:"$S"}
+execute if score @s damage_numbers.height matches 1.. store result storage damage_numbers: number.y double 0.01 run scoreboard players get @s damage_numbers.height
+execute if score @s damage_numbers.height matches 1.. run return run function damage_numbers:spawn_at with storage damage_numbers: number
 execute anchored eyes positioned ^ ^ ^ positioned ~ ~0.55 ~ run function damage_numbers:spawn with storage damage_numbers: number

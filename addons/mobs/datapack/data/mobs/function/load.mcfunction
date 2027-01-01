@@ -15,6 +15,14 @@ scoreboard objectives add mobs.red dummy
 # What a mob is up to, and ticks until it may do that again
 scoreboard objectives add mobs.state dummy
 scoreboard objectives add mobs.rest dummy
+# The Hollow: how low the ceiling is, how close it comes next, how often it was looked at, how long it waits
+scoreboard objectives add mobs.low dummy
+scoreboard objectives add mobs.near dummy
+scoreboard objectives add mobs.glance dummy
+scoreboard objectives add mobs.wait dummy
+# Our other addons read these, if they are there
+scoreboard objectives add health_bars.height dummy
+scoreboard objectives add damage_numbers.height dummy
 team add mobs.nameless
 team modify mobs.nameless nametagVisibility never
 team modify mobs.nameless friendlyFire false

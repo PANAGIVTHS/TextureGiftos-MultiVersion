@@ -20,20 +20,41 @@ task savage(enemy:who)
     run tag @s remove mobs.called
   repeat until not entity $enemy
     calm_arms
-    if near $enemy within 2.8
-      during play werewolf claws 1.3s
-        look $enemy for 0.9s
-      wait 0.1s to 0.5s
+    if health below 20 and not knows healed
+      # Away, and licks its wounds. Do not let it
+      remember healed 1
+      play werewolf spring 0.8s
+      get_away $enemy 16 for 4s
+      play werewolf lick 2.4s
+    else if near $enemy within 2.8
+      if chance 40%
+        during play werewolf bite 0.9s
+          look $enemy for 0.35s
+      else
+        during play werewolf claws 1.3s
+          look $enemy for 0.9s
       # Out of reach, for the next jump
-      if chance 35%
-        try goto away from $enemy by 6 sprint timeout=1.2s
-    else if near $enemy within 8 and chance 75%
+      if chance 40%
+        look $enemy for 0.1s
+        play werewolf spring 0.8s
+        prowl $enemy for 0.8s to 1.8s
+    else if near $enemy within 8 and chance 70%
       look $enemy for 0.1s
       during play werewolf leap 1.3s
         look $enemy for 0.35s
-      wait 0.2s to 0.5s
+      wait 0.1s to 0.3s
+    else if near $enemy within 9 and chance 50%
+      prowl $enemy for 0.8s to 1.6s
     else
       if near $enemy within 6
         try goto $enemy sprint within 2.5 timeout=1s
       else
-        try goto $enemy sprint within 6 timeout=1.5s
+        close_on $enemy 6
+
+# Around its prey, and never in a straight line
+task prowl(enemy:selector)
+  during look $enemy for 4s
+    if chance 50%
+      press forward left sprint for 4s
+    else
+      press forward right sprint for 4s

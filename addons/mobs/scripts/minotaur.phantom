@@ -10,27 +10,44 @@ task minotaur
     look_around for 3s
 
 task rampage(enemy:who)
+  calm_arms
+  if not knows met
+    remember met 1
+    look $enemy for 0.3s
+    play minotaur roar 1.9s
   repeat until not entity $enemy
     calm_arms
     if entity @s[tag=mobs.crashed]
       run function mobs:minotaur/recover
-    if near $enemy within 3.6
+    if health below 30 and not entity @s[tag=mobs.enraged]
+      # Hurt badly: from now on it is faster
+      run tag @s add mobs.enraged
+      play minotaur roar 1.9s
+    else if near $enemy within 3.6
       cleave $enemy
     else if near $enemy within 18 and sees $enemy and chance 55%
       charge $enemy
+      # Once more, before you are on your feet
+      charge $enemy if entity @s[tag=mobs.enraged] and sees $enemy and chance 60%
     else
-      try goto $enemy sprint within 3.2 timeout=2s
+      close_on $enemy 3.2
 
 task cleave(enemy:selector)
-  if chance 50%
+  if near $enemy within 2.4 and chance 35%
+    during play minotaur gore 0.9s
+      look $enemy for 0.3s
+  else if chance 25%
+    play minotaur stomp 1.4s
+  else if chance 50%
     during play minotaur chop 1.5s
       look $enemy for 0.55s
   else
     during play minotaur swing 1.3s
       look $enemy for 0.45s
-  wait 0.3s to 0.8s
+  wait 0.2s to 0.6s if not entity @s[tag=mobs.enraged]
 
 task charge(enemy:selector)
+  calm_arms
   during play minotaur paw 1.4s
     look $enemy for 1.35s
   run function mobs:minotaur/charge_start

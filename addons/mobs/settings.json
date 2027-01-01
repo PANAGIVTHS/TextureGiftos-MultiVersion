@@ -14,7 +14,9 @@
     "sounds": {"hurt": [["entity.ravager.hurt", 1, 0.7]], "ambient": ["entity.ravager.ambient", 1, 0.6]},
     "smash": 14,
     "sweep": 9,
-    "rock": 8
+    "rock": 8,
+    "box": [2.2, 1.0],
+    "bar": 3.7
   },
   "knight": {
     "name": "Ashen Knight",
@@ -30,6 +32,7 @@
   "archer": {
     "name": "Ashen Archer",
     "egg": ["stray", "red"],
+    "kick": 4,
     "health": 26,
     "speed": 0.3,
     "reach": 3,
@@ -41,6 +44,7 @@
   "doctor": {
     "name": "Plague Doctor",
     "egg": ["slime", "dark_green"],
+    "needle": 4,
     "health": 34,
     "speed": 0.27,
     "reach": 3,
@@ -52,6 +56,7 @@
   "cultist": {
     "name": "Blood Cultist",
     "egg": ["parrot", "dark_red"],
+    "burst": 8,
     "health": 18,
     "speed": 0.3,
     "reach": 3,
@@ -64,6 +69,7 @@
   "assassin": {
     "name": "Shadow Assassin",
     "egg": ["enderman", "dark_purple"],
+    "knife": 4,
     "health": 28,
     "speed": 0.34,
     "reach": 3,
@@ -76,6 +82,7 @@
   "necromancer": {
     "name": "Necromancer",
     "egg": ["warden", "dark_aqua"],
+    "drain": 2,
     "health": 40,
     "speed": 0.25,
     "reach": 3,
@@ -88,6 +95,7 @@
   "goblin": {
     "name": "Goblin",
     "egg": ["zombie", "green"],
+    "stone": 3,
     "health": 14,
     "speed": 0.33,
     "reach": 2.5,
@@ -96,7 +104,9 @@
     "size": 0.9,
     "set": {"sprint_speed": 1.35},
     "sounds": {"hurt": [["entity.goat.screaming.hurt", 0.5, 1.7]], "ambient": ["entity.witch.ambient", 0.5, 1.8]},
-    "stab": 4
+    "stab": 4,
+    "box": [0.85, 0.35],
+    "bar": 1.75
   },
   "hollow": {
     "name": "The Hollow",
@@ -106,19 +116,28 @@
     "speed": 0.3,
     "reach": 4,
     "xp": 40,
-    "hitbox": 2.0,
+    "hitbox": 0.5,
+    "walks_as": 0.48,
     "size": 1.0,
     "knockback_resistance": 1,
     "set": {"sprint_speed": 1.9},
-    "enter": {"still1": 1, "still2": 1, "still3": 1, "still4": 1, "idle": 1},
+    "enter": {"idle": 1, "tree": 1, "still1": 1, "still2": 1, "still3": 1, "still4": 1, "folded": 1, "lean": 1, "crouch": 1, "beckon": 1, "hides": 1, "tall": 1},
+    "gaits": ["idle", "walk", "run", "crawl_idle", "crawl", "crawl_run", "squeeze_idle", "squeeze", "squeeze_run"],
     "looks_with": ["head", "half_r", "half_l"],
     "sounds": {"hurt": [["entity.creaking.sway", 1.2, 0.5], ["block.wood.break", 1, 0.5]]},
     "claw": 11,
-    "grab": 4
+    "grab": 4,
+    "box": [1.5, 2.2], "legs": [1.3, 0.9],
+    "bar": 4.3,
+    "lunge": 9,
+    "glances": 6,
+    "stare": 70
   },
   "minotaur": {
     "name": "Minotaur",
     "egg": ["cow", "gold"],
+    "stomp": 7,
+    "toss": 9,
     "health": 100,
     "armor": 5,
     "speed": 0.25,
@@ -131,11 +150,14 @@
     "sounds": {"hurt": [["entity.ravager.hurt", 1, 0.9]], "ambient": ["entity.hoglin.ambient", 1, 0.5]},
     "chop": 14,
     "swing": 10,
-    "gore": 16
+    "gore": 16,
+    "box": [2.0, 1.1],
+    "bar": 3.75
   },
   "werewolf": {
     "name": "Werewolf",
     "egg": ["wolf", "dark_gray"],
+    "bite": 8,
     "health": 60,
     "armor": 2,
     "speed": 0.3,
@@ -147,11 +169,15 @@
     "set": {"sprint_speed": 1.7},
     "sounds": {"hurt": [["entity.wolf_angry.hurt", 1, 0.6]], "ambient": ["entity.wolf_angry.growl", 1, 0.6]},
     "claw": 6,
-    "pounce": 9
+    "pounce": 9,
+    "box": [1.4, 0.7],
+    "bar": 3.05
   },
   "golem": {
     "name": "Stone Golem",
     "egg": ["iron_golem", "gray"],
+    "beam": 5,
+    "kick": 9,
     "health": 110,
     "armor": 26,
     "speed": 0.19,
@@ -164,11 +190,15 @@
     "enter": {"heap": 1},
     "sounds": {"hurt": [["entity.iron_golem.hurt", 1, 0.5], ["block.stone.hit", 1, 0.6]]},
     "punch": 13,
-    "quake": 10
+    "quake": 10,
+    "box": [2.6, 0.3],
+    "bar": 3.6
   },
   "mimic": {
     "name": "Mimic",
     "egg": ["magma_cube", "gold"],
+    "coin": 3,
+    "slam": 8,
     "health": 45,
     "armor": 6,
     "speed": 0.27,
@@ -182,11 +212,14 @@
     "looks_with": ["eyes"],
     "sounds": {"hurt": [["block.chest.close", 1, 0.6], ["entity.zoglin.hurt", 0.7, 1.2]]},
     "bite": 10,
-    "lash": 5
+    "lash": 5,
+    "box": [0.9, 0],
+    "bar": 1.5
   },
   "king": {
     "name": "The Ashen King",
     "egg": ["blaze", "gold"],
+    "thrust": 14,
     "health": 300,
     "armor": 12,
     "speed": 0.24,
@@ -200,6 +233,8 @@
     "slash": 12,
     "slam": 18,
     "fire": 8,
-    "whirl": 9
+    "whirl": 9,
+    "box": [2.0, 1.6],
+    "bar": 4.9
   }
 }

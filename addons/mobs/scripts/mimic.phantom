@@ -14,11 +14,21 @@ task mimic
 task devour(enemy:who)
   calm_arms
   if near $enemy within 2.3
-    during play mimic bite 0.9s
-      look $enemy for 0.35s
-    wait 0.2s to 0.6s
-  else if near $enemy within 5 and sees $enemy and chance 60%
-    during play mimic lash 1.3s
-      look $enemy for 0.45s
+    if chance 25%
+      play mimic guard 1.8s
+    else
+      during play mimic bite 0.9s
+        look $enemy for 0.35s
+      wait 0.1s to 0.5s
+  else if near $enemy within 5 and sees $enemy and chance 65%
+    if chance 50%
+      during play mimic lash 1.3s
+        look $enemy for 0.45s
+    else
+      during play mimic slam 1.5s
+        look $enemy for 0.3s
+  else if near $enemy within 12 and sees $enemy and chance 40%
+    during play mimic spit 1.4s
+      look $enemy for 0.9s
   else
-    try goto $enemy sprint within 1.9 timeout=1.5s
+    close_on $enemy 1.9

@@ -1,1 +1,1 @@
-$execute as $(enemy) run tag @s add mobs.aim
+$execute as $(patient) run tag @s add mobs.aim

@@ -64,7 +64,7 @@ class MobTests(unittest.TestCase):
 
     def test_loops_end_where_they_begin(self):
         for mob, model in self.models.items():
-            for name in mobs.GAITS:
+            for name in mobs.SETTINGS[mob].get('gaits', mobs.GAITS):
                 for part in model.parts:
                     start, end = (model.pose(name, part, time, 3) for time in (0, model.ticks(name) / 20))
                     for a, b in zip((*start[0], *start[1]), (*end[0], *end[1])):
@@ -78,6 +78,25 @@ class MobTests(unittest.TestCase):
         for model in self.models:
             self.assertIn(f'data/mobs/function/{model}/die.mcfunction', self.files)
         self.assertNotRegex(self.source, r'\$[A-Z]+_[A-Z]+')  # every setting was filled in
+
+    def test_models_can_be_hit(self):
+        """The body is thinner than its model, so a cube around it takes the hits"""
+        for mob in self.models:
+            setting = mobs.SETTINGS[mob]
+            init = self.files[f'data/mobs/function/{mob}/init.mcfunction'].decode()
+            self.assertEqual(init.count('function mobs:rig/box {'), 2 if 'legs' in setting else 1)
+            # No gap between what can be hit, from the ground to the top of the chest
+            top = 1.8 * setting['hitbox']
+            for key in ('legs', 'box'):
+                if key in setting:
+                    width, bottom = setting[key]
+                    self.assertLessEqual(bottom, top, mob)
+                    top = max(top, bottom + width)
+            self.assertGreaterEqual(setting['bar'], top, mob)
+
+    def test_models_die_in_several_ways(self):
+        for mob, model in self.models.items():
+            self.assertGreaterEqual(sum(name.startswith('death') for name in model.animations), 2, mob)
 
     def test_older_versions_do_not_have_them(self):
         self.assertFalse(any('assets/mobs/' in path for path in collect('1.21.11')))

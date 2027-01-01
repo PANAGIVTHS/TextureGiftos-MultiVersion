@@ -1,43 +1,90 @@
-# A dead tree. It only moves while nobody looks at it: that part is in hollow/stalk, which runs every tick.
-# mobs.angry is there when it was hit, stared at for too long, or got to you. Then looking does not help any more.
+# A dead tree that follows you. It only moves while nobody looks at it, and only hunts when it was noticed: looked at too
+# often, for too long, touched or hit. All of that is in hollow/stalk, which runs every tick. Where it goes is in hollow/choose:
+# behind you, a little closer each time, or to the nearest window if you are in a house.
 
 task hollow
   repeat
-    repeat until entity @a[gamemode=!creative,gamemode=!spectator,distance=..18] or entity @s[tag=mobs.angry]
+    repeat until entity @a[gamemode=!creative,gamemode=!spectator,distance=..28] or entity @s[tag=mobs.angry]
       wait 0.5s
     run function mobs:hollow/uproot
-    repeat until not entity @a[gamemode=!creative,gamemode=!spectator,distance=..48]
+    repeat until not entity @a[gamemode=!creative,gamemode=!spectator,distance=..64]
       if entity @s[tag=mobs.angry]
         rage @p[gamemode=!creative,gamemode=!spectator]
       else
-        creep @p[gamemode=!creative,gamemode=!spectator]
+        haunt @p[gamemode=!creative,gamemode=!spectator]
     calm_arms
     run function mobs:hollow/plant
 
-task creep(enemy:who)
+task haunt(enemy:who)
   until entity @s[tag=mobs.angry]
-    if near $enemy within 2.8
-      run tag @s add mobs.angry
-    else if entity @s[tag=mobs.frozen]
-      wait 0.1s
-    else
-      try goto $enemy walk within 2.5 timeout=1.5s
+    run scoreboard players set @s mobs.state 0
+    run function mobs:hollow/choose
+    remember spot position of @e[type=marker,tag=mobs.spot,limit=1,sort=nearest]
+    repeat until entity @s[tag=mobs.arrived]
+      if entity @s[tag=mobs.frozen]
+        wait 0.1s
+      else
+        try
+          goto $spot walk within 0.8 timeout=2.5s
+          run function mobs:hollow/arrive
+        else
+          run function mobs:hollow/stuck
+    # There it waits, and watches
+    repeat until entity @s[tag=mobs.restless]
+      if entity @s[tag=mobs.frozen]
+        wait 0.1s
+      else
+        look $enemy for 0.3s
+    run function mobs:hollow/leave
 
-# For 12 seconds it does not hide
 task rage(enemy:who)
   run function mobs:hollow/rage
-  play hollow reveal 2.4s
-  repeat until not entity $enemy or score @s mobs.state matches 290..
+  if entity @s[tag=mobs.low]
+    run function mobs:hollow/scream
+    wait 0.8s
+  else
+    play hollow reveal 2.4s
+  repeat until not entity $enemy or score @s mobs.state matches 340..
     calm_arms
-    if near $enemy within 3.4
-      if chance 35%
-        during play hollow grab 2.4s
-          look $enemy for 0.5s
-      else
-        during play hollow claw 1.2s
-          look $enemy for 0.45s
+    if near $enemy within 3.4 and sees $enemy
+      maul $enemy
       wait 0.1s to 0.4s
+    else if near $enemy within 5.6 and sees $enemy and not entity @s[tag=mobs.low] and chance 45%
+      during play hollow lunge 1.2s
+        look $enemy for 0.35s
+    else if entity @s[tag=mobs.no_way]
+      break_in $enemy
     else
       try goto $enemy sprint within 2.8 timeout=1.5s
+      else wait 0.1s
   calm_arms
   run function mobs:hollow/calm
+  try goto away from $enemy by 16 sprint timeout=3s
+
+task maul(enemy:selector)
+  if entity @s[tag=mobs.low]
+    during play hollow crawl_claw 1s
+      look $enemy for 0.35s
+  else if chance 30%
+    during play hollow grab 2.4s
+      look $enemy for 0.5s
+  else
+    during play hollow claw 1.2s
+      look $enemy for 0.45s
+
+# A wall between you and it. There has to be a window
+task break_in(enemy:selector)
+  run function mobs:hollow/way_in
+  if entity @s[tag=mobs.has_way]
+    remember way position of @e[type=marker,tag=mobs.spot,limit=1,sort=nearest]
+    try goto $way sprint within 0.8 timeout=4s
+    calm_arms
+    look $enemy for 0.2s
+    if entity @s[tag=mobs.at_window]
+      run function mobs:hollow/bash_window
+    calm_arms
+    run function mobs:hollow/forget_way
+  else
+    play hollow search 2.8s if not entity @s[tag=mobs.low]
+    run function mobs:hollow/forget_way
+    try goto random within 7 sprint timeout=1.5s

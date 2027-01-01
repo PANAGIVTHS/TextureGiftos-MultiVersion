@@ -21,8 +21,8 @@ scoreboard players operation #white health_bars = @s health_bars.white
 scoreboard players operation #time health_bars = @s health_bars.time
 scoreboard players operation #id health_bars = @s health_bars.id
 scoreboard players set #found health_bars 0
-execute anchored eyes positioned ^ ^ ^ positioned ~ ~$ABOVE ~ as @e[type=minecraft:text_display,tag=health_bars.bar,distance=..2] if score @s health_bars.id = #id health_bars run function health_bars:bar
-# Look further away only if the mob moved very fast
-execute if score #found health_bars matches 0 anchored eyes positioned ^ ^ ^ positioned ~ ~$ABOVE ~ as @e[type=minecraft:text_display,tag=health_bars.bar,distance=..32] if score @s health_bars.id = #id health_bars run function health_bars:bar
+execute if score @s health_bars.height matches 1.. store result storage health_bars: place.y double 0.01 run scoreboard players get @s health_bars.height
+execute if score @s health_bars.height matches 1.. run function health_bars:move_at with storage health_bars: place
+execute unless score @s health_bars.height matches 1.. anchored eyes positioned ^ ^ ^ positioned ~ ~$ABOVE ~ run function health_bars:move
 execute if score #found health_bars matches 0 run tag @s remove health_bars.shown
 execute if score #time health_bars matches $END.. run tag @s remove health_bars.shown

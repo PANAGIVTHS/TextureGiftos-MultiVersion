@@ -40,3 +40,15 @@ Then run this in the main project folder:
 ```bash
 python tools/health_bars.py
 ```
+
+## Use it from another datapack
+
+A mob can have no bar for a while, such as when it is invisible, or have it at another height, such as when it is not as tall as it looks:
+
+```mcfunction
+execute as <mob> run function health_bars:of_mob/hide
+execute as <mob> run function health_bars:of_mob/show
+execute as <mob> run function health_bars:of_mob/height {blocks:3.2}
+```
+
+The height is counted from its feet, and 0 is the normal place again.

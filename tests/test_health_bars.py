@@ -27,7 +27,7 @@ class HealthBarTests(unittest.TestCase):
                                 f'{target.name} is out of date. Run: python tools/health_bars.py')
 
     def test_every_function_exists(self):
-        used = set(re.findall(r'function health_bars:(\w+)', self.source))
+        used = set(re.findall(r'function health_bars:([\w/]+)', self.source))
         self.assertIn('write', used)
         for name in used:
             self.assertIn(f'data/health_bars/function/{name}.mcfunction', self.files)

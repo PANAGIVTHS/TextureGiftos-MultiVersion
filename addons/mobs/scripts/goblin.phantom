@@ -15,20 +15,33 @@ task pester(enemy:who)
     if entity @s[tag=mobs.thief] and not knows enjoyed
       escape $enemy
     else if near $enemy within 2
-      if not entity @s[tag=mobs.thief] and chance 45%
+      if chance 20%
+        # Rolls out of the way
+        look $enemy for 0.1s
+        play goblin roll 0.8s
+      else if not entity @s[tag=mobs.thief] and chance 45%
         during play goblin steal 0.9s
           look $enemy for 0.4s
       else
         during play goblin stab 0.8s
           look $enemy for 0.35s
         # In and out again
-        try goto away from $enemy by 4 sprint timeout=0.8s if chance 60%
+        try goto away from $enemy by 4 chase timeout=0.8s if chance 60%
+    else if near $enemy within 12 and sees $enemy and not near $enemy within 4 and chance 35%
+      during play goblin throw 1s
+        look $enemy for 0.5s
+      if chance 25%
+        play goblin taunt 1.6s
     else
-      try goto $enemy sprint within 1.5 timeout=2s
+      # From the side, not straight ahead
+      close_on $enemy 1.5
 
 # Away with it, and a laugh from where it is safe
 task escape(enemy:selector)
-  flee $enemy sprint within 20 for 7s
+  get_away $enemy 20 for 7s
   look $enemy for 0.3s
-  play goblin laugh 1.4s
+  if chance 50%
+    play goblin laugh 1.4s
+  else
+    play goblin taunt 1.6s
   remember enjoyed 1
