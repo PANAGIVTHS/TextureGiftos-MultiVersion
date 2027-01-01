@@ -1,0 +1,25 @@
+# 3 blocks around
+particle minecraft:dust{color:[0.8,0.4,1.0],scale:1.3} ~3.00 ~0.15 ~0.00 0 0 0 0 1
+particle minecraft:dust{color:[0.8,0.4,1.0],scale:1.3} ~2.90 ~0.15 ~0.78 0 0 0 0 1
+particle minecraft:dust{color:[0.8,0.4,1.0],scale:1.3} ~2.60 ~0.15 ~1.50 0 0 0 0 1
+particle minecraft:dust{color:[0.8,0.4,1.0],scale:1.3} ~2.12 ~0.15 ~2.12 0 0 0 0 1
+particle minecraft:dust{color:[0.8,0.4,1.0],scale:1.3} ~1.50 ~0.15 ~2.60 0 0 0 0 1
+particle minecraft:dust{color:[0.8,0.4,1.0],scale:1.3} ~0.78 ~0.15 ~2.90 0 0 0 0 1
+particle minecraft:dust{color:[0.8,0.4,1.0],scale:1.3} ~0.00 ~0.15 ~3.00 0 0 0 0 1
+particle minecraft:dust{color:[0.8,0.4,1.0],scale:1.3} ~-0.78 ~0.15 ~2.90 0 0 0 0 1
+particle minecraft:dust{color:[0.8,0.4,1.0],scale:1.3} ~-1.50 ~0.15 ~2.60 0 0 0 0 1
+particle minecraft:dust{color:[0.8,0.4,1.0],scale:1.3} ~-2.12 ~0.15 ~2.12 0 0 0 0 1
+particle minecraft:dust{color:[0.8,0.4,1.0],scale:1.3} ~-2.60 ~0.15 ~1.50 0 0 0 0 1
+particle minecraft:dust{color:[0.8,0.4,1.0],scale:1.3} ~-2.90 ~0.15 ~0.78 0 0 0 0 1
+particle minecraft:dust{color:[0.8,0.4,1.0],scale:1.3} ~-3.00 ~0.15 ~0.00 0 0 0 0 1
+particle minecraft:dust{color:[0.8,0.4,1.0],scale:1.3} ~-2.90 ~0.15 ~-0.78 0 0 0 0 1
+particle minecraft:dust{color:[0.8,0.4,1.0],scale:1.3} ~-2.60 ~0.15 ~-1.50 0 0 0 0 1
+particle minecraft:dust{color:[0.8,0.4,1.0],scale:1.3} ~-2.12 ~0.15 ~-2.12 0 0 0 0 1
+particle minecraft:dust{color:[0.8,0.4,1.0],scale:1.3} ~-1.50 ~0.15 ~-2.60 0 0 0 0 1
+particle minecraft:dust{color:[0.8,0.4,1.0],scale:1.3} ~-0.78 ~0.15 ~-2.90 0 0 0 0 1
+particle minecraft:dust{color:[0.8,0.4,1.0],scale:1.3} ~-0.00 ~0.15 ~-3.00 0 0 0 0 1
+particle minecraft:dust{color:[0.8,0.4,1.0],scale:1.3} ~0.78 ~0.15 ~-2.90 0 0 0 0 1
+particle minecraft:dust{color:[0.8,0.4,1.0],scale:1.3} ~1.50 ~0.15 ~-2.60 0 0 0 0 1
+particle minecraft:dust{color:[0.8,0.4,1.0],scale:1.3} ~2.12 ~0.15 ~-2.12 0 0 0 0 1
+particle minecraft:dust{color:[0.8,0.4,1.0],scale:1.3} ~2.60 ~0.15 ~-1.50 0 0 0 0 1
+particle minecraft:dust{color:[0.8,0.4,1.0],scale:1.3} ~2.90 ~0.15 ~-0.78 0 0 0 0 1

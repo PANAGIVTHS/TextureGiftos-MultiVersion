@@ -23,3 +23,11 @@ execute as @e[type=item_display,tag=mobs.stuck,scores={mobs.time=..0}] run kill 
 execute if score #beat20 mobs.time matches 0 unless entity @e[type=mannequin,tag=mobs.king] run bossbar set mobs:king players
 execute as @e[type=marker,tag=mobs.pillar] at @s run function mobs:king/pillar_tick
 execute as @e[type=item_display,tag=mobs.held_rock] at @s run function mobs:golem/hold_rock
+scoreboard players set @a mobs.axe 0
+execute as @a[scores={phantom.front=1}] if items entity @s weapon.mainhand #minecraft:axes run function mobs:parry/axes
+execute as @e[type=item_display,tag=mobs.dusk_arrow] at @s run function mobs:dusk/fly
+execute as @e[type=marker,tag=mobs.dusk_rain] at @s run function mobs:dusk/sky/rain
+execute as @e[type=marker,tag=mobs.tendril] at @s run function mobs:dusk/chain/fly
+execute as @e[scores={mobs.marked=1..}] at @s run function mobs:dusk/marked
+execute as @e[scores={mobs.rooted=1..}] at @s run function mobs:dusk/chain/held
+execute if score #beat20 mobs.time matches 0 unless entity @e[type=mannequin,tag=mobs.dusk] run bossbar set mobs:dusk players

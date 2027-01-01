@@ -20,6 +20,16 @@ scoreboard objectives add mobs.low dummy
 scoreboard objectives add mobs.near dummy
 scoreboard objectives add mobs.glance dummy
 scoreboard objectives add mobs.wait dummy
+# Parrying: when a player last held a shield up and since when, how long a mob staggers, its health then, and who holds an axe
+scoreboard objectives add mobs.held dummy
+scoreboard objectives add mobs.raised dummy
+scoreboard objectives add mobs.stun dummy
+scoreboard objectives add mobs.hp dummy
+scoreboard objectives add mobs.axe dummy
+# The Dusk Archer: marks on a player and ticks until they fade, and ticks that someone is held
+scoreboard objectives add mobs.blight dummy
+scoreboard objectives add mobs.marked dummy
+scoreboard objectives add mobs.rooted dummy
 # Our other addons read these, if they are there
 scoreboard objectives add health_bars.height dummy
 scoreboard objectives add damage_numbers.height dummy
@@ -29,5 +39,7 @@ team modify mobs.nameless friendlyFire false
 team modify mobs.nameless collisionRule never
 scoreboard players set #20 mobs.time 20
 scoreboard players set #4 mobs.time 4
+scoreboard players set #2 mobs.x 2
+scoreboard players set #-1 mobs.x -1
 execute unless score #next mobs.id matches 0.. run scoreboard players set #next mobs.id 0
 schedule function mobs:check_engine 5s

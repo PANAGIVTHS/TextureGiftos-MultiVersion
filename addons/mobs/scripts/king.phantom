@@ -1,4 +1,4 @@
-# The lord of the ashen knights. Below half of his health his armour bursts: then he is faster, burns, and whirls.
+# The lord of the ashen knights. Only his thrust can be parried: that staggers him, see king/stagger. Below half of his health his armour bursts: then he is faster, burns, and whirls.
 
 task king
   when sees @a[gamemode=!creative,gamemode=!spectator,distance=..36] or @p[gamemode=!creative,gamemode=!spectator,distance=..24]
@@ -16,7 +16,7 @@ task judge(enemy:who)
     play king call 2.2s
   repeat until not entity $enemy or not entity @a[gamemode=!creative,gamemode=!spectator,distance=..48]
     calm_arms
-    if health below 150 and not entity @s[tag=mobs.broken]
+    if health below 300 and not entity @s[tag=mobs.broken]
       play king burst 3.4s
     else if near $enemy within 4.2
       punish $enemy
@@ -40,18 +40,18 @@ task punish(enemy:selector)
   else if chance 25%
     # A step back, and then the point of the sword
     play king step_back 0.9s
-    during play king thrust 1.2s
-      look $enemy for 0.45s
+    during play king thrust 1.4s
+      look $enemy for 0.6s
   else if chance 25%
-    during play king thrust 1.2s
-      look $enemy for 0.45s
+    during play king thrust 1.4s
+      look $enemy for 0.6s
   else if chance 50%
     during play king slash 1.3s
       look $enemy for 0.5s
     # Whoever jumped back gets the point
     if not near $enemy within 4 and near $enemy within 6.5
-      during play king thrust 1.2s
-        look $enemy for 0.45s
+      during play king thrust 1.4s
+        look $enemy for 0.6s
   else
     during play king backhand 1.2s
       look $enemy for 0.45s

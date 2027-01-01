@@ -1,0 +1,4 @@
+{
+  "criteria": {"it": {"trigger": "minecraft:using_item", "conditions": {"item": {"items": "minecraft:shield"}}}},
+  "rewards": {"function": "mobs:parry/shield_up"}
+}

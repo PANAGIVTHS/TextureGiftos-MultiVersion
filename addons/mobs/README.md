@@ -7,14 +7,14 @@ Six wear our own skin, clothes and weapons, and have the body of a player:
 
 | Mob | Health | How it fights |
 |---|---|---|
-| Ashen Knight | 36 | Circles behind its shield, then lunges |
+| Ashen Knight | 36 | Circles behind its shield, then lunges. Can be parried, and an axe breaks its guard, see below |
 | Ashen Archer | 26 | Shoots on the move, in volleys and as a rain of arrows. Sprints away when you come close, and kicks if it cannot |
 | Plague Doctor | 34 | Throws poison and acid, heals hurt mobs around it, and runs from you behind a cloud of fumes |
 | Blood Cultist | 18 | The egg makes three. Each one that dies makes the others stronger. Nearly dead, one may blow itself up |
 | Shadow Assassin | 28 | Throws knives, vanishes, appears behind you and stabs. Turn around in time |
 | Necromancer | 40 | Raises skeletons, throws soul fire, lets bones grow out of the ground and drains your life. Its skeletons die with it |
 
-Eight are Blockbench models of our own, each on top of an invisible NPC:
+Nine are Blockbench models of our own, each on top of an invisible NPC:
 
 | Mob | Health | How it fights |
 |---|---|---|
@@ -25,7 +25,34 @@ Eight are Blockbench models of our own, each on top of an invisible NPC:
 | Stone Golem | 110 | A heap of stones until you come near. Throws rocks and a beam of fire. Hit it while its chest is open, after both fists come down. Jump over that quake |
 | Mimic | 45 | A chest, until you open or hit it. Pulls you in with its tongue, spits coins and slams down on you |
 | The Hollow | 90 | See below |
-| The Ashen King | 300 | A boss. Calls knights, thrusts, and sends pillars of fire out of the ground. At half of his health his armour bursts, and he gets faster |
+| The Ashen King | 600 | A boss. Calls knights, thrusts, and sends pillars of fire out of the ground. At half of his health his armour bursts, and he gets faster |
+| The Dusk Archer | 400 | A boss with a bow as tall as he is. See below |
+
+### Knights and their king
+
+- **Parry:** a knight's sword glints 8 ticks (0.4 seconds) before it lands. Raise your shield after the glint, not before, and
+  the knight staggers for 2 seconds: its guard is down, and your hits do half as much again. Holding the shield up
+  only blocks, and flicking it does not count.
+- **Axe:** one hit on a raised shield knocks it aside for 5 seconds. That hit itself does little damage.
+- **The king:** only his thrust can be parried, and it glints too. His other blows have to be dodged.
+- **Turns:** in the king's fight, only two attack at a time: he and one knight, or two knights while he is not close to
+  you. The others circle with their shields up.
+
+### The Dusk Archer
+
+A string and an arrow of light appear while he draws. Each hit leaves a mark for 6 seconds, and the third one bursts.
+
+| Attack | What to do |
+|---|---|
+| One heavy arrow, or three quick ones | They go to where you are running: turn around |
+| Seven arrows side by side | Stand between two of them |
+| Arrows from the sky | Leave the ring on the ground |
+| A piercing shot, along a line you can see | Half a second before it goes off the line turns bright and stays: step out of it |
+| A tendril that holds you for 2 seconds | Jump aside, or block it with a shield |
+| Blades of the bow, and a flip backwards | When you are close. He shoots as soon as he lands |
+
+At half of his health the bow takes over: single shots become three, and his tricks come sooner. He drops a bow called
+Varus, which has the Varus look of the pack.
 
 ### The Hollow
 
@@ -82,4 +109,4 @@ These numbers in `settings.json` are for models only, in blocks unless it says o
 - A tick has 50 ms. 10 archers, golems or Hollows take 11 to 14 of them, 10 werewolves 18.
 - In spectator mode you can see the cubes that take the hits, as faint boxes.
 - A goblin that despawns or is removed with a command takes what it stole with it. Kill it with a weapon or `/kill`.
-- There is one boss bar, so summon one Ashen King at a time.
+- Each boss has one boss bar, so summon one Ashen King and one Dusk Archer at a time.

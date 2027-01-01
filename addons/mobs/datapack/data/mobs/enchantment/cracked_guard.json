@@ -1,0 +1,25 @@
+{
+  "description": "An axe gets through a raised shield, but hardly hurts",
+  "supported_items": "minecraft:shield",
+  "weight": 1,
+  "max_level": 1,
+  "min_cost": {"base": 1, "per_level_above_first": 0},
+  "max_cost": {"base": 1, "per_level_above_first": 0},
+  "anvil_cost": 0,
+  "slots": ["any"],
+  "effects": {
+    "minecraft:damage_protection": [
+      {
+        "effect": {"type": "minecraft:add", "value": 20},
+        "requirements": {
+          "condition": "minecraft:all_of",
+          "type": "minecraft:all_of",
+          "terms": [
+            {"condition": "minecraft:entity_scores", "type": "minecraft:entity_scores", "entity": "this", "scores": {"phantom.guard": 1}},
+            {"condition": "minecraft:entity_scores", "type": "minecraft:entity_scores", "entity": "direct_attacker", "scores": {"mobs.axe": 1}}
+          ]
+        }
+      }
+    ]
+  }
+}

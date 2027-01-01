@@ -105,6 +105,29 @@ class MobTests(unittest.TestCase):
                 if animation.get('loop') == 'loop':
                     self.assertNotIn('_hit', json.dumps(animation), f'{mob} {name}')
 
+    def test_a_parry_follows_the_glint(self):
+        """The sword glints 8 ticks before it lands, and only a shield that goes up after that parries"""
+        text = {name: self.files[f'data/mobs/function/{name}.mcfunction'].decode()
+                for name in ('knight/wind_up', 'parry/try', 'king/thrust_hit', 'king/slash_hit', 'king/slam_hit', 'king/whirl_hit')}
+        window = int(re.search(r'mobs\.raised\nexecute unless score #gap mobs\.x matches 0\.\.(\d+)', text['parry/try'])[1])
+        self.assertLess(window, 8)
+        self.assertIn('mobs.state 8', text['knight/wind_up'])
+        events = {command: tick for tick, command in self.models['king'].events('thrust')}
+        self.assertEqual(events['function mobs:king/thrust_hit'] - events['function mobs:king/glint'], 8)
+        self.assertEqual([name for name in text if name.startswith('king/') and 'strike_parry' in text[name]], ['king/thrust_hit'])
+
+    def test_bosses_change_at_half_of_their_health(self):
+        for boss in ('king', 'dusk'):
+            script = (mobs.SCRIPTS / f'{boss}.phantom').read_text(encoding='utf-8')
+            self.assertIn(f"health below {mobs.SETTINGS[boss]['health'] // 2} and", script)
+
+    def test_string_and_arrow_only_show_while_he_draws(self):
+        model = self.models['dusk']
+        for part in ('string_t', 'string_b', 'arrow'):
+            self.assertLess(model.pose('idle', part, 1, 3)[2], 0.05)
+            self.assertLess(model.pose('run', part, 0.3, 3)[2], 0.05)
+            self.assertGreater(model.pose('shoot', part, 0.8, 3)[2], 0.9)
+
     def test_older_versions_do_not_have_them(self):
         self.assertFalse(any('assets/mobs/' in path for path in collect('1.21.11')))
 

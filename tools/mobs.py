@@ -45,12 +45,17 @@ LEAD = 'hips'  # the part that stands for the whole model
 STEP = {'idle': 5}  # ticks between two poses, the game moves the parts in between
 ENTER = 4  # ticks to get from one animation into the next
 GAITS = ('idle', 'walk', 'run')
-HITS = ('_hit', '/jump', '/throw_rock', '/throw_stone', '/coin')  # what ends the aiming in the timeline of a move
+HITS = ('_hit', '/jump', '/throw_rock', '/throw_stone', '/coin', '/loose')  # what ends the aiming in the timeline of a move
 DODGE = 4  # ticks before that, a mob does not turn any more: time to step aside
 MODELLED = {name: mob for name, mob in SETTINGS.items() if 'size' in mob}  # with a Blockbench model, the others have a skin
 
 # How the knight holds the shield in front of it
 SHIELD_UP = {'rotation': [72, 0, 4], 'translation': [-3.5, 6.5, 4.5], 'scale': [.95, .95, .95]}
+
+
+# How it hangs off the arm after an axe hit it, and how the knight lifts its sword before a blow
+SHIELD_OFF = {'rotation': [20, -60, 70], 'translation': [6, -3, 1.5], 'scale': [.95, .95, .95]}
+SWORD_UP = {'rotation': [88, 90, 0], 'translation': [0, -1, 0.2], 'scale': [.95, .95, .95]}
 
 
 def numbers(values):
@@ -374,6 +379,9 @@ def resource_files():
         item(name, look)
         if name == 'knight_shield':
             item(f'{name}_up', {**look, 'display': {**look['display'], 'thirdperson_lefthand': SHIELD_UP}})
+            item(f'{name}_off', {**look, 'display': {**look['display'], 'thirdperson_lefthand': SHIELD_OFF}})
+        if name == 'knight_sword':
+            item(f'{name}_up', {**look, 'display': {**look['display'], 'thirdperson_righthand': SWORD_UP}})
     for source in sorted(TEXTURES.glob('*.png')):
         name, _, kind = source.stem.partition('_')
         target = {'armor': f'equipment/humanoid/{name}', 'leggings': f'equipment/humanoid_leggings/{name}'}.get(kind, source.stem)

@@ -1,0 +1,12 @@
+# Thrown back a little. In the direction it looks
+summon marker ^ ^ ^-0.2 {Tags:["mobs.way"]}
+execute store result score #x mobs.x run data get entity @e[type=marker,tag=mobs.way,limit=1] Pos[0] 1000
+execute store result score #z mobs.x run data get entity @e[type=marker,tag=mobs.way,limit=1] Pos[2] 1000
+execute store result score #x0 mobs.x run data get entity @s Pos[0] 1000
+execute store result score #z0 mobs.x run data get entity @s Pos[2] 1000
+data modify storage mobs: motion set value [0d,0.1d,0d]
+execute store result storage mobs: motion[0] double 0.001 run scoreboard players operation #x mobs.x -= #x0 mobs.x
+execute store result storage mobs: motion[2] double 0.001 run scoreboard players operation #z mobs.x -= #z0 mobs.x
+kill @e[type=marker,tag=mobs.way]
+scoreboard players operation #new mobs.id = @s phantom.id
+execute as @e[type=zombified_piglin,tag=phantom_driver,distance=..3] if score @s phantom.id = #new mobs.id run data modify entity @s Motion set from storage mobs: motion

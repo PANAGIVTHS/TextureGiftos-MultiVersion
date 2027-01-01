@@ -1,6 +1,10 @@
 # Fights like a player who knows how to use a shield: comes closer behind it, strikes when there is an opening, backs off again.
+# Its sword glints before each blow. A shield that goes up just then parries it, and then it staggers (mobs.stunned).
+# An axe knocks its shield aside for a while (mobs.no_shield). Beside the king, only some have their turn (mobs.group, mobs.turn).
 
 task knight
+  when entity @s[tag=mobs.stunned]
+    stagger
   when sees @a[gamemode=!creative,gamemode=!spectator,distance=..20] or @p[gamemode=!creative,gamemode=!spectator,distance=..12]
     duel $it
   when attacked
@@ -9,17 +13,26 @@ task knight
     wander walk within 8 for 12s
     look_around for 3s
 
+# Sinks down with its head low, open to every hit
+task stagger
+  repeat until not entity @s[tag=mobs.stunned]
+    during look ^ ^-3 ^1 for 0.3s
+      press crouch for 0.3s
+
 task duel(enemy:who)
   repeat until not entity $enemy or not entity @a[gamemode=!creative,gamemode=!spectator,distance=..48]
-    close_in $enemy if not near $enemy within 4.5
-    if chance 45%
-      behind_shield $enemy
-      try lunge $enemy
+    if entity @s[tag=mobs.group] and not entity @s[tag=mobs.turn]
+      await_turn $enemy
     else
-      if chance 50%
-        try exchange $enemy left
+      close_in $enemy if not near $enemy within 4.5
+      if chance 45% and not entity @s[tag=mobs.no_shield]
+        behind_shield $enemy
+        cut $enemy
       else
-        try exchange $enemy right
+        if chance 50%
+          trade $enemy left
+        else
+          trade $enemy right
 
 task close_in(enemy:selector)
   close_on $enemy 4 for 5s
@@ -27,11 +40,62 @@ task close_in(enemy:selector)
 # Circles around them with the shield up
 task behind_shield(enemy:selector)
   during use at $enemy for 1.6s
-    repeat
+    repeat until entity @s[tag=mobs.no_shield]
       press left for 0.3s to 0.7s
       press right for 0.3s to 0.7s
 
+# Someone else is fighting them: it stays around, a few steps away
+task await_turn(enemy:selector)
+  close_on $enemy 6 for 2s if not near $enemy within 8
+  if entity @s[tag=mobs.no_shield]
+    circle $enemy for 0.8s
+  else
+    during use at $enemy for 0.8s
+      circle_steps $enemy
+
+task circle(enemy:selector)
+  during look $enemy for 4s
+    circle_steps $enemy
+
+task circle_steps(enemy:selector)
+  repeat
+    if near $enemy within 4.5
+      press back left for 0.3s
+    else if chance 70%
+      press left for 0.3s to 0.6s
+    else
+      press right for 0.3s to 0.6s
+
 # Out of the cover with a long step
-task lunge(enemy:selector)
-  during hit $enemy
-    press forward sprint
+task cut(enemy:selector)
+  repeat 4
+    skip if near $enemy within 3.6
+    during look $enemy for 0.2s
+      press forward sprint for 0.2s
+  cut_down $enemy
+
+# Just out of reach until the arm is ready, and never standing still
+task trade(enemy:selector, side:keys)
+  repeat until ready within 0.1s
+    during look $enemy for 0.25s
+      if near $enemy within 3
+        press back $side for 0.25s
+      else
+        press $side for 0.25s
+  cut $enemy
+
+# The sword goes up now and lands 8 ticks later, see knight/wind_up
+task cut_down(enemy:selector)
+  skip if not near $enemy within 4.5
+  skip if entity @s[tag=mobs.group] and not entity @s[tag=mobs.turn]
+  run function mobs:knight/wind_up
+  during look $enemy for 0.45s
+    if chance 50%
+      press forward jump for 0.1s
+      press forward for 0.35s
+    else
+      repeat
+        if near $enemy within 1.8
+          press left for 0.1s
+        else
+          press forward sprint for 0.1s

@@ -27,7 +27,7 @@
     "hitbox": 1.1,
     "cape": true,
     "sounds": {"hurt": [["entity.iron_golem.hurt", 0.8, 1.3], ["entity.wither_skeleton.hurt", 0.7, 0.7]]},
-    "wears": {"mainhand": ["iron_sword", "knight_sword", null], "offhand": ["shield", "knight_shield", null], "head": ["iron_helmet", "knight_helmet", null], "chest": ["iron_chestplate", null, "mobs:knight"], "legs": ["iron_leggings", null, "mobs:knight"], "feet": ["iron_boots", null, "mobs:knight"]}
+    "wears": {"mainhand": ["iron_sword", "knight_sword", null], "offhand": ["shield", "knight_shield", null, "\"minecraft:enchantments\":{\"mobs:cracked_guard\":1},\"minecraft:enchantment_glint_override\":false"], "head": ["iron_helmet", "knight_helmet", null], "chest": ["iron_chestplate", null, "mobs:knight"], "legs": ["iron_leggings", null, "mobs:knight"], "feet": ["iron_boots", null, "mobs:knight"]}
   },
   "archer": {
     "name": "Ashen Archer",
@@ -220,7 +220,7 @@
     "name": "The Ashen King",
     "egg": ["blaze", "gold"],
     "thrust": 14,
-    "health": 300,
+    "health": 600,
     "armor": 12,
     "speed": 0.24,
     "reach": 5,
@@ -236,5 +236,29 @@
     "whirl": 9,
     "box": [2.0, 1.6],
     "bar": 4.9
+  },
+  "dusk": {
+    "name": "The Dusk Archer",
+    "egg": ["phantom", "light_purple"],
+    "health": 400,
+    "armor": 8,
+    "speed": 0.3,
+    "reach": 4,
+    "xp": 500,
+    "hitbox": 1.6,
+    "size": 1.05,
+    "knockback_resistance": 0.8,
+    "set": {"sprint_speed": 1.8},
+    "sounds": {"hurt": [["entity.phantom.hurt", 1, 0.6], ["block.amethyst_block.hit", 1, 0.7]]},
+    "shot": 9,
+    "snap": 5,
+    "rain": 6,
+    "pierce": 18,
+    "chain": 3,
+    "blight": 6,
+    "sweep": 9,
+    "box": [1.5, 1.5],
+    "legs": [1.3, 0.25],
+    "bar": 4.5
   }
 }
