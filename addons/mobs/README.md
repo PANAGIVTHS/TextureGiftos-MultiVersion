@@ -40,7 +40,7 @@ Nine are Blockbench models of our own, each on top of an invisible NPC:
 
 ### The Dusk Archer
 
-A string and an arrow of light appear while he draws. Each hit leaves a mark for 6 seconds, and the third one bursts.
+A string and an arrow of purple flames appear while he draws. Each hit leaves a mark for 6 seconds, and the third one bursts.
 
 | Attack | What to do |
 |---|---|

@@ -56,6 +56,13 @@ class MobTests(unittest.TestCase):
             self.assertIn(f'scoreboard players set #{name} mobs.despawn 0', read('despawn/defaults'))  # all stay
             self.assertIn(f'#{name} mobs.despawn', read(f'despawn/{name}'))
 
+    def test_the_dusk_archers_string_and_arrow_burn(self):
+        for part in ('dusk/string_t', 'dusk/string_b', 'dusk/arrow', 'dusk_arrow'):
+            texture = json.loads(self.pack[f'assets/mobs/models/item/{part}.json'])['textures']['1']
+            moving = json.loads(self.pack[f'assets/mobs/textures/{texture.removeprefix("mobs:")}.png.mcmeta'])
+            self.assertEqual(moving['animation'], {'frametime': 1, 'width': 64, 'height': 96})
+        self.assertNotIn('1', json.loads(self.pack['assets/mobs/models/item/dusk/bow.json'])['textures'])
+
     def test_every_look_is_in_the_pack(self):
         used = set(re.findall(r'"minecraft:item_model"(?::| set value )"mobs:([\w/]+)"', self.source))
         for mob, model in self.models.items():

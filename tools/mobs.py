@@ -387,7 +387,7 @@ def resource_files():
 
     for source in sorted(MODELS.glob('*.bbmodel')):
         name, model = source.stem, Blockbench(source)
-        files[f'assets/mobs/textures/item/{name}.png'] = model.texture()
+        files.update({f'assets/mobs/textures/item/{file}': data for file, data in model.textures(name).items()})
         if name in MODELLED:
             for part in model.parts:
                 item(f'{name}/{part}', model.model(part, f'mobs:item/{name}'),

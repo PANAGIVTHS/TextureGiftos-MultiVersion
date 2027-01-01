@@ -78,10 +78,28 @@ class Blockbench:
         self.parts = [name for name in self.bones if self.cubes[name]]
         self.animations = {a['name']: a for a in self.data.get('animations', [])}
 
-    def texture(self):
-        if len(self.data['textures']) != 1:
-            raise ValueError(f'{self.path.name}: use exactly one texture')
-        return base64.b64decode(self.data['textures'][0]['source'].split(',', 1)[1])
+    def texture_names(self, name):
+        """The first texture is called like the model, the others get a number."""
+        if not self.data['textures']:
+            raise ValueError(f'{self.path.name}: it has no texture')
+        return [name + (f'_{number}' if number else '') for number in range(len(self.data['textures']))]
+
+    def textures(self, name):
+        """{file name: bytes}. A texture with its frames below each other is animated."""
+        files = {}
+        for file, texture in zip(self.texture_names(name), self.data['textures']):
+            files[f'{file}.png'] = base64.b64decode(texture['source'].split(',', 1)[1])
+            width, height = self.frame(texture)
+            if texture.get('height', height) * width > height * texture.get('width', width):
+                files[f'{file}.png.mcmeta'] = json.dumps({'animation': {
+                    'frametime': texture.get('frame_time', 1), 'width': texture['width'],
+                    'height': round(texture['width'] * height / width)}}, indent=2).encode() + b'\n'
+        return files
+
+    def frame(self, texture):
+        """What its faces measure in: the size of the texture, or of one frame if it is animated."""
+        size = self.data['resolution']
+        return texture.get('uv_width') or size['width'], texture.get('uv_height') or size['height']
 
     # ---- the model
     def shift(self, part):
@@ -97,7 +115,7 @@ class Blockbench:
 
     def model(self, part, texture, tint=True):
         """One group as an item model."""
-        size = self.data['resolution']
+        size, names, used = self.data['resolution'], self.texture_names(texture), {0}
         move = [CENTRE - o + s for o, s in zip(self.bones[part]['origin'], self.shift(part))]
         elements = []
         for cube in self.cubes[part]:
@@ -116,13 +134,17 @@ class Blockbench:
                 if face.get('texture') is None:
                     continue
                 u1, v1, u2, v2 = face['uv']
+                index = face['texture']
+                width, height = self.frame(self.data['textures'][index])
+                used.add(index)
                 element['faces'][side] = {
-                    'uv': [round(u1 * 16 / size['width'], 5), round(v1 * 16 / size['height'], 5),
-                           round(u2 * 16 / size['width'], 5), round(v2 * 16 / size['height'], 5)],
-                    'texture': '#0', **({'rotation': face['rotation']} if face.get('rotation') else {}),
+                    'uv': [round(u1 * 16 / width, 5), round(v1 * 16 / height, 5),
+                           round(u2 * 16 / width, 5), round(v2 * 16 / height, 5)],
+                    'texture': f'#{index}', **({'rotation': face['rotation']} if face.get('rotation') else {}),
                     **({'tintindex': 0} if tint else {})}
             elements.append(element)
-        return {'texture_size': [size['width'], size['height']], 'textures': {'0': texture, 'particle': texture}, 'elements': elements}
+        return {'texture_size': [size['width'], size['height']],
+                'textures': {**{str(index): names[index] for index in sorted(used)}, 'particle': texture}, 'elements': elements}
 
     # ---- the animations
     def value(self, animation, bone, channel, time):
