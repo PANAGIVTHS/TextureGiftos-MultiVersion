@@ -31,5 +31,6 @@ gets its tooltip at once. Weapons you already have get it too, and so do those f
 
 - Texts and colors: `settings.json` here, then raise `REVISION` in `tools/tooltips.py` so that existing weapons get
   the new ones, and run `python tools/tooltips.py`. Names and IDs come from `pack.json`.
-- The art is in `resourcepack/`. After changing it, run `python tools/build_pack.py`. Rows 110 to 117 of the frames
-  are repeated when the tooltip gets longer, so they must look the same.
+- The art is in `resourcepack/`. After changing it, run `python tools/build_pack.py`. When a tooltip gets
+  longer, a few rows in the middle of the frame are repeated, so they must look the same: rows 110 to 117, or 66 to 73
+  for Ender's Wrath, which has no picture.

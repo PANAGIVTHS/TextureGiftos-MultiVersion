@@ -310,6 +310,7 @@ def spawning():
     return files
 
 
+@cache
 def generated():
     """The functions that are made from settings.json and the Blockbench files as {path: bytes}."""
     files = {

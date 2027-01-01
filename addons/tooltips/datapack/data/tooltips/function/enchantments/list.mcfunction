@@ -1,6 +1,7 @@
 # Two next to each other where they fit
 data modify storage tooltips: one.rows set value []
 data modify storage tooltips: one.old_rows set from storage tooltips: todo[0].components."minecraft:custom_data".tooltips.rows
+data modify storage tooltips: one.line set from storage tooltips: todo[0].components."minecraft:custom_data".tooltips.line
 data modify storage tooltips: one.color set from storage tooltips: todo[0].components."minecraft:custom_data".tooltips.color
 data remove storage tooltips: left
 $ENCHANTMENTS

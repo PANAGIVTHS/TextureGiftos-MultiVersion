@@ -49,11 +49,11 @@ class TooltipTests(unittest.TestCase):
         self.assertEqual({spec['model'] for spec in tooltips.SETTINGS.values()}, {m['model'] for m in MODELS} - own)
 
     def test_art_fits_the_text(self):
-        for key in tooltips.SETTINGS:
+        for key, spec in tooltips.SETTINGS.items():
             for part in ('background', 'frame'):
                 scaling = json.loads(self.pack[f'{ART}/{key}_{part}.png.mcmeta'])['gui']['scaling']
                 # Text starts 12 pixels from the edge; the name has 2 more below it
-                width, height = tooltips.TOOLTIP_WIDTH + 24, 10 * tooltips.LINES + 34
+                width, height = tooltips.TOOLTIP_WIDTH + 24, 10 * (tooltips.LINES - tooltips.moved_up(spec)) + 34
                 self.assertEqual((scaling['width'], scaling['height']), (width, height))
                 # Minecraft makes the borders smaller if they are more than half of it
                 self.assertLessEqual(max(scaling['border']['top'], scaling['border']['bottom']), height // 2)
@@ -65,7 +65,7 @@ class TooltipTests(unittest.TestCase):
         for key, (spec, _, items) in tooltips.weapons().items():
             for item in items:
                 lines = tooltips.lore(key, spec, item)
-                self.assertEqual(len(lines), tooltips.LINES)
+                self.assertEqual(len(lines), tooltips.LINES - tooltips.moved_up(spec))
                 for line in lines:
                     parts = line.get('extra', [])
                     if any(part.get('font') == 'tooltips:tooltip' for part in parts):

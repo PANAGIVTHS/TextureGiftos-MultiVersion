@@ -1,1 +1,1 @@
-{"animation": {"frametime": 3, "width": 200, "height": 224}, "gui": {"scaling": {"type": "nine_slice", "width": 200, "height": 224, "border": {"left": 98, "right": 98, "top": 110, "bottom": 106}}}}
+{"animation": {"frametime": 3, "width": 200, "height": 144}, "gui": {"scaling": {"type": "nine_slice", "width": 200, "height": 144, "border": {"left": 98, "right": 98, "top": 66, "bottom": 70}}}}

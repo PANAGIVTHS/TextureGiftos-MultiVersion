@@ -41,6 +41,24 @@
     "\ue074",
     "\ue075"
    ]
+  },
+  {
+   "type": "bitmap",
+   "file": "tooltips:font/hide_name_compact.png",
+   "height": 42,
+   "ascent": 41,
+   "chars": [
+    "\ue080"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "tooltips:font/hide_edge_compact.png",
+   "height": 82,
+   "ascent": 81,
+   "chars": [
+    "\ue081"
+   ]
   }
  ]
 }
