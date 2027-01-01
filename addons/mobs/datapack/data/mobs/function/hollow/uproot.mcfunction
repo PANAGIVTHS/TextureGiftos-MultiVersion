@@ -6,3 +6,5 @@ scoreboard players set @s mobs.rest 0
 scoreboard players set @s mobs.glance 0
 scoreboard players set @s mobs.near 18
 execute if entity @s[tag=mobs.angry] run scoreboard players set @s mobs.full 0
+scoreboard players operation #new mobs.id = @s phantom.id
+execute as @e[type=zombified_piglin,tag=phantom_driver,distance=..3] if score @s phantom.id = #new mobs.id at @s run function mobs:hollow/pace

@@ -26,7 +26,10 @@ execute if entity @s[tag=mobs.posing,tag=!mobs.busy,tag=!mobs.at_bed] run functi
 execute if score @s mobs.rest matches $HOLLOW_STARE.. run tag @s add mobs.angry
 execute if score @s mobs.glance matches $HOLLOW_GLANCES.. unless entity @s[tag=mobs.watched] run tag @s add mobs.angry
 execute if entity @a[gamemode=!creative,gamemode=!spectator,distance=..1.7] run tag @s add mobs.angry
-# On its way, it is in another pose each time you could see it. Where it waits, it changes now and then
-execute if entity @s[tag=!mobs.watched,tag=!mobs.posing] if score #beat4 mobs.time matches 0 if predicate {condition:"random_chance",type:"random_chance",chance:0.3} run function mobs:hollow/pose
+# Where it waits, it changes its pose now and then
 execute if entity @s[tag=!mobs.watched,tag=mobs.posing] run function mobs:hollow/waits
 execute if score #beat20 mobs.time matches 0 if score @s mobs.glance matches 3.. run playsound minecraft:entity.warden.heartbeat hostile @a[distance=..20] ~ ~ ~ 1 0.7
+# On its way it walks. If you look, it stays like that, in the middle of a step
+tag @s remove mobs.still
+execute if entity @s[tag=!mobs.posing,tag=!mobs.busy,tag=mobs.watched] run tag @s add mobs.still
+execute if entity @s[tag=!mobs.posing,tag=!mobs.busy] if score @s mobs.gait matches 0 run tag @s add mobs.still

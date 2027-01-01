@@ -18,6 +18,7 @@ scoreboard objectives add mobs.rest dummy
 # The Hollow: how low the ceiling is, how close it comes next, how often it was looked at, how long it waits
 scoreboard objectives add mobs.low dummy
 scoreboard objectives add mobs.near dummy
+scoreboard objectives add mobs.squeezed dummy
 scoreboard objectives add mobs.glance dummy
 scoreboard objectives add mobs.wait dummy
 # and: how high it climbs, ticks of darkness, and ticks until it visits a bed again, is hungry again, or flees again
@@ -53,6 +54,8 @@ team modify mobs.nameless collisionRule never
 scoreboard players set #20 mobs.time 20
 scoreboard players set #4 mobs.time 4
 scoreboard players set #8 mobs.time 8
+scoreboard players set #90 mobs.x 90
+scoreboard players set #360 mobs.x 360
 scoreboard players set #2 mobs.x 2
 scoreboard players set #-1 mobs.x -1
 execute unless score #next mobs.id matches 0.. run scoreboard players set #next mobs.id 0

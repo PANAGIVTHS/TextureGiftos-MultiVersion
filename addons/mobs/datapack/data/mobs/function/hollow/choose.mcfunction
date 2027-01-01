@@ -1,5 +1,4 @@
 # Where to next? That place gets a marker with mobs.spot
-tag @s remove mobs.in_yard
 function mobs:hollow/nowhere
 kill @e[type=marker,tag=mobs.spot]
 kill @e[type=marker,tag=mobs.pane]
@@ -24,7 +23,7 @@ execute unless entity @e[type=marker,tag=mobs.spot] if score @s mobs.near matche
 execute if entity @e[type=marker,tag=mobs.behind] run tag @s add mobs.looming
 # Behind a tree
 scoreboard players set #tries mobs.x 12
-execute unless entity @e[type=marker,tag=mobs.spot] if score #in mobs.x matches 0 if predicate {condition:"random_chance",type:"random_chance",chance:0.45} at @a[tag=mobs.prey,limit=1] run function mobs:hollow/tree/find
+execute unless entity @e[type=marker,tag=mobs.spot] if score #in mobs.x matches 0 if predicate {condition:"random_chance",type:"random_chance",chance:0.65} at @a[tag=mobs.prey,limit=1] run function mobs:hollow/tree/find
 execute if entity @e[type=marker,tag=mobs.trunk] run tag @s add mobs.at_tree
 # Or somewhere they do not look
 scoreboard players set #tries mobs.x 14

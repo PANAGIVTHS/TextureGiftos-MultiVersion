@@ -264,7 +264,8 @@ def mob_functions(name, mob):
     if modelled:
         tick += ['execute if score #beat4 mobs.time matches 0 run function mobs:rig/gait',
                  *([f'execute if score #beat4 mobs.time matches 0 run function mobs:{name}/gait'] if written(name, 'gait') else []),
-                 f'execute unless entity @s[tag=mobs.busy] run function mobs:{name}/anim/stand', f'function mobs:{name}/anim/tick']
+                 f'execute unless entity @s[tag=mobs.busy] unless entity @s[tag=mobs.still] run function mobs:{name}/anim/stand',
+                 f'execute unless entity @s[tag=mobs.still] run function mobs:{name}/anim/tick']
         files['die'] = [
             '# As the first part of a model, in the moment its mob died', 'tag @s add mobs.dying', 'scoreboard players set @s mobs.time 0', f'function mobs:{name}/anim/fall_how',
             'scoreboard players operation #id mobs.id = @s mobs.id',
