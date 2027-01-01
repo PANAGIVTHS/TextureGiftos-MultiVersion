@@ -5,19 +5,19 @@ task werewolf
     savage $it
   when attacked
     savage $it
-  when entity @s[tag=mobs.called] and entity @a[gamemode=!creative,gamemode=!spectator,distance=..48]
+  when score @s mobs.wait matches 1 and entity @a[gamemode=!creative,gamemode=!spectator,distance=..48]
     savage @p[gamemode=!creative,gamemode=!spectator]
   repeat
     wander walk within 8 for 10s
     look_around for 3s
 
 task savage(enemy:who)
-  run tag @s remove mobs.called
+  run scoreboard players set @s mobs.wait 0
   calm_arms
   if not knows howled
     remember howled 1
     play werewolf howl 2.6s
-    run tag @s remove mobs.called
+    run scoreboard players set @s mobs.wait 0
   repeat until not entity $enemy or not entity @a[gamemode=!creative,gamemode=!spectator,distance=..48]
     calm_arms
     if health below 20 and not knows healed

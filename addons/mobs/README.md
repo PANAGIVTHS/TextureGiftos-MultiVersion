@@ -14,7 +14,7 @@ Six wear our own skin, clothes and weapons, and have the body of a player:
 | Shadow Assassin | 28 | Throws knives, vanishes, appears behind you and stabs. Turn around in time |
 | Necromancer | 40 | Raises skeletons, throws soul fire, lets bones grow out of the ground and drains your life. Its skeletons die with it |
 
-Nine are Blockbench models of our own, each on top of an invisible NPC:
+Ten are Blockbench models of our own, each on top of an invisible NPC:
 
 | Mob | Health | How it fights |
 |---|---|---|
@@ -25,8 +25,48 @@ Nine are Blockbench models of our own, each on top of an invisible NPC:
 | Stone Golem | 110 | A heap of stones until you come near. Throws rocks and a beam of fire. Hit it while its chest is open, after both fists come down. Jump over that quake |
 | Mimic | 45 | A chest, until you open or hit it. Pulls you in with its tongue, spits coins and slams down on you |
 | The Hollow | 90 | See below |
+| Skinwalker | 70 | Looks like a player, until it does not. See below |
 | The Ashen King | 600 | A boss. Calls knights, thrusts, and sends pillars of fire out of the ground. At half of his health his armour bursts, and he gets faster |
 | The Dusk Archer | 400 | A boss with a bow as tall as he is. See below |
+
+### Seventeen more that live in the world
+
+| Mob | Health | What it does |
+|---|---|---|
+| Rat Swarm | 16 | Five rats that eat what you drop, and run from you by day. At night, fed, or with more of them around, they attack. One rat after the other dies |
+| Ghoul | 26 | Lies under the ground until you walk over it. Hunts your animals. Drop meat, and it eats that first |
+| Bone Hound | 18 | The egg makes three. They call each other and come from the sides. Throw a bone: whoever did is their friend for good, until they hit one |
+| Grave Spider | 24 | Webs slow you down. Keeps away from a torch or lantern in your hand |
+| Bandit | 24 | The egg makes three. They guard their camp, sit by the fire, sharpen blades and sleep. They ask for gold or emeralds before they attack. Hurt one, and all of them remember you |
+| Bandit Chief | 60 | Comes with three bandits, and gives them their work. His horn makes them stronger |
+| Gravedigger | 34 | Peaceful. Digs graves and looks after them. Bring him bones or rotten flesh, and he gives you what he found. Hit him, and he wakes the dead |
+| Ashen Pilgrim | 22 | Peaceful. The egg makes three, who walk behind each other and pray. Give them bread for a blessing and a gift. Hit one, and fire falls on you |
+| Scarecrow | 44 | Tends the field by day: crops around it grow faster. Comes for you at night, or when you cut crops within 20 blocks of it |
+| Lost Lantern | 16 | Wants you to follow its light. At the end there is a treasure, or an ambush |
+| Gargoyle | 70 | A statue by day. At night it dives at you, breathes embers and blows you away with its wings |
+| Weeping Maiden | 44 | Weeps until you come within 5 blocks. Go away at once, and she weeps on. Otherwise she wails, and appears behind you |
+| The Headsman | 110 | Chooses one player and remembers them. Pulls you in with a rope. Below 4 hearts, his big blow kills: step aside when he lifts the axe |
+| The Pale Rider | 450 | A boss. Charges with his lance, throws spears and calls hounds. Below half, his horse burns and he throws three |
+| The Broodmother | 380 | A boss. Webs, venom, and eggs that hatch after 6 seconds: hit them before that. Her young die with her |
+| The Grave Warden | 520 | A boss. His bell wakes ghouls. Sinks into the ground and comes up below you: keep moving |
+| The Ash Wyrm | 480 | A boss. Travels under the ground, breaks out below you, and can only be hurt properly while it is up |
+
+### They appear by themselves
+
+All mobs do, in places that suit them: rats, spiders and mimics in caves, werewolves in the cold, lanterns in swamps,
+bandits and pilgrims by day, knights and cultists also in the Nether. Your light keeps them away at night and in caves, like other monsters.
+
+- At most 8 are around each player and 30 in all, and only one boss at a time.
+- Those that came by themselves are gone when nobody is within 96 blocks. Those from eggs and commands stay.
+
+| Command | |
+|---|---|
+| `/function mobs:spawn/off` and `on` | None at all, or again |
+| `/function mobs:spawn/fewer` and `more` | 2 less or more around each player |
+| `/function mobs:spawn/goblin` | Switches one kind off or on |
+
+In `settings.json`, `spawns` says how often a kind appears in which place: `day`, `night`, `cave`, `nether`, `forest`, `swamp`, `cold`,
+`mountain` and `desert`. With `alone`, there is only one of them within that many blocks.
 
 ### Knights and their king
 
@@ -56,7 +96,7 @@ Varus, which looks like his own.
 
 ### Who stays
 
-All of them stay where they are, however far you go. Each kind can be switched to despawn when nobody is within 96 blocks.
+Mobs from eggs and commands stay where they are, however far you go. Each kind can be switched to despawn when nobody is within 96 blocks.
 It then leaves no loot, and a goblin takes what it stole with it. Run the same command again to switch back:
 
 ```mcfunction
@@ -97,6 +137,24 @@ you hit it. It remembers its last 6 victims, and starts closer to them. The body
 
 With the game rule `mob_griefing` off, it breaks nothing, opens no doors and puts out no lights.
 
+### The Skinwalker
+
+It grows somebody's head, folds up, and then it is that player: same skin, name, armour and item in the hand. It copies
+somebody who is far away from you if it can, otherwise you.
+
+Then it acts like a player. It runs up to you and crouches to say hello, copies your crouching and jumping, punches you and
+runs, hits trees, throws you a present, writes in the chat, or runs ahead and waits for you to follow.
+
+**What gives it away:** its steps make no sound, trees do not break when it hits them, its bones crack now and then, and
+wolves growl and cats hiss at it.
+
+It takes the skin off when you hit it three times, when you turn your back on it while it is close (after about 25 seconds), or
+after 75 seconds near you. Nearly dead, it runs off and comes back as a player. If it kills you, it takes your skin,
+and waits where you died.
+
+It drops the head it wore half of the time. In `settings.json`, `patience` is the number of seconds, and `chats` how often it
+writes, from 0 to 1.
+
 ## Install
 
 1. Install the [TextureGiftos pack](../../versions), which has their looks, and this datapack. The
@@ -105,13 +163,13 @@ With the game rule `mob_griefing` off, it breaks nothing, opens no doors and put
 2. If NpcsMC is already in that folder, take it out: an older one breaks the mobs. Everything it can do still works.
 3. Reopen the world. `/reload` is not enough.
 
-With cheats on, this gives you their spawn eggs. They do not spawn by themselves:
+With cheats on, this gives you their spawn eggs. They also appear by themselves, see above:
 
 ```mcfunction
 /function mobs:give
 ```
 
-They attack whoever they see, and notice you behind their back when you are near. They only go for players in survival and adventure mode, and do nothing in Peaceful.
+Most attack whoever they see, and notice you behind their back when you are near. They only go for players in survival and adventure mode, and do nothing in Peaceful.
 
 ## Change it
 

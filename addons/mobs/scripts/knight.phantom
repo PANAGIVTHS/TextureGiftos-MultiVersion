@@ -3,7 +3,7 @@
 # An axe knocks its shield aside for a while (mobs.no_shield). Beside the king, only some have their turn (mobs.group, mobs.turn).
 
 task knight
-  when entity @s[tag=mobs.stunned]
+  when score @s mobs.stun matches 1..
     stagger
   when sees @a[gamemode=!creative,gamemode=!spectator,distance=..20] or @p[gamemode=!creative,gamemode=!spectator,distance=..12]
     duel $it

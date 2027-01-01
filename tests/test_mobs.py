@@ -132,9 +132,25 @@ class MobTests(unittest.TestCase):
         self.assertEqual([name for name in text if name.startswith('king/') and 'strike_parry' in text[name]], ['king/thrust_hit'])
 
     def test_bosses_change_at_half_of_their_health(self):
-        for boss in ('king', 'dusk'):
+        for boss in (name for name, mob in mobs.SETTINGS.items() if mob.get('boss')):
             script = (mobs.SCRIPTS / f'{boss}.phantom').read_text(encoding='utf-8')
             self.assertIn(f"health below {mobs.SETTINGS[boss]['health'] // 2} and", script)
+
+    def test_every_mob_can_appear_by_itself(self):
+        """In a place that is really chosen, and no more often than the random number allows"""
+        where = self.files['data/mobs/function/spawn/where.mcfunction'].decode()
+        places = {place for mob in mobs.SETTINGS.values() for place in mob['spawns']}
+        for place in places:
+            self.assertIn(f'mobs:spawn/in/{place}', where)
+            text = self.files[f'data/mobs/function/spawn/in/{place}.mcfunction'].decode()
+            last = int(re.findall(r'matches \d+\.\.(\d+) ', text)[-1])
+            self.assertIn(f'random value 1..{last}\n', text)
+        for mob in mobs.SETTINGS:
+            self.assertIn(f'#{mob} mobs.spawns', self.files[f'data/mobs/function/spawn/of/{mob}.mcfunction'].decode())
+
+    def test_only_those_from_eggs_stay(self):
+        self.assertIn('tag=mobs.natural] at @s run function mobs:spawn/gone',
+                      self.files['data/mobs/function/stay/tick.mcfunction'].decode())
 
     def test_string_and_arrow_only_show_while_he_draws(self):
         model = self.models['dusk']
@@ -142,6 +158,26 @@ class MobTests(unittest.TestCase):
             self.assertLess(model.pose('idle', part, 1, 3)[2], 0.05)
             self.assertLess(model.pose('run', part, 0.3, 3)[2], 0.05)
             self.assertGreater(model.pose('shoot', part, 0.8, 3)[2], 0.9)
+
+    def test_nothing_of_the_skinwalker_shows_in_a_skin(self):
+        model = self.models['skinwalker']
+        for part in model.parts:
+            self.assertEqual(model.pose('worn', part, 0.5, 1.8)[2], 0, part)
+            self.assertEqual(model.pose('fold', part, 3.4, 1.8)[2], 0, part)
+            self.assertEqual(model.pose('unfold', part, 0.5, 1.8)[2], 0, part)
+        events = {command.split('/')[-1]: tick for tick, command in model.events('fold')}
+        self.assertLess(events['take_face'], events['skin_on'])
+        # While it changes, only the arms stick out of the player
+        for part in model.parts:
+            scale = model.pose('fold', part, events['skin_on'] / 20 + 0.1, 1.8)[2]
+            self.assertLess(scale, 0.45 if not part.startswith(('arm', 'fore', 'hand')) else 1.1, part)
+
+    def test_the_skinwalker_can_be_hit_after_it_changed_back(self):
+        setting = mobs.SETTINGS['skinwalker']
+        text = self.files['data/mobs/function/skinwalker/skin_off.mcfunction'].decode()
+        chest, legs = re.search(r'boxes {chest:([\d.]+),legs:([\d.]+)}', text).groups()
+        self.assertAlmostEqual(float(chest) * 0.52, setting['box'][0], places=3)
+        self.assertAlmostEqual(float(legs) * 0.52, setting['legs'][0], places=3)
 
     def test_the_hollow_finds_windows_and_leaves_things_alone(self):
         read = lambda path: self.files[f'data/mobs/function/hollow/{path}.mcfunction'].decode()

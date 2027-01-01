@@ -1,1 +1,1 @@
-$function mobs:hollow/home/wait {pos:"$(house)"}
+$function mobs:hollow/home/empty {pos:"$(house)"}
