@@ -52,7 +52,19 @@ A string and an arrow of light appear while he draws. Each hit leaves a mark for
 | Blades of the bow, and a flip backwards | When you are close. He shoots as soon as he lands |
 
 At half of his health the bow takes over: single shots become three, and his tricks come sooner. He drops a bow called
-Varus, which has the Varus look of the pack.
+Varus, which looks like his own.
+
+### Who stays
+
+All of them stay where they are, however far you go. Each kind can be switched to despawn when nobody is within 96 blocks.
+It then leaves no loot, and a goblin takes what it stole with it. Run the same command again to switch back:
+
+```mcfunction
+/function mobs:despawn/goblin
+```
+
+`mobs:despawn/all_on` and `mobs:despawn/all_off` do it for everyone. `"despawns": true` in `settings.json` makes it the
+default of a kind in new worlds.
 
 ### The Hollow
 

@@ -5,7 +5,7 @@ import json
 import struct
 
 from config import (FREE_ROTATION, ITEM_DEFINITIONS, MODELS, NAMESPACE, PACK_FORMATS, RANGE_FORMAT,
-                    SMOOTH_ROTATION, SPLIT_ATLASES, at_least, modded_namespaces)
+                    SMOOTH_ROTATION, SPLIT_ATLASES, at_least, modded_namespaces, path_for)
 from pack_files import (asset_path, faces, inherited_textures, is_kind, resolve_texture, split_ref,
                         texture_ref)
 
@@ -110,7 +110,7 @@ def find_errors(files, version, external=()):
     if declared != [major, minor]:
         errors.append(f'pack.mcmeta: expected pack format {major}.{minor}')
     for model in MODELS:
-        path = f'assets/{NAMESPACE}/models/item/{model["model"]}.json'
+        path = f'assets/{NAMESPACE}/models/item/{path_for(model, version)}.json'
         if path not in files:
             errors.append(f'pack.json lists {model["model"]}, but {path} does not exist')
     for path in sorted(files):

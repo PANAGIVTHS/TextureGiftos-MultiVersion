@@ -12,8 +12,8 @@ from zipfile import ZipFile
 TOOLS = Path(__file__).resolve().parents[1] / 'tools'
 sys.path.insert(0, str(TOOLS))
 from build_pack import collect, parse_weapons
-from config import (MODELS, NAME, PACK_FORMATS, ROOT, at_least, cit_pattern, cit_pattern_except_exact,
-                    name_variants)
+from config import (MODELS, NAME, PACK_FORMATS, ROOT, at_least, cit_pattern, cit_pattern_except_exact, frames_of,
+                    name_variants, path_for)
 from validate import find_errors
 
 CIT = 'assets/minecraft/optifine/cit/texturegiftos/'
@@ -29,8 +29,8 @@ def load(files, path):
     return json.loads(files[path])
 
 
-def modern_pick(definition, code=None, name=None):
-    """Resolve a range_dispatch + name select definition like the game does."""
+def modern_pick(definition, code=None, name=None, drawn=None):
+    """Resolve a range_dispatch + name select definition like the game does. `drawn` is how far a bow is: 0 to 1."""
     node = definition['model']
     chosen = node['fallback']
     for entry in node['entries']:
@@ -38,6 +38,10 @@ def modern_pick(definition, code=None, name=None):
             chosen = entry['model']
     if chosen.get('property') == 'minecraft:component':
         chosen = next((c['model'] for c in chosen['cases'] if name in c['when']), chosen['fallback'])
+    if chosen.get('property') == 'minecraft:using_item' and 'mcd:' in json.dumps(chosen):
+        draw = chosen['on_true']
+        chosen = chosen['on_false'] if drawn is None else draw['fallback'] if drawn < draw['entries'][0]['threshold'] \
+            else [e['model'] for e in draw['entries'] if drawn >= e['threshold']][-1]
     return chosen.get('model', 'vanilla')
 
 
@@ -64,7 +68,7 @@ class PackTests(unittest.TestCase):
         for version in PACK_FORMATS:
             files = pack(version)
             for model in MODELS:
-                want = f'mcd:item/{model["model"]}'
+                want = f'mcd:item/{path_for(model, version)}'
                 for item, code in model['items'].items():
                     with self.subTest(version=version, item=item, model=want):
                         if not at_least(version, '1.21.4'):
@@ -88,6 +92,19 @@ class PackTests(unittest.TestCase):
         self.assertEqual(legacy_pick(doc, 'bow', pulling=1, pull=1), 'minecraft:item/bow_pulling_2')
         self.assertEqual(legacy_pick(doc, 'bow', pulling=1, pull=1, custom_model_data=123201), 'mcd:item/bows/varus')
         self.assertEqual(legacy_pick(doc, 'bow', pulling=1, pull=.7, custom_model_data=5e6), 'minecraft:item/bow_pulling_1')
+
+    def test_varus_is_drawn_with_its_own_models(self):
+        model = next(m for m in MODELS if 'Varus' in m['names'])
+        frames = [f'mcd:item/{path}' for path in frames_of(model)]
+        for version in ('1.21.6', '26.4.1'):
+            files = pack(version)
+            doc = load(files, 'assets/minecraft/items/bow.json')
+            for picked in ({'name': 'Varus'}, {'code': 123201}):
+                self.assertEqual([modern_pick(doc, drawn=i / 10, **picked) for i in range(11)], frames)
+            self.assertEqual(modern_pick(doc, name='Old Varus', drawn=1), 'mcd:item/bows/varus')
+            for frame in frames:
+                self.assertIn(f'assets/mcd/models/{frame.removeprefix("mcd:")}.json', files)
+        self.assertFalse([path for path in pack('1.21.5') if 'varus_dusk' in path and path.endswith('.json')])
 
     def test_oversized_icons_only_where_supported(self):
         for version in PACK_FORMATS:

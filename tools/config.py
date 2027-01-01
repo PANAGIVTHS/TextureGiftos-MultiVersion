@@ -49,9 +49,25 @@ def _key(version):
     return tuple(int(part) for part in version.split('.'))
 
 
-def models_for(item):
+def path_for(model, version):
+    """The file a model uses. One that needs a newer version (`since`) has an older one to take its place (`before`)."""
+    return model['before'] if 'since' in model and not at_least(version, model['since']) else model['model']
+
+
+def frames_of(model):
+    """The files that show a bow while it is drawn, from the first moment to the last."""
+    return [f'{model["model"]}_pulling_{number}' for number in range(model.get('pulling', 0))]
+
+
+def too_new(version):
+    """Model files that this version cannot load."""
+    return {path for m in MODELS if 'since' in m and not at_least(version, m['since'])
+            for path in [m['model'], *frames_of(m)]}
+
+
+def models_for(item, version=None):
     """[(model path, CustomModelData ID, names)] for one item, by ID."""
-    found = [(m['model'], m['items'][item], m['names']) for m in MODELS if item in m['items']]
+    found = [(path_for(m, version) if version else m['model'], m['items'][item], m['names']) for m in MODELS if item in m['items']]
     codes = [code for _, code, _ in found]
     if len(set(codes)) != len(codes):
         raise ValueError(f'pack.json: duplicate CustomModelData ID for {item}')

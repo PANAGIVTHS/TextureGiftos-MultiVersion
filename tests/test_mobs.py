@@ -48,6 +48,14 @@ class MobTests(unittest.TestCase):
         self.assertEqual({tag if isinstance(tag, str) else tag['id'] for tag in tags},
                          {'phantom:internal/register', 'std:generated/register', 'mobs:generated/register'})
 
+    def test_every_mob_can_be_woken_and_told_to_despawn(self):
+        read = lambda path: self.files[f'data/mobs/function/{path}.mcfunction'].decode()
+        for name in mobs.SETTINGS:
+            self.assertIn(f'tag=mobs.{name}] run return run function phantom:api/assign {{task:"mobs:{name}"}}', read('wake'))
+            self.assertIn(f'#{name} mobs.despawn matches 1', read('despawn/check'))
+            self.assertIn(f'scoreboard players set #{name} mobs.despawn 0', read('despawn/defaults'))  # all stay
+            self.assertIn(f'#{name} mobs.despawn', read(f'despawn/{name}'))
+
     def test_every_look_is_in_the_pack(self):
         used = set(re.findall(r'"minecraft:item_model"(?::| set value )"mobs:([\w/]+)"', self.source))
         for mob, model in self.models.items():

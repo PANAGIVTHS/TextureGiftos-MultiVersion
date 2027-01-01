@@ -31,9 +31,17 @@
       "items": {"netherite_sword": 123004}
     },
     {
-      "model": "bows/varus",
+      "model": "bows/varus_dusk",
+      "pulling": 11,
+      "since": "1.21.6",
+      "before": "bows/varus",
       "names": ["Varus"],
       "items": {"bow": 123201}
+    },
+    {
+      "model": "bows/varus",
+      "names": ["Old Varus"],
+      "items": {"bow": 123202}
     },
     {
       "model": "misc/enders_wrath",

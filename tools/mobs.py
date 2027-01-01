@@ -219,7 +219,7 @@ def mob_functions(name, mob):
                  'execute if entity @s[tag=mobs.locked] on passengers if entity @s[tag=mobs.lead] run function mobs:rig/keep']
     files['driver'] = [
         '# As what walks: an invisible mob of the engine. It is what hits, so its name is in the death message',
-        f'data modify entity @s CustomName set value {title}',
+        'tag @s add mobs.driver', f'data modify entity @s CustomName set value {title}',
         f'attribute @s knockback_resistance base set {mob.get("knockback_resistance", 0)}']
     if modelled:
         # Always inside the body: nothing can hurt it, so a hit that lands on it is lost
@@ -232,7 +232,10 @@ def mob_functions(name, mob):
             files['init'].append(f'function mobs:rig/box {{width:{mob["legs"][0] / 0.52:.4f},part:"legs"}}')
         for part, key in (('chest', 'box'), ('legs', 'legs')):
             if key in mob:
+                tick.append('scoreboard players set #boxes mobs.x 0')
                 tick.append(f'execute as @e[type=magma_cube,tag=mobs.box_{part},distance=..12] if score @s mobs.id = #id mobs.id run function mobs:rig/box_tick {{y:{mob[key][1]}}}')
+                # It can be lost where the loaded world ends, and then nothing could hit this mob any more
+                tick.append(f'execute if score #beat20 mobs.time matches 0 if score #boxes mobs.x matches 0 run function mobs:rig/box {{width:{mob[key][0] / 0.52:.4f},part:"{part}"}}')
     else:
         # The engine has no command yet to give an NPC items with a look of their own
         files['driver'].append(f'function mobs:{name}/dress')
@@ -282,12 +285,27 @@ def generated():
             f'execute if entity @s[tag=mobs.{name}] run return run function mobs:{name}/tick' for name in SETTINGS],
         'dead': ['# As the first part of a model without a living mob below it: that one just died'] + [
             f'execute if entity @s[tag=mobs.of_{name}] run return run function mobs:{name}/dead' for name in MODELLED],
+        'wake': ['# As the body of a mob that has nothing to do: its task begins again'] + [
+            f'execute if entity @s[tag=mobs.{name}] run return run function phantom:api/assign {{task:"mobs:{name}"}}' for name in SETTINGS],
+        'despawn/check': ['# As the body of any mob with nobody around, at it: does its kind despawn?'] + [
+            f'execute if entity @s[tag=mobs.{name}] if score #{name} mobs.despawn matches 1 run return run function mobs:despawn/away' for name in SETTINGS],
+        'despawn/all_on': ['# Every mob may despawn'] + [f'scoreboard players set #{name} mobs.despawn 1' for name in SETTINGS] + [
+            'tellraw @a {"text":"[Mobs] All of them despawn when nobody is within 96 blocks","color":"yellow"}'],
+        'despawn/all_off': ['# Every mob stays'] + [f'scoreboard players set #{name} mobs.despawn 0' for name in SETTINGS] + [
+            'tellraw @a {"text":"[Mobs] None of them despawns","color":"green"}'],
+        'despawn/defaults': ['# What settings.json says, for those nobody has switched yet'] + [
+            f'execute unless score #{name} mobs.despawn matches 0..1 run scoreboard players set #{name} mobs.despawn {int(mob.get("despawns", False))}' for name, mob in SETTINGS.items()],
         'egg': ['# A marker from one of our spawn eggs: the mob appears here'] + [
             f'execute if entity @s[tag=mobs.spawn_{name}] run function mobs:{name}/{"group" if written(name, "group") else "summon"}' for name in SETTINGS] + ['kill @s'],
         'give': ['# The spawn eggs'] + [
             f'give @s {mob["egg"][0]}_spawn_egg[item_name={snbt({"text": mob["name"] + " Spawn Egg", "color": mob["egg"][1]})},'
             f'entity_data={{id:"minecraft:marker",Tags:["mobs.egg","mobs.spawn_{name}"]}}]' for name, mob in SETTINGS.items()] + ['function mobs:check_engine']}
     for name, mob in SETTINGS.items():
+        files[f'despawn/{name}'] = [
+            '# Switches it on or off', f'scoreboard players add #{name} mobs.despawn 1',
+            f'execute if score #{name} mobs.despawn matches 2.. run scoreboard players set #{name} mobs.despawn 0',
+            f'execute if score #{name} mobs.despawn matches 1 run tellraw @a {snbt({"text": "[Mobs] " + mob["name"] + ": despawns when nobody is within 96 blocks", "color": "yellow"})}',
+            f'execute if score #{name} mobs.despawn matches 0 run tellraw @a {snbt({"text": "[Mobs] " + mob["name"] + ": stays", "color": "green"})}']
         own = mob_functions(name, mob)
         if name in MODELLED:
             own.update(model_functions(name, mob, Blockbench(MODELS / f'{name}.bbmodel')))

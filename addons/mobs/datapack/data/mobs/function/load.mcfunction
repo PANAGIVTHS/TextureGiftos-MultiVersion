@@ -30,6 +30,8 @@ scoreboard objectives add mobs.axe dummy
 scoreboard objectives add mobs.blight dummy
 scoreboard objectives add mobs.marked dummy
 scoreboard objectives add mobs.rooted dummy
+# Which kinds despawn, see despawn/
+scoreboard objectives add mobs.despawn dummy
 # Our other addons read these, if they are there
 scoreboard objectives add health_bars.height dummy
 scoreboard objectives add damage_numbers.height dummy
@@ -43,3 +45,4 @@ scoreboard players set #2 mobs.x 2
 scoreboard players set #-1 mobs.x -1
 execute unless score #next mobs.id matches 0.. run scoreboard players set #next mobs.id 0
 schedule function mobs:check_engine 5s
+function mobs:despawn/defaults

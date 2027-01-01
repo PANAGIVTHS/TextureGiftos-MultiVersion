@@ -2,8 +2,8 @@
 from __future__ import annotations
 
 from config import (ASSETS, COMPONENTS, ITEM_DEFINITIONS, MODELS, MOD_DEFINITIONS, NAME_SELECT,
-                    NAMESPACE, ROOT, SLUG, at_least, cit_pattern, cit_pattern_except_exact,
-                    configured_items, exists_in, is_modded, models_for, name_variants, vanilla_file)
+                    NAMESPACE, ROOT, SLUG, at_least, cit_pattern, cit_pattern_except_exact, configured_items,
+                    exists_in, frames_of, is_modded, models_for, name_variants, path_for, too_new, vanilla_file)
 from pack_files import to_json
 
 CIT = f'assets/minecraft/optifine/cit/{SLUG}'
@@ -11,6 +11,19 @@ CIT = f'assets/minecraft/optifine/cit/{SLUG}'
 
 def model_node(ref):
     return {'type': 'minecraft:model', 'model': ref}
+
+
+def look_node(path):
+    """A model of ours. A bow that has them shows its own models while it is drawn."""
+    rest = model_node(f'{NAMESPACE}:item/{path}')
+    frames = next((frames_of(m) for m in MODELS if m['model'] == path), [])
+    if not frames:
+        return rest
+    first, *others = [model_node(f'{NAMESPACE}:item/{frame}') for frame in frames]
+    # A bow is fully drawn after 20 ticks
+    return {'type': 'minecraft:condition', 'property': 'minecraft:using_item', 'on_false': rest, 'on_true': {
+        'type': 'minecraft:range_dispatch', 'property': 'minecraft:use_duration', 'scale': 0.05, 'fallback': first,
+        'entries': [{'threshold': round(number / len(others), 3), 'model': node} for number, node in enumerate(others, 1)]}}
 
 
 # --- 1.21.4 and newer: item definitions ------------------------------------
@@ -36,13 +49,13 @@ def item_definition(item, models, version, original=None):
                     raise ValueError(f'pack.json: name {spelling!r} is used by {owner[spelling]} and {path}')
                 if spelling not in spellings:
                     spellings.append(spelling)
-            cases.append({'when': spellings, 'model': model_node(f'{NAMESPACE}:item/{path}')})
+            cases.append({'when': spellings, 'model': look_node(path)})
         fallback = {
             'type': 'minecraft:select', 'property': 'minecraft:component',
             'component': 'minecraft:custom_name', 'cases': cases, 'fallback': fallback,
         }
     # Thresholds mean ">= ID", so the last entry hands higher IDs back.
-    entries = [{'threshold': code, 'model': model_node(f'{NAMESPACE}:item/{path}')} for path, code, _ in models]
+    entries = [{'threshold': code, 'model': look_node(path)} for path, code, _ in models]
     entries.append({'threshold': models[-1][1] + 1, 'model': fallback})
     return {**original, 'model': {
         'type': 'minecraft:range_dispatch', 'property': 'minecraft:custom_model_data',
@@ -60,7 +73,7 @@ def legacy_model(item, version):
     if isinstance(vanilla, str):  # shorthand for "this parent, with the item's own texture"
         vanilla = {'parent': f'minecraft:item/{vanilla}', 'textures': {'layer0': f'minecraft:item/{item}'}}
     states = vanilla.get('overrides', [])
-    models = models_for(item)
+    models = models_for(item, version)
     # The last match wins and IDs mean "this or higher", so our models come after
     # vanilla's states (such as a drawn bow), and higher IDs restore vanilla.
     overrides = states + [{'predicate': {'custom_model_data': code}, 'model': f'{NAMESPACE}:item/{path}'}
@@ -96,16 +109,18 @@ def cit_files(version):
     folder = ASSETS / NAMESPACE / 'models/item'
     for source in sorted(folder.rglob('*.json')):
         path = source.relative_to(folder).with_suffix('').as_posix()
+        if path in too_new(version):
+            continue
         out[f'assets/minecraft/models/item/custom/{path}.json'] = to_json({'parent': f'{NAMESPACE}:item/{path}'})
     for model in MODELS:
-        path = model['model']
+        path = path_for(model, version)
         items = [item if is_modded(item) else f'minecraft:{item}'
                  for item in model['items'] if exists_in(item, version)]
         handled = [name for other in MODELS if set(other['items']) & set(model['items']) for name in other['names']]
         cit_only = [item for item in model.get('cit_items', []) if item not in items]
         for suffix, group, known in (('', items, handled), ('_cit_only', cit_only, ())):
             for index, name in enumerate(model['names'] if group else []):
-                out[f'{CIT}/{path.replace("/", "_")}_{index}{suffix}.properties'] = cit_rule(
+                out[f'{CIT}/{model["model"].replace("/", "_")}_{index}{suffix}.properties'] = cit_rule(
                     ' '.join(group), path, cit_name(name, version, known))
     return out
 
@@ -132,7 +147,7 @@ def generate(version):
     for item in configured_items():
         if not exists_in(item, version):
             continue
-        models = models_for(item)
+        models = models_for(item, version)
         if at_least(version, ITEM_DEFINITIONS):
             files.update(definition_file(item, models, version))
             continue
@@ -147,7 +162,7 @@ def generate(version):
 def generate_copy(item, like, version, original=None):
     """Give a modded item every model that `like` has (the --weapon option).
     `original` is the mod's own item definition, if it has one."""
-    models = models_for(like)
+    models = models_for(like, version)
     label = item.replace(':', '_').replace('/', '_')
     files = {}
     for path, _, names in models:

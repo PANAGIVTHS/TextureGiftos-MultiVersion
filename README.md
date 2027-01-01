@@ -58,8 +58,12 @@ Rename the item in an anvil, or use its ID in a command.
 | Guts' Sword | Netherite sword | `Guts' Sword` | `123003` |
 | Dragonslayer | Netherite sword | `Dragonslayer` | `123004` |
 | Varus | Bow | `Varus` | `123201` |
+| Old Varus | Bow | `Old Varus` | `123202` |
 | Ender's Wrath | Eye of ender | `Ender's Wrath` | `123301` |
 | Scanner | Carrot on a stick | `Scanner` | `123401` |
+
+Varus is the bow of the [Dusk Archer](addons/mobs/README.md#the-dusk-archer), with a string and an arrow of light while
+you draw. It needs 1.21.6 or newer. Before that, both names show the old bow.
 
 **Example, Dragonslayer:** put a netherite sword in an anvil, name it
 `Dragonslayer` and take it out.
@@ -269,6 +273,8 @@ One weapon looks like this:
 - `model`: the file, here `assets/mcd/models/item/swords/guts.json`.
 - `names`: the names that work in an anvil.
 - `items`: the items that can show it, each with its ID.
+- `pulling` (optional): how many files show the bow while it is drawn, here `…_pulling_0.json` and up. Needs 1.21.4.
+- `since` and `before` (optional): the first version that can load the file, and the file that older ones get instead.
 - `cit_items` (optional): modded items that only get the OptiFine / CIT Resewn rules.
 
 At the top level, `name` is used for the file names and `namespace` is the folder in

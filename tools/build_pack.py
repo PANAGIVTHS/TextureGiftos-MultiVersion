@@ -26,7 +26,7 @@ import mobs
 import runes
 import tenryu
 from config import (ASSETS, ITEM_DEFINITIONS, NAME, PACK_FORMATS, RANGE_FORMAT, ROOT, at_least,
-                    configured_items, is_modded, models_for)
+                    NAMESPACE, configured_items, is_modded, models_for, too_new)
 from convert import convert
 from definitions import generate, generate_copy
 from pack_files import is_kind, read_mod_definitions, to_json, write_zip
@@ -71,9 +71,10 @@ def collect(version, weapons=(), like=None, mod_definitions=None):
         raise ValueError(f'Unsupported Minecraft version: {version}')
     files = {'pack.mcmeta': to_json(metadata(version)),
              'pack.png': (ROOT / 'pack.png').read_bytes()}
+    skipped = {f'assets/{NAMESPACE}/models/item/{path}.json' for path in too_new(version)}
     for file in sorted(ASSETS.rglob('*')):
         path = file.relative_to(ROOT).as_posix()
-        if file.is_file() and (not is_kind(path, 'items') or at_least(version, ITEM_DEFINITIONS)):
+        if file.is_file() and path not in skipped and (not is_kind(path, 'items') or at_least(version, ITEM_DEFINITIONS)):
             files[path] = file.read_bytes()
     for addon in ADDONS:
         files.update(addon.looks(version))
