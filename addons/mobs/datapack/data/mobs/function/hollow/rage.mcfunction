@@ -3,6 +3,7 @@ tag @s remove mobs.busy
 tag @s remove mobs.still
 tag @s remove mobs.watched
 tag @s remove mobs.fed
+tag @s remove mobs.again
 tag @s remove mobs.drags
 tag @s remove mobs.wounded
 function mobs:hollow/nowhere

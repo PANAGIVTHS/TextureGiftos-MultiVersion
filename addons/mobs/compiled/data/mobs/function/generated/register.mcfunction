@@ -1833,7 +1833,7 @@ data modify storage phantom:registry actions."mobs:haunt/2" set value {required:
 # hollow.phantom:56
 data modify storage phantom:registry actions."mobs:haunt/7" set value {required:[],defaults:{},do:[{do:"phantom:wait",ticks:2,if:{any:[{test:"if entity @s[tag=mobs.frozen]"},{test:"if entity @s[tag=mobs.up]"},{test:"if entity @s[tag=mobs.at_bed]"}]},else:{do:"phantom:look",ticks:6,bind:[{to:"pos",from:"enemy"}]}}],loop:1b,when:[{if:{test:"if entity @s[tag=mobs.restless]"},until:1b}]}
 # hollow.phantom:30
-data modify storage phantom:registry actions."mobs:haunt/1" set value {required:[],defaults:{},do:[{do:"phantom:run",command:"scoreboard players set @s mobs.state 0"},{do:"phantom:run",command:"function mobs:hollow/home/learn"},{do:"phantom:remember_place",key:"house",pick:[{to:"pos",place:"phantom:position",bind:[{to:"target",from:"enemy"}]}],if:{test:"if entity @s[tag=mobs.learned]"}},{do:"mobs:generated/run_10",bind:[{to:"house",from:"house"}],if:{all:[{check:"phantom:knows",key:"house"},{check:"phantom:chance",percent:40}]}},{do:"mobs:generated/run_11",bind:[{to:"house",from:"house"}],if:{test:"if entity @s[tag=mobs.house_empty]"},else:{do:"mobs:haunt/2",bind:[{to:"enemy",from:"enemy"}]}},{do:"mobs:haunt/7",bind:[{to:"enemy",from:"enemy"}]},{do:"phantom:run",command:"function mobs:hollow/leave"},{do:"mobs:calm_climb"}],when:[{if:{test:"if entity @s[tag=mobs.angry]"},until:1b}]}
+data modify storage phantom:registry actions."mobs:haunt/1" set value {required:[],defaults:{},do:[{do:"phantom:run",command:"scoreboard players set @s mobs.state 0"},{do:"phantom:run",command:"function mobs:hollow/home/learn"},{do:"phantom:remember_place",key:"house",pick:[{to:"pos",place:"phantom:position",bind:[{to:"target",from:"enemy"}]}],if:{test:"if entity @s[tag=mobs.learned]"}},{do:"mobs:generated/run_10",bind:[{to:"house",from:"house"}],if:{all:[{check:"phantom:knows",key:"house"},{check:"phantom:chance",percent:40}]}},{do:"mobs:generated/run_11",bind:[{to:"house",from:"house"}],if:{test:"if entity @s[tag=mobs.house_empty]"},else:{do:"mobs:haunt/2",bind:[{to:"enemy",from:"enemy"}]}},{do:"mobs:haunt/7",bind:[{to:"enemy",from:"enemy"}]},{do:"phantom:run",command:"function mobs:hollow/leave"},{do:"mobs:calm_climb"}],when:[{if:{any:[{test:"if entity @s[tag=mobs.angry]"},{test:"if entity @s[tag=mobs.fed]"}]},until:1b}]}
 # hollow.phantom:27
 data modify storage phantom:registry actions."mobs:haunt" set value {required:["enemy"],defaults:{},who:"enemy",do:[{do:"mobs:generated/run_9",bind:[{to:"enemy",from:"enemy"}]},{do:"mobs:haunt/1",bind:[{to:"enemy",from:"enemy"}]}]}
 data modify storage phantom:registry jobs."haunt" set value {task:"mobs:haunt"}
@@ -1889,65 +1889,73 @@ data modify storage phantom:registry jobs."retreat" set value {task:"mobs:retrea
 # hollow.phantom:129
 data modify storage phantom:registry actions."mobs:into_the_dark" set value {required:["how"],defaults:{},do:[{do:"phantom:run",command:"function mobs:hollow/lair/find"},{do:"phantom:remember_place",key:"lair",pick:[{to:"pos",place:"phantom:position",target:"@e[type=marker,tag=mobs.lair,limit=1,sort=nearest,tag=!phantom_driver,tag=!phantom_body]"}],if:{test:"if entity @s[tag=mobs.has_lair]"}},{do:"phantom:goto",range:1.5,bind:[{to:"pos",from:"lair"},{to:"pace",from:"how"}],if:{check:"phantom:knows",key:"lair"},timeout:500,optional:1b}]}
 data modify storage phantom:registry jobs."into_the_dark" set value {task:"mobs:into_the_dark"}
-# hollow.phantom:138
-data modify storage phantom:registry actions."mobs:feast/1" set value {required:[],defaults:{},do:[{do:"phantom:wait",ticks:160},{do:"phantom:run",command:"function mobs:hollow/kill/take"},{do:"mobs:into_the_dark",how:"walk"},{do:"phantom:run",command:"function mobs:hollow/kill/bury"},{do:"phantom:wait",ticks:72},{do:"phantom:run",command:"function mobs:hollow/kill/full"}],when:[{if:{test:"if entity @s[tag=mobs.angry]"},until:1b}]}
-# hollow.phantom:135
-data modify storage phantom:registry actions."mobs:feast" set value {required:[],defaults:{},do:[{do:"mobs:calm_arms"},{do:"phantom:run",command:"function mobs:hollow/kill/eat"},{do:"mobs:feast/1"}]}
-data modify storage phantom:registry jobs."feast" set value {task:"mobs:feast"}
-# hollow.phantom:151
-data modify storage phantom:registry actions."mobs:pull_down/3" set value {required:[],defaults:{},do:[{do:"phantom:look",ticks:8,bind:[{to:"pos",from:"enemy"}]}]}
-# hollow.phantom:150
-data modify storage phantom:registry actions."mobs:pull_down/2" set value {required:[],defaults:{},do:[{do:"mobs:play",mob:"hollow",name:"reach_up",long:30}],with:[{do:"mobs:pull_down/3",bind:[{to:"enemy",from:"enemy"}]}]}
-# hollow.phantom:149
-data modify storage phantom:registry actions."mobs:pull_down/1" set value {required:[],defaults:{},do:[{do:"mobs:pull_down/2",bind:[{to:"enemy",from:"enemy"}]}]}
+# hollow.phantom:142
+data modify storage phantom:registry actions."mobs:feast/3" set value {required:[],defaults:{},do:[{do:"phantom:remember_place",key:"body",pick:[{to:"pos",place:"phantom:position",target:"@e[type=mannequin,tag=mobs.corpse,limit=1,sort=nearest,tag=!phantom_driver,tag=!phantom_body]"}]},{do:"phantom:goto",pace:"sprint",range:2.2,bind:[{to:"pos",from:"body"}],timeout:240,optional:1b}]}
+# hollow.phantom:140
+data modify storage phantom:registry actions."mobs:feast/2" set value {required:[],defaults:{},do:[{do:"mobs:feast/3",if:{test:"unless entity @e[type=mannequin,tag=mobs.corpse,distance=3.2..96,tag=!phantom_driver,tag=!phantom_body]",not:1b}}]}
 # hollow.phantom:147
+data modify storage phantom:registry actions."mobs:feast/4" set value {required:[],defaults:{},do:[{do:"phantom:run",command:"function mobs:hollow/kill/take"},{do:"mobs:into_the_dark",how:"walk"},{do:"phantom:run",command:"function mobs:hollow/kill/bury"},{do:"phantom:wait",ticks:72},{do:"phantom:run",command:"function mobs:hollow/kill/full"}]}
+# hollow.phantom:153
+data modify storage phantom:registry actions."mobs:feast/5" set value {required:[],defaults:{},do:[{do:"phantom:run",command:"function mobs:hollow/kill/leave"},{do:"mobs:into_the_dark",how:"walk",timeout:140,lasts:140},{do:"std:wander",pace:"walk",range:16,if:{test:"unless entity @s[tag=mobs.has_lair]"},timeout:120,lasts:120},{do:"phantom:run",command:"tag @s remove mobs.fed"}]}
+# hollow.phantom:139
+data modify storage phantom:registry actions."mobs:feast/1" set value {required:[],defaults:{},do:[{do:"mobs:feast/2"},{do:"mobs:feast/2"},{do:"mobs:feast/2"},{do:"mobs:feast/2"},{do:"mobs:feast/2"},{do:"mobs:calm_climb"},{do:"phantom:run",command:"function mobs:hollow/kill/eat"},{do:"phantom:wait",ticks:160},{do:"mobs:feast/4",if:{any:[{test:"if entity @s[tag=mobs.again]"},{test:"if entity @a[gamemode=!creative,gamemode=!spectator,distance=..64]"}]},else:{do:"mobs:feast/5"}}],when:[{if:{test:"if entity @s[tag=mobs.angry]"},until:1b}]}
+# hollow.phantom:136
+data modify storage phantom:registry actions."mobs:feast" set value {required:[],defaults:{},do:[{do:"mobs:calm_arms"},{do:"phantom:run",command:"function mobs:hollow/kill/go"},{do:"mobs:feast/1"}]}
+data modify storage phantom:registry jobs."feast" set value {task:"mobs:feast"}
+# hollow.phantom:164
+data modify storage phantom:registry actions."mobs:pull_down/3" set value {required:[],defaults:{},do:[{do:"phantom:look",ticks:8,bind:[{to:"pos",from:"enemy"}]}]}
+# hollow.phantom:163
+data modify storage phantom:registry actions."mobs:pull_down/2" set value {required:[],defaults:{},do:[{do:"mobs:play",mob:"hollow",name:"reach_up",long:30}],with:[{do:"mobs:pull_down/3",bind:[{to:"enemy",from:"enemy"}]}]}
+# hollow.phantom:162
+data modify storage phantom:registry actions."mobs:pull_down/1" set value {required:[],defaults:{},do:[{do:"mobs:pull_down/2",bind:[{to:"enemy",from:"enemy"}]}]}
+# hollow.phantom:160
 data modify storage phantom:registry actions."mobs:pull_down" set value {required:["enemy"],defaults:{},do:[{do:"phantom:goto",pace:"sprint",range:2.6,bind:[{to:"pos",from:"enemy"}],timeout:24,optional:1b},{do:"mobs:pull_down/1",bind:[{to:"enemy",from:"enemy"}],if:{test:"if entity @a[gamemode=!creative,gamemode=!spectator,distance=..8.5]"},else:{do:"mobs:play",mob:"hollow",name:"gaze_up",long:40}}]}
 data modify storage phantom:registry jobs."pull_down" set value {task:"mobs:pull_down"}
-# hollow.phantom:159
+# hollow.phantom:172
 data modify storage phantom:registry actions."mobs:listen_for/1" set value {required:[],defaults:{},do:[{do:"phantom:run",command:"function mobs:hollow/hunt/lost"},{do:"phantom:goto",pace:"walk",pick:[{to:"pos",place:"phantom:random",range:9}],timeout:40,optional:1b}]}
-# hollow.phantom:156
+# hollow.phantom:169
 data modify storage phantom:registry actions."mobs:listen_for" set value {required:["enemy"],defaults:{},do:[{do:"phantom:goto",pace:"sprint",range:1,bind:[{to:"pos",from:"trail"}],timeout:50,optional:1b},{do:"mobs:play",mob:"hollow",name:"listen",long:64,if:{test:"unless entity @s[tag=mobs.low]"}},{do:"mobs:listen_for/1",bind:[{to:"enemy",from:"enemy"}],if:{test:"if entity @s[tag=mobs.deaf]"}}]}
 data modify storage phantom:registry jobs."listen_for" set value {task:"mobs:listen_for"}
-# hollow.phantom:166
+# hollow.phantom:179
 data modify storage phantom:registry actions."mobs:maul/3" set value {required:[],defaults:{},do:[{do:"phantom:look",ticks:6,bind:[{to:"pos",from:"enemy"}]}]}
-# hollow.phantom:165
+# hollow.phantom:178
 data modify storage phantom:registry actions."mobs:maul/2" set value {required:[],defaults:{},do:[{do:"mobs:play",mob:"hollow",name:"squeeze_claw",long:18}],with:[{do:"mobs:maul/3",bind:[{to:"enemy",from:"enemy"}]}]}
-# hollow.phantom:164
+# hollow.phantom:177
 data modify storage phantom:registry actions."mobs:maul/1" set value {required:[],defaults:{},do:[{do:"mobs:maul/2",bind:[{to:"enemy",from:"enemy"}]}]}
-# hollow.phantom:169
+# hollow.phantom:182
 data modify storage phantom:registry actions."mobs:maul/7" set value {required:[],defaults:{},do:[{do:"phantom:look",ticks:7,bind:[{to:"pos",from:"enemy"}]}]}
-# hollow.phantom:168
+# hollow.phantom:181
 data modify storage phantom:registry actions."mobs:maul/6" set value {required:[],defaults:{},do:[{do:"mobs:play",mob:"hollow",name:"crawl_claw",long:20}],with:[{do:"mobs:maul/7",bind:[{to:"enemy",from:"enemy"}]}]}
-# hollow.phantom:167
+# hollow.phantom:180
 data modify storage phantom:registry actions."mobs:maul/5" set value {required:[],defaults:{},do:[{do:"mobs:maul/6",bind:[{to:"enemy",from:"enemy"}]}]}
-# hollow.phantom:172
+# hollow.phantom:185
 data modify storage phantom:registry actions."mobs:maul/11" set value {required:[],defaults:{},do:[{do:"phantom:look",ticks:10,bind:[{to:"pos",from:"enemy"}]}]}
-# hollow.phantom:171
+# hollow.phantom:184
 data modify storage phantom:registry actions."mobs:maul/10" set value {required:[],defaults:{},do:[{do:"mobs:play",mob:"hollow",name:"grab",long:48}],with:[{do:"mobs:maul/11",bind:[{to:"enemy",from:"enemy"}]}]}
-# hollow.phantom:170
+# hollow.phantom:183
 data modify storage phantom:registry actions."mobs:maul/9" set value {required:[],defaults:{},do:[{do:"mobs:maul/10",bind:[{to:"enemy",from:"enemy"}]}]}
-# hollow.phantom:175
+# hollow.phantom:188
 data modify storage phantom:registry actions."mobs:maul/14" set value {required:[],defaults:{},do:[{do:"phantom:look",ticks:9,bind:[{to:"pos",from:"enemy"}]}]}
-# hollow.phantom:174
+# hollow.phantom:187
 data modify storage phantom:registry actions."mobs:maul/13" set value {required:[],defaults:{},do:[{do:"mobs:play",mob:"hollow",name:"claw",long:24}],with:[{do:"mobs:maul/14",bind:[{to:"enemy",from:"enemy"}]}]}
-# hollow.phantom:173
+# hollow.phantom:186
 data modify storage phantom:registry actions."mobs:maul/12" set value {required:[],defaults:{},do:[{do:"mobs:maul/13",bind:[{to:"enemy",from:"enemy"}]}]}
-# hollow.phantom:170
+# hollow.phantom:183
 data modify storage phantom:registry actions."mobs:maul/8" set value {required:[],defaults:{},do:[{do:"mobs:maul/9",bind:[{to:"enemy",from:"enemy"}],if:{check:"phantom:chance",percent:30},else:{do:"mobs:maul/12",bind:[{to:"enemy",from:"enemy"}]}}]}
-# hollow.phantom:167
+# hollow.phantom:180
 data modify storage phantom:registry actions."mobs:maul/4" set value {required:[],defaults:{},do:[{do:"mobs:maul/5",bind:[{to:"enemy",from:"enemy"}],if:{test:"if entity @s[tag=mobs.low]"},else:{do:"mobs:maul/8",bind:[{to:"enemy",from:"enemy"}]}}]}
-# hollow.phantom:163
+# hollow.phantom:176
 data modify storage phantom:registry actions."mobs:maul" set value {required:["enemy"],defaults:{},do:[{do:"mobs:maul/1",bind:[{to:"enemy",from:"enemy"}],if:{test:"if score @s mobs.low matches 2"},else:{do:"mobs:maul/4",bind:[{to:"enemy",from:"enemy"}]}}]}
 data modify storage phantom:registry jobs."maul" set value {task:"mobs:maul"}
-# hollow.phantom:186
+# hollow.phantom:199
 data modify storage phantom:registry actions."mobs:break_in/3" set value {required:[],defaults:{},do:[{do:"phantom:run",command:"function mobs:hollow/climb/reach"},{do:"phantom:wait",ticks:16}]}
-# hollow.phantom:185
+# hollow.phantom:198
 data modify storage phantom:registry actions."mobs:break_in/2" set value {required:[],defaults:{},do:[{do:"mobs:break_in/3",bind:[{to:"enemy",from:"enemy"}],if:{test:"if entity @s[tag=mobs.climbs]"}},{do:"phantom:run",command:"function mobs:hollow/climb/window"},{do:"mobs:calm_climb"}]}
-# hollow.phantom:180
-data modify storage phantom:registry actions."mobs:break_in/1" set value {required:[],defaults:{},do:[{do:"phantom:remember_place",key:"way",pick:[{to:"pos",place:"phantom:position",target:"@e[type=marker,tag=mobs.spot,limit=1,sort=nearest,tag=!phantom_driver,tag=!phantom_body]"}]},{do:"phantom:goto",pace:"sprint",range:0.8,bind:[{to:"pos",from:"way"}],timeout:80,optional:1b},{do:"mobs:calm_arms"},{do:"phantom:look",ticks:4,bind:[{to:"pos",from:"enemy"}]},{do:"mobs:break_in/2",bind:[{to:"enemy",from:"enemy"}],if:{test:"if entity @s[tag=mobs.at_window]"}},{do:"mobs:calm_arms"},{do:"phantom:run",command:"function mobs:hollow/forget_way"}]}
 # hollow.phantom:193
+data modify storage phantom:registry actions."mobs:break_in/1" set value {required:[],defaults:{},do:[{do:"phantom:remember_place",key:"way",pick:[{to:"pos",place:"phantom:position",target:"@e[type=marker,tag=mobs.spot,limit=1,sort=nearest,tag=!phantom_driver,tag=!phantom_body]"}]},{do:"phantom:goto",pace:"sprint",range:0.8,bind:[{to:"pos",from:"way"}],timeout:80,optional:1b},{do:"mobs:calm_arms"},{do:"phantom:look",ticks:4,bind:[{to:"pos",from:"enemy"}]},{do:"mobs:break_in/2",bind:[{to:"enemy",from:"enemy"}],if:{test:"if entity @s[tag=mobs.at_window]"}},{do:"mobs:calm_arms"},{do:"phantom:run",command:"function mobs:hollow/forget_way"}]}
+# hollow.phantom:206
 data modify storage phantom:registry actions."mobs:break_in/4" set value {required:[],defaults:{},do:[{do:"mobs:play",mob:"hollow",name:"search",long:56,if:{test:"unless entity @s[tag=mobs.low]"}},{do:"phantom:run",command:"function mobs:hollow/forget_way"},{do:"phantom:goto",pace:"sprint",pick:[{to:"pos",place:"phantom:random",range:7}],timeout:30,optional:1b}]}
-# hollow.phantom:178
+# hollow.phantom:191
 data modify storage phantom:registry actions."mobs:break_in" set value {required:["enemy"],defaults:{},do:[{do:"phantom:run",command:"function mobs:hollow/way_in"},{do:"mobs:break_in/1",bind:[{to:"enemy",from:"enemy"}],if:{test:"if entity @s[tag=mobs.has_way]"},else:{do:"mobs:break_in/4",bind:[{to:"enemy",from:"enemy"}]}}]}
 data modify storage phantom:registry jobs."break_in" set value {task:"mobs:break_in"}
 # hound.phantom:9

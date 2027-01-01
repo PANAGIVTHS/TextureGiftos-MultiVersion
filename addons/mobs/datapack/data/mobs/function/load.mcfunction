@@ -19,6 +19,7 @@ scoreboard objectives add mobs.rest dummy
 scoreboard objectives add mobs.low dummy
 scoreboard objectives add mobs.near dummy
 scoreboard objectives add mobs.squeezed dummy
+scoreboard objectives add mobs.slips dummy
 scoreboard objectives add mobs.glance dummy
 scoreboard objectives add mobs.wait dummy
 # and: how high it climbs, ticks of darkness, and ticks until it visits a bed again, is hungry again, or flees again

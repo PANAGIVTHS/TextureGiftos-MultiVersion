@@ -27,7 +27,7 @@ task hollow
 task haunt(enemy:who)
   # It remembers whom it killed before. Those do not get much time
   run scoreboard players remove @s mobs.near 4 if $enemy in victims
-  until entity @s[tag=mobs.angry]
+  until entity @s[tag=mobs.angry] or entity @s[tag=mobs.fed]
     run scoreboard players set @s mobs.state 0
     # Where they live. While they are away, it waits there
     run function mobs:hollow/home/learn
@@ -131,17 +131,30 @@ task into_the_dark(how:pace)
   remember lair position of @e[type=marker,tag=mobs.lair,limit=1,sort=nearest] if entity @s[tag=mobs.has_lair]
   try goto $lair $how within 1.5 timeout=25s if knows lair
 
-# Somebody died. It eats, then it takes what is left into the forest, and buries it there
+# Somebody died. It eats. When nobody is left to see it, it lets the body lie there, and waits close by. Whoever finds the
+# body makes it come back. Then it takes what is left into the forest, and buries it there
 task feast
   calm_arms
-  run function mobs:hollow/kill/eat
+  run function mobs:hollow/kill/go
   until entity @s[tag=mobs.angry]
+    repeat 5
+      skip if not entity @e[type=mannequin,tag=mobs.corpse,distance=3.2..96]
+      remember body position of @e[type=mannequin,tag=mobs.corpse,limit=1,sort=nearest]
+      try goto $body sprint within 2.2 timeout=12s
+    calm_climb
+    run function mobs:hollow/kill/eat
     wait 8s
-    run function mobs:hollow/kill/take
-    into_the_dark walk
-    run function mobs:hollow/kill/bury
-    wait 3.6s
-    run function mobs:hollow/kill/full
+    if entity @s[tag=mobs.again] or entity @a[gamemode=!creative,gamemode=!spectator,distance=..64]
+      run function mobs:hollow/kill/take
+      into_the_dark walk
+      run function mobs:hollow/kill/bury
+      wait 3.6s
+      run function mobs:hollow/kill/full
+    else
+      run function mobs:hollow/kill/leave
+      into_the_dark walk for 7s
+      wander walk within 16 for 6s if not entity @s[tag=mobs.has_lair]
+      run tag @s remove mobs.fed
 
 # They are up on something. Its arms are longer than they think
 task pull_down(enemy:selector)

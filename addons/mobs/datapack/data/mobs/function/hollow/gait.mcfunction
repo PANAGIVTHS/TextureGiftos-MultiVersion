@@ -14,6 +14,6 @@ execute if entity @s[tag=mobs.drags] if score #low mobs.low matches 0 run scoreb
 execute unless score #low mobs.low = #was mobs.low run function mobs:hollow/label
 # It sneaks up on somebody
 execute if entity @s[tag=mobs.stalking,tag=!mobs.angry,tag=!mobs.posing] if score @s mobs.gait matches 1.. run tag @s remove mobs.busy
-execute if entity @s[tag=mobs.stalking,tag=!mobs.angry] if score #low mobs.low matches 0 if score @s mobs.gait matches 1..2 run scoreboard players set @s mobs.gait 12
+execute if entity @s[tag=mobs.stalking,tag=!mobs.angry] if score #low mobs.low matches 0 unless score @s mobs.slips matches 1.. if score @s mobs.gait matches 1..2 run scoreboard players set @s mobs.gait 12
 # Where it waits, it has to fit
 execute if entity @s[tag=mobs.stalking,tag=mobs.posing,tag=!mobs.angry] unless score #low mobs.low = #was mobs.low run function mobs:hollow/pose

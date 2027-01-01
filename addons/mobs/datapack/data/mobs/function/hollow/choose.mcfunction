@@ -11,13 +11,19 @@ scoreboard players set #in mobs.x 0
 scoreboard players set #i_am_in mobs.x 0
 execute at @a[tag=mobs.prey] store result score #in mobs.x run function mobs:hollow/roof
 execute store result score #i_am_in mobs.x run function mobs:hollow/roof
-# They are in a house, and it is not: to a window, or to the door
-execute if score #in mobs.x matches 1 if score #i_am_in mobs.x matches 0 run function mobs:hollow/choose_house
+# Under a branch is not in the house. Only if nothing is between them
+scoreboard players operation #covered mobs.x = #i_am_in mobs.x
+function mobs:hollow/hunt/walled
+execute if entity @s[tag=mobs.walled] run scoreboard players set #i_am_in mobs.x 0
+tag @s remove mobs.around_house
+execute if score #in mobs.x matches 1 if score #i_am_in mobs.x matches 0 run tag @s add mobs.around_house
+# They are in a house, and it is not: to a window, or to the door. Somebody saw it there just now: first away from the house
+execute if score #in mobs.x matches 1 if score #i_am_in mobs.x matches 0 unless score @s mobs.slips matches 1.. run function mobs:hollow/choose_house
 # A torch that is in its way
 execute unless entity @e[type=marker,tag=mobs.spot] if entity @s[tag=!mobs.ground_only] if predicate {condition:"random_chance",type:"random_chance",chance:0.22} at @a[tag=mobs.prey,limit=1] run function mobs:hollow/light/find
 execute if entity @e[type=marker,tag=mobs.wick] if entity @e[type=marker,tag=mobs.spot] run tag @s add mobs.at_light
 # In the same high room or cave: under the ceiling above them
-execute unless entity @e[type=marker,tag=mobs.spot] if entity @s[tag=!mobs.ground_only] if score #in mobs.x = #i_am_in mobs.x if predicate {condition:"random_chance",type:"random_chance",chance:0.35} run function mobs:hollow/choose_above
+execute unless entity @e[type=marker,tag=mobs.spot] if entity @s[tag=!mobs.ground_only] if score #in mobs.x = #covered mobs.x if predicate {condition:"random_chance",type:"random_chance",chance:0.35} run function mobs:hollow/choose_above
 # Near enough: right behind them
 execute unless entity @e[type=marker,tag=mobs.spot] if score @s mobs.near matches ..5 at @a[tag=mobs.prey] rotated ~ 0 positioned ^ ^ ^-2.4 if block ~ ~ ~ #mobs:open unless block ~ ~-1 ~ #mobs:open run summon marker ~ ~ ~ {Tags:["mobs.spot","mobs.behind"]}
 execute if entity @e[type=marker,tag=mobs.behind] run tag @s add mobs.looming

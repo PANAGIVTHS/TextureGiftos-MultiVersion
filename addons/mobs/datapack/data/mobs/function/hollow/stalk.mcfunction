@@ -4,6 +4,10 @@ scoreboard players set #eye mobs.x 0
 execute if score @s mobs.low matches 0 positioned ~ ~3.2 ~ as @a[distance=..64,gamemode=!spectator] run function mobs:hollow/eyes
 execute if score #eye mobs.x matches ..1 if score @s mobs.low matches 0 positioned ~ ~1.7 ~ as @a[distance=..64,gamemode=!spectator] run function mobs:hollow/eyes
 execute if score #eye mobs.x matches ..1 if score @s mobs.low matches 1.. positioned ~ ~0.8 ~ as @a[distance=..64,gamemode=!spectator] run function mobs:hollow/eyes
+# On its way to a window it only minds being looked at, and nothing at all while it runs from one
+execute if entity @s[tag=mobs.at_window,tag=!mobs.posing] if score #eye mobs.x matches 1 run scoreboard players set #eye mobs.x 0
+execute if score @s mobs.slips matches 1.. run scoreboard players set #eye mobs.x 0
+execute if score @s mobs.slips matches 1.. run scoreboard players remove @s mobs.slips 1
 tag @s remove mobs.watched
 execute if score #eye mobs.x matches 1.. run tag @s add mobs.watched
 execute if entity @s[tag=mobs.watched,tag=!mobs.frozen] run function mobs:hollow/freeze
@@ -11,17 +15,20 @@ execute if entity @s[tag=!mobs.watched,tag=mobs.frozen] run function mobs:hollow
 # Every look counts, and so does how long it takes
 execute if score #eye mobs.x matches 2 unless entity @s[tag=mobs.noticing] run function mobs:hollow/glance
 execute if score #eye mobs.x matches 2 run scoreboard players add @s mobs.rest 1
+execute if score #eye mobs.x matches 1 if entity @s[tag=mobs.at_window,tag=mobs.posing] run scoreboard players add @s mobs.rest 1
 execute if score #eye mobs.x matches 2 if entity @s[tag=mobs.looming] run scoreboard players add @s mobs.rest 12
 execute if score #eye mobs.x matches 0 run tag @s remove mobs.noticing
 execute unless score #eye mobs.x matches 2 if score #beat4 mobs.time matches 0 if score @s mobs.rest matches 1.. run scoreboard players remove @s mobs.rest 1
 execute if score #beat20 mobs.time matches 0 if score @s mobs.glance matches 1.. if predicate {condition:"random_chance",type:"random_chance",chance:0.025} run scoreboard players remove @s mobs.glance 1
 execute if score @s mobs.rest matches 35 if score #eye mobs.x matches 2 run playsound minecraft:entity.creaking.sway hostile @a[distance=..24] ~ ~ ~ 1.4 0.5
-execute if score @s mobs.rest matches 26 if score #eye mobs.x matches 2 run function mobs:hollow/long_look
+execute if score @s mobs.rest matches 26 if score #eye mobs.x matches 2 if entity @s[tag=!mobs.at_window] run function mobs:hollow/long_look
 execute if score @s mobs.rest matches 14.. if entity @s[tag=mobs.at_home] run function mobs:hollow/home/caught
 execute if score @s mobs.rest matches 16.. if entity @s[tag=mobs.hangs,tag=mobs.up] run function mobs:hollow/up/falls
+# Looked at in the window for two seconds: it leaves
+execute if score @s mobs.rest matches 40.. if entity @s[tag=mobs.at_window,tag=mobs.posing,tag=mobs.arrived,tag=!mobs.restless] unless score @s mobs.slips matches 1.. run return run function mobs:hollow/window/ducks
 # Steps behind them
 execute if entity @s[tag=mobs.echoes] if score #step mobs.x matches 0 unless entity @s[tag=mobs.watched] as @a[gamemode=!creative,gamemode=!spectator,distance=..40] at @s run function mobs:hollow/sound/steps
-execute if entity @s[tag=mobs.posing,tag=!mobs.busy,tag=!mobs.at_bed] run function mobs:hollow/pose_again
+execute if entity @s[tag=mobs.posing,tag=!mobs.busy,tag=!mobs.at_bed] unless score @s mobs.slips matches 1.. run function mobs:hollow/pose_again
 # Then it knows that you know
 execute if score @s mobs.rest matches $HOLLOW_STARE.. run tag @s add mobs.angry
 execute if score @s mobs.glance matches $HOLLOW_GLANCES.. unless entity @s[tag=mobs.watched] run tag @s add mobs.angry

@@ -6,6 +6,8 @@ tag @s add mobs.arrived
 tag @s add mobs.posing
 execute store result score @s mobs.wait run random value 90..220
 execute if entity @s[tag=mobs.looming] run scoreboard players set @s mobs.wait 90
+# Somebody is in the house. It wants to go back to a window soon
+execute if entity @s[tag=mobs.around_house,tag=!mobs.at_window,tag=!mobs.at_door] run execute store result score @s mobs.wait run random value 30..80
 execute if entity @s[tag=mobs.at_light] run return run function mobs:hollow/light/reach
 execute if entity @s[tag=mobs.hangs] at @s run return run function mobs:hollow/up/hang
 execute if entity @s[tag=mobs.climbs] at @s run return run function mobs:hollow/up/climb
