@@ -221,7 +221,7 @@ def mob_functions(name, mob):
                  'execute if entity @s[tag=mobs.locked] on passengers if entity @s[tag=mobs.lead] run function mobs:rig/keep']
     files['driver'] = [
         '# As what walks: an invisible mob of the engine. It is what hits, so its name is in the death message',
-        'tag @s add mobs.driver', f'data modify entity @s CustomName set value {title}',
+        'tag @s add mobs.driver', 'function mobs:rig/tough', f'data modify entity @s CustomName set value {title}',
         f'attribute @s knockback_resistance base set {mob.get("knockback_resistance", 0)}']
     if modelled:
         # Always inside the body: nothing can hurt it, so a hit that lands on it is lost
@@ -336,6 +336,8 @@ def generated():
             f'execute if entity @s[tag=mobs.{name}] run return run function mobs:{name}/tick' for name in SETTINGS],
         'dead': ['# As the first part of a model without a living mob below it: that one just died'] + [
             f'execute if entity @s[tag=mobs.of_{name}] run return run function mobs:{name}/dead' for name in MODELLED],
+        'new_driver': ['# As the driver that the engine gave to the mob with the tag mobs.carried, at it: as in the beginning'] + [
+            f'execute if entity @e[type=mannequin,tag=mobs.carried,tag=mobs.{name}] run return run function mobs:{name}/driver' for name in SETTINGS],
         'wake': ['# As the body of a mob that has nothing to do: its task begins again'] + [
             f'execute if entity @s[tag=mobs.{name}] run return run function phantom:api/assign {{task:"mobs:{name}"}}' for name in SETTINGS],
         'despawn/check': ['# As the body of any mob with nobody around, at it: does its kind despawn?'] + [

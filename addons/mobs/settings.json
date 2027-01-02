@@ -693,7 +693,7 @@
     "box": [0.85, 0.35],
     "bar": 1.85,
     "swing": 4,
-    "bomb": 7,
+    "bomb": 12,
     "spawns": {"cave": 11, "mountain": 5}
   },
   "imp": {
