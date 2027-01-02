@@ -1366,7 +1366,7 @@ data modify storage phantom:registry actions."mobs:prowl_night/5" set value {req
 # ghoul.phantom:32
 data modify storage phantom:registry actions."mobs:prowl_night/6" set value {required:[],defaults:{},do:[{do:"mobs:play",mob:"ghoul",name:"bury",long:32},{do:"phantom:run",command:"function mobs:ghoul/lie"}]}
 # ghoul.phantom:18
-data modify storage phantom:registry actions."mobs:prowl_night" set value {required:[],defaults:{},when:[{if:{check:"phantom:hurt",by:"@e[tag=!phantom_driver,tag=!phantom_body]"},do:{do:"mobs:prowl_night/1",bind:[{to:"it",from:"it"}]}},{if:{check:"phantom:near",item:"#mobs:carrion",range:12},do:{do:"mobs:prowl_night/2",bind:[{to:"it",from:"it"}]}},{if:{any:[{check:"phantom:sees",target:"@a[gamemode=!creative,gamemode=!spectator,distance=..20]"},{check:"phantom:exists",target:"@p[gamemode=!creative,gamemode=!spectator,distance=..9]"}]},do:{do:"mobs:prowl_night/3",bind:[{to:"it",from:"it"}]}},{if:{check:"phantom:sees",target:"@e[type=#mobs:livestock,distance=..14,tag=!phantom_driver,tag=!phantom_body]"},do:{do:"mobs:prowl_night/4",bind:[{to:"it",from:"it"}]}}],do:[{do:"mobs:prowl_night/5"},{do:"mobs:prowl_night/5"},{do:"mobs:prowl_night/5"},{do:"mobs:calm_arms"},{do:"mobs:prowl_night/6",if:{test:"unless entity @a[gamemode=!creative,gamemode=!spectator,distance=..14]"}}]}
+data modify storage phantom:registry actions."mobs:prowl_night" set value {required:[],defaults:{},when:[{if:{check:"phantom:hurt",by:"@e[tag=!phantom_driver,tag=!phantom_body]"},do:{do:"mobs:prowl_night/1",bind:[{to:"it",from:"it"}]}},{if:{check:"phantom:near",item:"#mobs:carrion",range:12},do:{do:"mobs:prowl_night/2",bind:[{to:"it",from:"it"}]}},{if:{any:[{check:"phantom:sees",target:"@a[gamemode=!creative,gamemode=!spectator,distance=..20]"},{check:"phantom:exists",target:"@p[gamemode=!creative,gamemode=!spectator,distance=..9]"}]},do:{do:"mobs:prowl_night/3",bind:[{to:"it",from:"it"}]}},{if:{check:"phantom:sees",target:"@e[type=#mobs:livestock,distance=..14,tag=!phantom_driver,tag=!phantom_body]"},do:{do:"mobs:prowl_night/4",bind:[{to:"it",from:"it"}]}}],do:[{do:"mobs:prowl_night/5"},{do:"mobs:prowl_night/5"},{do:"mobs:prowl_night/5"},{do:"mobs:calm_arms"},{do:"mobs:prowl_night/6",if:{test:"unless entity @a[gamemode=!spectator,distance=..24]"}}]}
 data modify storage phantom:registry jobs."prowl_night" set value {task:"mobs:prowl_night"}
 # ghoul.phantom:36
 data modify storage phantom:registry actions."mobs:eat_carrion" set value {required:["meal"],defaults:{},fix:["meal"],do:[{do:"mobs:calm_arms"},{do:"phantom:goto",pace:"sprint",range:1.5,bind:[{to:"pos",from:"meal"}],timeout:120,lasts:120},{do:"mobs:play",mob:"ghoul",name:"feed",long:60},{do:"phantom:run",command:"function mobs:more/eat"}]}
@@ -3887,56 +3887,56 @@ data modify storage phantom:registry jobs."wyrm" set value {task:"mobs:wyrm"}
 # wyrm.phantom:20
 data modify storage phantom:registry actions."mobs:hunt_above/3" set value {required:[],defaults:{},do:[{do:"phantom:add",by:1,key:"own_mobs_hunt_above_hurry"},{do:"phantom:goto",pace:"sprint",range:2.2,bind:[{to:"pos",from:"enemy"}],timeout:20,optional:1b,or:{do:"phantom:wait",ticks:2}}],loop:1b,when:[{if:{any:[{check:"phantom:near_who",range:2.6,bind:[{to:"target",from:"enemy"}]},{check:"phantom:compare",key:"own_mobs_hunt_above_hurry",above:7}]},until:1b}]}
 # wyrm.phantom:18
-data modify storage phantom:registry actions."mobs:hunt_above/2" set value {required:[],defaults:{},do:[{do:"phantom:remember",key:"own_mobs_hunt_above_hurry",value:0},{do:"mobs:hunt_above/3",bind:[{to:"enemy",from:"enemy"}]},{do:"phantom:run",command:"function mobs:wyrm/crumble"},{do:"phantom:wait",ticks:8},{do:"mobs:play",mob:"wyrm",name:"burst",long:36},{do:"phantom:run",command:"function mobs:wyrm/up"}]}
-# wyrm.phantom:35
+data modify storage phantom:registry actions."mobs:hunt_above/2" set value {required:[],defaults:{},do:[{do:"phantom:remember",key:"own_mobs_hunt_above_hurry",value:0},{do:"mobs:hunt_above/3",bind:[{to:"enemy",from:"enemy"}]},{do:"phantom:run",command:"function mobs:wyrm/crumble"},{do:"phantom:wait",ticks:8},{do:"phantom:run",command:"function mobs:wyrm/solid"},{do:"mobs:play",mob:"wyrm",name:"burst",long:36},{do:"phantom:run",command:"function mobs:wyrm/up"}]}
+# wyrm.phantom:36
 data modify storage phantom:registry actions."mobs:hunt_above/5" set value {required:[],defaults:{},do:[{do:"phantom:run",command:"function mobs:wyrm/molten"},{do:"mobs:play",mob:"wyrm",name:"roar",long:40}]}
-# wyrm.phantom:42
+# wyrm.phantom:43
 data modify storage phantom:registry actions."mobs:hunt_above/10" set value {required:[],defaults:{},do:[{do:"phantom:look",ticks:10,bind:[{to:"pos",from:"enemy"}]}]}
-# wyrm.phantom:41
+# wyrm.phantom:42
 data modify storage phantom:registry actions."mobs:hunt_above/9" set value {required:[],defaults:{},do:[{do:"mobs:play",mob:"wyrm",name:"breath",long:50}],with:[{do:"mobs:hunt_above/10",bind:[{to:"enemy",from:"enemy"}]}]}
-# wyrm.phantom:40
+# wyrm.phantom:41
 data modify storage phantom:registry actions."mobs:hunt_above/8" set value {required:[],defaults:{},do:[{do:"mobs:hunt_above/9",bind:[{to:"enemy",from:"enemy"}]}]}
-# wyrm.phantom:46
+# wyrm.phantom:47
 data modify storage phantom:registry actions."mobs:hunt_above/14" set value {required:[],defaults:{},do:[{do:"phantom:look",ticks:40,bind:[{to:"pos",from:"enemy"}]}]}
-# wyrm.phantom:45
+# wyrm.phantom:46
 data modify storage phantom:registry actions."mobs:hunt_above/13" set value {required:[],defaults:{},do:[{do:"mobs:play",mob:"wyrm",name:"rain",long:48}],with:[{do:"mobs:hunt_above/14",bind:[{to:"enemy",from:"enemy"}]}]}
-# wyrm.phantom:43
+# wyrm.phantom:44
 data modify storage phantom:registry actions."mobs:hunt_above/12" set value {required:[],defaults:{},do:[{do:"phantom:memorize",value:1,in:"rained",lasts:240},{do:"mobs:hunt_above/13",bind:[{to:"enemy",from:"enemy"}]}]}
-# wyrm.phantom:52
+# wyrm.phantom:53
 data modify storage phantom:registry actions."mobs:hunt_above/19" set value {required:[],defaults:{},do:[{do:"phantom:look",ticks:9,bind:[{to:"pos",from:"enemy"}]}]}
-# wyrm.phantom:51
+# wyrm.phantom:52
 data modify storage phantom:registry actions."mobs:hunt_above/18" set value {required:[],defaults:{},do:[{do:"mobs:play",mob:"wyrm",name:"bite",long:26}],with:[{do:"mobs:hunt_above/19",bind:[{to:"enemy",from:"enemy"}]}]}
-# wyrm.phantom:50
+# wyrm.phantom:51
 data modify storage phantom:registry actions."mobs:hunt_above/17" set value {required:[],defaults:{},do:[{do:"mobs:hunt_above/18",bind:[{to:"enemy",from:"enemy"}]}]}
-# wyrm.phantom:47
+# wyrm.phantom:48
 data modify storage phantom:registry actions."mobs:hunt_above/16" set value {required:[],defaults:{},do:[{do:"mobs:play",mob:"wyrm",name:"sweep",long:38,if:{check:"phantom:chance",percent:45},else:{do:"mobs:hunt_above/17",bind:[{to:"enemy",from:"enemy"}]}}]}
-# wyrm.phantom:56
+# wyrm.phantom:57
 data modify storage phantom:registry actions."mobs:hunt_above/24" set value {required:[],defaults:{},do:[{do:"phantom:look",ticks:14,bind:[{to:"pos",from:"enemy"}]}]}
-# wyrm.phantom:55
+# wyrm.phantom:56
 data modify storage phantom:registry actions."mobs:hunt_above/23" set value {required:[],defaults:{},do:[{do:"mobs:play",mob:"wyrm",name:"slam",long:38}],with:[{do:"mobs:hunt_above/24",bind:[{to:"enemy",from:"enemy"}]}]}
-# wyrm.phantom:54
+# wyrm.phantom:55
 data modify storage phantom:registry actions."mobs:hunt_above/22" set value {required:[],defaults:{},do:[{do:"mobs:hunt_above/23",bind:[{to:"enemy",from:"enemy"}]}]}
-# wyrm.phantom:53
+# wyrm.phantom:54
 data modify storage phantom:registry actions."mobs:hunt_above/21" set value {required:[],defaults:{},do:[{do:"mobs:hunt_above/22",bind:[{to:"enemy",from:"enemy"}],if:{check:"phantom:chance",percent:60},else:{do:"mobs:play",mob:"wyrm",name:"sweep",long:38}}]}
-# wyrm.phantom:61
+# wyrm.phantom:62
 data modify storage phantom:registry actions."mobs:hunt_above/28" set value {required:[],defaults:{},do:[{do:"phantom:look",ticks:20,bind:[{to:"pos",from:"enemy"}]}]}
-# wyrm.phantom:60
+# wyrm.phantom:61
 data modify storage phantom:registry actions."mobs:hunt_above/27" set value {required:[],defaults:{},do:[{do:"mobs:play",mob:"wyrm",name:"spit",long:34}],with:[{do:"mobs:hunt_above/28",bind:[{to:"enemy",from:"enemy"}]}]}
-# wyrm.phantom:59
+# wyrm.phantom:60
 data modify storage phantom:registry actions."mobs:hunt_above/26" set value {required:[],defaults:{},do:[{do:"mobs:hunt_above/27",bind:[{to:"enemy",from:"enemy"}]}]}
-# wyrm.phantom:59
+# wyrm.phantom:60
 data modify storage phantom:registry actions."mobs:hunt_above/25" set value {required:[],defaults:{},do:[{do:"mobs:hunt_above/26",bind:[{to:"enemy",from:"enemy"}],if:{all:[{check:"phantom:near_who",range:26,bind:[{to:"target",from:"enemy"}]},{check:"phantom:chance",percent:70}]},else:{do:"phantom:remember",key:"own_mobs_hunt_above_blows",value:9}}]}
-# wyrm.phantom:53
+# wyrm.phantom:54
 data modify storage phantom:registry actions."mobs:hunt_above/20" set value {required:[],defaults:{},do:[{do:"mobs:hunt_above/21",bind:[{to:"enemy",from:"enemy"}],if:{check:"phantom:near_who",range:6.2,bind:[{to:"target",from:"enemy"}]},else:{do:"mobs:hunt_above/25",bind:[{to:"enemy",from:"enemy"}]}}]}
-# wyrm.phantom:47
+# wyrm.phantom:48
 data modify storage phantom:registry actions."mobs:hunt_above/15" set value {required:[],defaults:{},do:[{do:"mobs:hunt_above/16",bind:[{to:"enemy",from:"enemy"}],if:{check:"phantom:near_who",range:3.2,bind:[{to:"target",from:"enemy"}]},else:{do:"mobs:hunt_above/20",bind:[{to:"enemy",from:"enemy"}]}}]}
-# wyrm.phantom:43
+# wyrm.phantom:44
 data modify storage phantom:registry actions."mobs:hunt_above/11" set value {required:[],defaults:{},do:[{do:"mobs:hunt_above/12",bind:[{to:"enemy",from:"enemy"}],if:{all:[{check:"phantom:near_who",range:30,bind:[{to:"target",from:"enemy"}]},{check:"phantom:chance",percent:22},{check:"phantom:knows",key:"rained",not:1b}]},else:{do:"mobs:hunt_above/15",bind:[{to:"enemy",from:"enemy"}]}}]}
-# wyrm.phantom:40
+# wyrm.phantom:41
 data modify storage phantom:registry actions."mobs:hunt_above/7" set value {required:[],defaults:{},do:[{do:"mobs:hunt_above/8",bind:[{to:"enemy",from:"enemy"}],if:{all:[{check:"phantom:near_who",range:11,bind:[{to:"target",from:"enemy"}]},{check:"phantom:near_who",range:4,bind:[{to:"target",from:"enemy"}],not:1b},{check:"phantom:chance",percent:35}]},else:{do:"mobs:hunt_above/11",bind:[{to:"enemy",from:"enemy"}]}}]}
-# wyrm.phantom:38
+# wyrm.phantom:39
 data modify storage phantom:registry actions."mobs:hunt_above/6" set value {required:[],defaults:{},do:[{do:"mobs:play",mob:"wyrm",name:"whirl",long:44,if:{all:[{check:"phantom:near_who",range:7,bind:[{to:"target",from:"enemy"}]},{check:"phantom:chance",percent:20}]},else:{do:"mobs:hunt_above/7",bind:[{to:"enemy",from:"enemy"}]}}]}
-# wyrm.phantom:32
+# wyrm.phantom:33
 data modify storage phantom:registry actions."mobs:hunt_above/4" set value {required:[],defaults:{},do:[{do:"phantom:add",by:1,key:"own_mobs_hunt_above_blows"},{do:"mobs:calm_arms"},{do:"mobs:hunt_above/5",bind:[{to:"enemy",from:"enemy"}],if:{all:[{check:"phantom:health",below:240},{test:"unless entity @s[tag=mobs.broken]"}]},else:{do:"mobs:hunt_above/6",bind:[{to:"enemy",from:"enemy"}]}}],loop:1b,when:[{if:{any:[{check:"phantom:compare",key:"own_mobs_hunt_above_blows",bind:[{to:"above",from:"own_mobs_hunt_above_most"}]},{check:"mobs:generated/test_1",bind:[{to:"enemy",from:"enemy"}]}]},until:1b}]}
 # wyrm.phantom:17
 data modify storage phantom:registry actions."mobs:hunt_above/1" set value {required:[],defaults:{},do:[{do:"mobs:hunt_above/2",bind:[{to:"enemy",from:"enemy"}],if:{test:"if entity @s[tag=mobs.sunken]"}},{do:"phantom:remember",key:"own_mobs_hunt_above_blows",value:0},{do:"phantom:remember",key:"own_mobs_hunt_above_most",value:3},{do:"phantom:remember",key:"own_mobs_hunt_above_most",value:5,if:{test:"if entity @s[tag=mobs.broken]"}},{do:"mobs:hunt_above/4",bind:[{to:"enemy",from:"enemy"}]},{do:"mobs:play",mob:"wyrm",name:"sway",long:40,if:{check:"phantom:chance",percent:60}},{do:"mobs:play",mob:"wyrm",name:"dive",long:26},{do:"phantom:run",command:"function mobs:wyrm/under"}],loop:1b,when:[{if:{any:[{check:"mobs:generated/test_1",bind:[{to:"enemy",from:"enemy"}]},{test:"unless entity @a[gamemode=!creative,gamemode=!spectator,distance=..64]"}]},until:1b}]}

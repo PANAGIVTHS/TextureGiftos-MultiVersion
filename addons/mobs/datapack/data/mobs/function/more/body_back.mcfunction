@@ -1,4 +1,6 @@
 # Macro: {body,walks}
+tag @s remove mobs.gone
+data modify entity @s Invulnerable set value 0b
 $attribute @s scale base set $(body)
 $function mobs:more/walks_as {walks:$(walks)}
 scoreboard players operation #id mobs.id = @s mobs.id

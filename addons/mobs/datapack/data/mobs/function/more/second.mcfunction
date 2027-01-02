@@ -16,6 +16,9 @@ execute if entity @e[type=mannequin,tag=mobs.rider] run scoreboard players set @
 execute as @e[type=skeleton_horse,tag=mobs.steed] at @s run function mobs:rider/steed
 # Graves from before they were made of blocks
 kill @e[type=block_display,tag=mobs.grave]
+# Those who were under the ground before their hitbox went there, too
+execute as @e[type=mannequin,tag=mobs.buried,tag=!mobs.gone] at @s run function mobs:more/no_body
+execute as @e[type=mannequin,tag=mobs.sunken,tag=!mobs.gone] at @s run function mobs:more/no_body
 # Bones, nets and the like whose zone is gone: older versions left the bones of the hands behind
 execute as @e[type=item_display,tag=mobs.zone_part,tag=!mobs.false_light] at @s unless entity @e[type=marker,tag=mobs.zone,distance=..2] run kill @s
 function mobs:spawn/second

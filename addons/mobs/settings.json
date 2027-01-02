@@ -612,6 +612,8 @@
     "size": 1,
     "knockback_resistance": 1,
     "set": {"sprint_speed": 1.8},
+    "below": ["idle", "walk", "run"],
+    "enter": {"burst": 2},
     "looks_with": ["head", "jaw_n", "jaw_e", "jaw_s", "jaw_w"],
     "sounds": {"hurt": [["entity.ravager.hurt", 1.2, 0.5], ["block.basalt.hit", 1.2, 0.6]]},
     "box": [2.2, 2.9],

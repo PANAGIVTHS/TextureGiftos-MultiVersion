@@ -342,6 +342,17 @@ class MobTests(unittest.TestCase):
         for script in (mobs.MODELS.parent / 'scripts').glob('*.phantom'):
             self.assertEqual(re.findall(r'remember \w+ \S+ for \d+s', script.read_text()), [], script.name)
 
+    def test_nothing_under_the_ground_can_be_hit(self):
+        function = lambda name: self.files[f'data/mobs/function/{name}.mcfunction'].decode()
+        for down, up in (('ghoul/lie', 'ghoul/get_up'), ('warden/sunk', 'warden/come_up'), ('wyrm/under', 'wyrm/solid')):
+            self.assertIn('function mobs:more/no_body', function(down))
+            self.assertIn('function mobs:more/body_back', function(up))
+        self.assertLess(function('rig/box_tick').index('#gone'), function('rig/box_tick').index('~$(y)') if '~$(y)' in function('rig/box_tick') else 10 ** 6)
+        for name in mobs.MODELLED:
+            tick = function(f'{name}/tick')
+            if 'box_tick' in tick:
+                self.assertLess(tick.index('tag=mobs.gone'), tick.index('box_tick'))
+
     def test_older_versions_do_not_have_them(self):
         self.assertFalse(any('assets/mobs/' in path for path in collect('1.21.11')))
 

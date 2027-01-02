@@ -24,6 +24,7 @@ task hunt_above(enemy:who)
       # The ground trembles first
       run function mobs:wyrm/crumble
       wait 0.4s
+      run function mobs:wyrm/solid
       play wyrm burst 1.8s
       run function mobs:wyrm/up
     let blows 0

@@ -27,9 +27,9 @@ task prowl_night
   repeat 3
     wander walk within 9 for 9s
     play ghoul sniff 1.8s
-  # Nobody around: back into the ground, here
+  # Nobody around who would see it: back into the ground, here
   calm_arms
-  if not entity @a[gamemode=!creative,gamemode=!spectator,distance=..14]
+  if not entity @a[gamemode=!spectator,distance=..24]
     play ghoul bury 1.6s
     run function mobs:ghoul/lie
 

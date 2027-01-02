@@ -69,9 +69,9 @@ def transformation(pose):
             f'right_rotation:[0f,0f,0f,1f],scale:{numbers([scale] * 3)}}}')
 
 
-def height(mob):
-    """Passengers sit on top of the hitbox. A player's is 1.8 blocks high."""
-    return round(1.8 * mob['hitbox'], 4)
+def height(mob, animation=None):
+    """Passengers sit on top of the hitbox. A player's is 1.8 blocks high. Some walk below the ground and have no hitbox there, see more/no_body"""
+    return round(1.8 * (0.0625 if animation in mob.get('below', ()) else mob['hitbox']), 4)
 
 
 def snbt(value):
@@ -95,7 +95,7 @@ def model_functions(name, mob, model):
     """The functions that build the model of a mob and play its animations."""
     files, parts, ride, size = {}, model.parts, height(mob), mob['size']
     gaits = mob.get('gaits', GAITS)
-    look = lambda animation, part, tick: transformation(model.pose(animation, part, tick / 20, ride, size))
+    look = lambda animation, part, tick: transformation(model.pose(animation, part, tick / 20, height(mob, animation), size))
 
     rig = ['# As the new body, at it: one item display for each part']
     for number, part in enumerate(parts, 1):
@@ -159,7 +159,8 @@ def model_functions(name, mob, model):
         ticks.append(f'execute if score @s mobs.anim matches {number} run return run function mobs:{name}/anim/{title}/tick')
     files['anim/tick'] = ticks
     numbers_of = {title: n for n, title in enumerate(model.animations, 1)}
-    files['anim/stand'] = ['# What its legs do. 0 stands, 1 walks, 2 runs, and from 3 on the same for a mob that also crawls'] + [
+    files['anim/stand'] = ['# What its legs do. 0 stands, 1 walks, 2 runs, and from 3 on the same for a mob that also crawls'] + (
+        ['# It only walks below the ground. Above it stays as its last blow left it', 'execute unless entity @s[tag=mobs.gone] run return 0'] if 'below' in mob else []) + [
         f'execute if score @s mobs.gait matches {gait} unless score @s mobs.anim matches {numbers_of[title]} run function mobs:{name}/anim/{title}/play'
         for gait, title in enumerate(gaits)]
     deaths = [title for title in model.animations if title.startswith('death')]
@@ -231,6 +232,7 @@ def mob_functions(name, mob):
         # Tall and thin mobs have a second cube around the legs
         if 'legs' in mob:
             files['init'].append(f'function mobs:rig/box {{width:{mob["legs"][0] / 0.52:.4f},part:"legs"}}')
+        tick += ['scoreboard players set #gone mobs.x 0', 'execute if entity @s[tag=mobs.gone] run scoreboard players set #gone mobs.x 1']
         for part, key in (('chest', 'box'), ('legs', 'legs')):
             if key in mob:
                 tick.append('scoreboard players set #boxes mobs.x 0')
