@@ -12,3 +12,4 @@ execute as @e[type=zombified_piglin,tag=phantom_driver,tag=!mobs.driver] at @s r
 # Those from before the last update
 execute as @e[type=zombified_piglin,tag=mobs.driver,tag=!mobs.tough] run function mobs:rig/tough
 execute as @e[type=item_display,tag=mobs.part] run function mobs:rig/loose
+execute as @a[tag=mobs.lands] at @s run function mobs:locate/land

@@ -194,6 +194,16 @@ class MobTests(unittest.TestCase):
         sets = [json.loads(self.files[f'data/mobs/worldgen/structure_set/{kind}.json']) for kind in structures.SPREAD]
         self.assertEqual({entry['structure'] for entry in sets[0]['structures'] + sets[1]['structures']}, {f'mobs:{name}' for name in structures.SITES})
 
+    def test_every_arena_and_camp_can_be_found(self):
+        menu = self.files['data/mobs/function/locate.mcfunction'].decode()
+        asked = self.files['data/mobs/function/locate/asked.mcfunction'].decode()
+        for number, name in enumerate(structures.SITES, 1):
+            short = name.split('_')[0]
+            self.assertIn(f'/trigger mobs.find set {number}"', menu)
+            self.assertIn(f'matches {number} run return run function mobs:locate/{short}\n', asked + '\n')
+            self.assertIn(f'"mobs:{name}"', self.files[f'data/mobs/function/locate/{short}.mcfunction'].decode())
+            self.assertIn(f'data/mobs/tags/worldgen/structure/{name}.json', self.files)
+
     def test_one_hollow_for_each_group(self):
         read = lambda path: self.files[f'data/mobs/function/{path}.mcfunction'].decode()
         self.assertIn('mobs:hollow/wild/try', read('spawn/second'))

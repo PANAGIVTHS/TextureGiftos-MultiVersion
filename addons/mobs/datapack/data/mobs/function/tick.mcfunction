@@ -39,3 +39,4 @@ function mobs:more/tick
 function mobs:skinwalker/world
 function mobs:hollow/world
 function mobs:wild/tick
+execute as @a[scores={mobs.find=1..}] run function mobs:locate/asked

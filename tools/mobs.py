@@ -325,6 +325,49 @@ def spawning():
     for name, site in SITES.items():
         files[f'build/{name}'] = ['# Builds it here. The world also makes them by itself, where nobody has been yet', f'place structure mobs:{name} ~ ~ ~',
                                   f'tellraw @s {snbt({"text": "[Mobs] Built: " + name.replace("_", " "), "color": "green"})}']
+    files.update(locating())
+    return files
+
+
+def locating():
+    """A command for every arena and camp that says where the nearest one is, and one that lists them all.
+    What you click on is a /trigger: the game asks "are you sure" before any other command."""
+    say = lambda *parts: f'tellraw @s {snbt(["", {"text": "[Mobs] ", "color": "gray"}, *parts])}'
+    files, menu = {}, {'arenas': [], 'camps': []}
+    asked = ['# As a player who clicked on something in the chat', 'scoreboard players operation #find mobs.x = @s mobs.find', 'scoreboard players set @s mobs.find 0',
+             'scoreboard players enable @s mobs.find', 'execute if score #find mobs.x matches 99 run return run function mobs:locate/go_on']
+    for number, (name, site) in enumerate(SITES.items(), 1):
+        short, boss = name.split('_')[0], site['kind'] == 'arenas'
+        title = SETTINGS[site['mobs'][0]]['name'] if boss else name.replace('_', ' ').capitalize()
+        color, deep = ('gold' if boss else 'yellow'), site['deep']
+        command = f'/function mobs:locate/{short}'
+        menu[site['kind']] += [{'text': '  '}, {'text': f'[{title}]', 'color': color, 'click_event': {'action': 'run_command', 'command': f'/trigger mobs.find set {number}'},
+                                                'hover_event': {'action': 'show_text', 'value': {'text': command}}}]
+        asked.append(f'execute if score #find mobs.x matches {number} run return run function mobs:locate/{short}')
+        find = {'function': 'minecraft:exploration_map', 'type': 'minecraft:exploration_map', 'destination': f'mobs:{name}',  # 26.1 reads this as the tag, newer versions as the structure
+                'decoration': 'minecraft:red_x', 'zoom': 0, 'search_radius': 100, 'skip_existing_chunks': False}
+        files[f'locate/{short}'] = [
+            '# As a player: where is the nearest one? A treasure map knows', 'execute unless entity @s[type=player] run return 0',
+            f'execute at @s unless dimension minecraft:overworld run return run {say({"text": "They are all in the Overworld", "color": "red"})}',
+            'data remove storage mobs: locate', 'kill @e[type=item_display,tag=mobs.finder]',
+            'execute at @s run summon item_display ~ ~ ~ {Tags:["mobs.finder"],item:{id:"minecraft:map",count:1}}',
+            f'execute as @e[type=item_display,tag=mobs.finder,limit=1] at @s run item modify entity @s contents {json.dumps(find, separators=(",", ":"))}',
+            'data modify storage mobs: locate.at set from entity @e[type=item_display,tag=mobs.finder,limit=1] item.components."minecraft:map_decorations"."+"',
+            'kill @e[type=item_display,tag=mobs.finder]',
+            'execute unless data storage mobs: locate.at run return run ' + say(
+                {'text': title, 'color': color}, {'text': ': none within reach. Look for this land: ' + ', '.join(site['biomes']).replace('_', ' '), 'color': 'red'}),
+            'execute store result storage mobs: locate.x int 1 run data get storage mobs: locate.at.x',
+            'execute store result storage mobs: locate.z int 1 run data get storage mobs: locate.at.z',
+            f'execute store result storage mobs: locate.far int 1 at @s run locate structure mobs:{name}',
+            'execute store result score @s mobs.find_x run data get storage mobs: locate.x', 'execute store result score @s mobs.find_z run data get storage mobs: locate.z',
+            'scoreboard players enable @s mobs.find', f'function mobs:locate/{short}/say with storage mobs: locate']
+        files[f'locate/{short}/say'] = ['# Macro: {x,z,far}', '$' + say(
+            {'text': title, 'color': color}, {'text': ': $(far) blocks away, at $(x), $(z)' + (f', about {deep} blocks under the ground' if deep else '') + '  '},
+            {'text': '[Go there]', 'color': 'green', 'click_event': {'action': 'run_command', 'command': '/trigger mobs.find set 99'},
+             'hover_event': {'action': 'show_text', 'value': {'text': 'Takes you to the ground beside it'}}})]
+    files['locate'] = ['# Everything that can be found, to click on', 'scoreboard players enable @s mobs.find', say({'text': 'Bosses:', 'bold': True}, *menu['arenas']),
+                       say({'text': 'Camps:', 'bold': True}, *menu['camps'])]
+    files['locate/asked'] = asked
     return files
 
 

@@ -932,6 +932,7 @@ def worldgen():
         files[f'data/mobs/structure/{name}.nbt'] = template(name)
         add(f'worldgen/template_pool/{name}', {'fallback': 'minecraft:empty', 'elements': [{'weight': 1, 'element': {
             'element_type': 'minecraft:single_pool_element', 'location': f'mobs:{name}', 'processors': 'minecraft:empty', 'projection': 'rigid'}}]})
+        add(f'tags/worldgen/structure/{name}', {'values': [f'mobs:{name}']})  # for the commands that find them
         add(f'worldgen/structure/{name}', {
             'type': 'minecraft:jigsaw', 'biomes': [f'minecraft:{biome}' for biome in spec['biomes']], 'step': 'surface_structures',
             'spawn_overrides': {'monster': {'bounding_box': 'piece', 'spawns': []}},  # only ours

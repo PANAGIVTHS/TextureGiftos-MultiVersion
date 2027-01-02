@@ -100,7 +100,8 @@ Every boss has an arena, and six of the bigger mobs have a camp or an altar. The
 
 - Whoever lives there appears when you come within 64 blocks. If everybody leaves, they wait there again with full health.
 - After you killed them all, a boss comes back after 5 days of the game, the others after 3, and never while you are close.
-- `/locate structure mobs:king_arena` finds one. `/function mobs:build/king_arena` builds one where you stand, also in a flat world.
+- `/function mobs:locate` lists them all: click on one, and you see where the nearest is and can go there. Or ask for one, like `/function mobs:locate/king`.
+- `/function mobs:build/king_arena` builds one where you stand, also in a flat world.
 - New ones need the world to be opened again after installing the datapack: `/reload` is not enough.
 
 They are drawn in `tools/structures.py`, where `SPREAD` says how far apart they are: a chance for an arena every 48 chunks, and for a camp every 28.

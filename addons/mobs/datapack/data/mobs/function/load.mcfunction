@@ -106,6 +106,10 @@ scoreboard objectives add mobs.mine_x dummy
 scoreboard objectives add mobs.mine_z dummy
 scoreboard objectives add mobs.mine_hp dummy
 scoreboard objectives add mobs.peace dummy
+# What a player clicked on in the list of arenas, and where the last one was
+scoreboard objectives add mobs.find trigger
+scoreboard objectives add mobs.find_x dummy
+scoreboard objectives add mobs.find_z dummy
 function mobs:spawn/load
 # The Skinwalker: a number for every player, whom it copied, whom it is after, whether that one sees it and for how long,
 # how often it ran from a fight, and ticks that its tongue pulls a player
