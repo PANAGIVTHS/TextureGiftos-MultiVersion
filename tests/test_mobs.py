@@ -371,6 +371,12 @@ class MobTests(unittest.TestCase):
         for name in ('chief', 'headsman'):
             self.assertIn('mobs:shots/spin', self.files[f'data/mobs/function/{name}/hurl.mcfunction'].decode())
 
+    def test_mobs_heal_by_a_part_of_their_health(self):
+        function = lambda name: self.files[f'data/mobs/function/{name}.mcfunction'].decode()
+        self.assertIn('mobs:more/heal {by:75,to:75}', function('cyclops/burp'))
+        # The Hollow never heals, whoever does it
+        self.assertLess(function('more/heal').index('tag=mobs.hollow] run return 0'), function('more/heal').index('entity @s Health float'))
+
     def test_older_versions_do_not_have_them(self):
         self.assertFalse(any('assets/mobs/' in path for path in collect('1.21.11')))
 

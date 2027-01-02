@@ -77,7 +77,7 @@ task curse_them(enemy:who)
       add 1 to sips
       get_away $enemy 9 for 2s
       play hag drink 1.5s
-      run function mobs:wild/heal {much:1}
+      run function mobs:wild/heal {by:35,to:80}
     else if near $enemy within 16 and sees $enemy and chance 22% and not entity @a[scores={mobs.toad=1..},distance=..24]
       during play hag hex 2s
         look $enemy for 1.4s

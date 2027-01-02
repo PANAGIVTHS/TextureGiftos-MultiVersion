@@ -21,7 +21,7 @@ task nibble(crumbs:thing)
   calm_arms
   goto $crumbs sprint within 1.5 for 5s
   play rats feed 2s
-  run function mobs:more/eat
+  run function mobs:more/eat {what:"#mobs:food"}
   add 1 to meals
 
 task face_up(enemy:who)

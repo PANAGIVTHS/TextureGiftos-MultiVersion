@@ -1,4 +1,3 @@
 playsound minecraft:entity.witch.drink hostile @a ~ ~ ~ 1 1
-effect give @s instant_health 1 1 true
-effect give @s regeneration 6 1 true
+function mobs:more/heal {by:75,to:75}
 particle minecraft:heart ~ ~2.1 ~ 0.3 0.2 0.3 0 4

@@ -45,7 +45,7 @@ task haunt_them(enemy:who)
     play maiden fade 0.8s
     run function mobs:maiden/far
     play maiden appear 0.5s
-    run effect give @s regeneration 10 1 true
+    run function mobs:more/heal {by:75,to:75}
     repeat 6
       skip if near $enemy within 5
       during look $enemy for 1s

@@ -1,2 +1,2 @@
 damage @s $COUNTESS_POOL minecraft:magic
-effect give @e[type=mannequin,tag=mobs.countess,distance=..40] instant_health 1 0 true
+execute as @e[type=mannequin,tag=mobs.countess,distance=..40] run function mobs:more/heal {by:2,to:90}

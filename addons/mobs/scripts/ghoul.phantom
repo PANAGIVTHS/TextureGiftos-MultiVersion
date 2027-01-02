@@ -37,7 +37,7 @@ task eat_carrion(meal:thing)
   calm_arms
   goto $meal sprint within 1.5 for 6s
   play ghoul feed 3s
-  run function mobs:more/eat
+  run function mobs:more/eat {what:"#mobs:carrion"}
 
 task slaughter(prey:who)
   run function mobs:more/hold_aim

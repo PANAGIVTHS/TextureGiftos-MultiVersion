@@ -55,7 +55,7 @@ task lash_out(enemy:who)
       play mandrake burrow 1.3s
       run function mobs:mandrake/plant
       wait 2s to 3s
-      run function mobs:wild/heal {much:0}
+      run function mobs:wild/heal {by:75,to:75}
       run function mobs:wild/behind
       run function mobs:mandrake/pull_out
       wait 1.3s
