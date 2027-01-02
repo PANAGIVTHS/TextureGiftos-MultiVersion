@@ -77,6 +77,14 @@ function mobs:wild/load
 scoreboard objectives add mobs.home_x dummy
 scoreboard objectives add mobs.fakes dummy
 scoreboard objectives add mobs.spotted dummy
+scoreboard objectives add mobs.hides dummy
+scoreboard objectives add mobs.cools dummy
+scoreboard objectives add mobs.haul dummy
+scoreboard objectives add mobs.left dummy
+scoreboard objectives add mobs.beat dummy
+scoreboard objectives add mobs.knocks dummy
+scoreboard objectives add mobs.dug dummy
+scoreboard objectives add mobs.stroke dummy
 scoreboard objectives add mobs.yaw dummy
 scoreboard objectives add mobs.turned dummy
 scoreboard objectives add mobs.fooled dummy

@@ -160,6 +160,8 @@ It follows you up to 70 blocks away from home, hunts up to 100, and then goes ba
 - **Your bed:** if you sleep near it, it may wake you, and be gone a moment later.
 - **Your home:** it remembers where you live, and may wait inside while you are out.
 - **Sounds:** steps behind you that stop just after yours, and voices it has learned. Cats hiss and dogs growl at it.
+- **If you hide from it:** when it saw you go down into the ground or up on a pillar, it comes after about 10 seconds. It puts its ear on the
+  ground above you and scratches, or stands below you and looks up. Stay there for 12 more seconds, and it hunts you.
 - **If you keep looking** from far away, it may grin, or everything goes dark and it is somewhere else.
 
 **When it hunts you**
@@ -172,6 +174,15 @@ Badly hurt, it flees into the dark to heal. Hit it on the way, and it turns arou
 
 In the darkness there seem to be more of it: two stand around you for a few seconds, and if you turn around fast, one is right there
 where you look. They cannot hurt you or be hit, and go up in smoke when you have seen them.
+
+**Hiding from it does not work for long**
+
+- **In the ground:** it rips the ground open with its hands, a hole 3 wide, one layer a second, or three to four seconds in stone. It digs towards where it heard you
+  last, and its face comes through your ceiling first. Move on while you sneak, and it digs in the wrong place. It gives up after 15 layers,
+  and at obsidian and the like. The holes stay, and the blocks drop. It only digs if `mob_griefing` is on.
+- **On a pillar:** up to about 8 blocks it reaches you from the ground. Higher up, it climbs, hand over hand. A hand comes over the edge, then its face, and then it
+  pulls you down. Hit it 3 times while it climbs, and it falls.
+- It climbs out of holes again, over steps of any height up to 23 blocks.
 
 Through a gap one block high it comes on its back: its hands hold on to the wall above, and its face appears upside down.
 

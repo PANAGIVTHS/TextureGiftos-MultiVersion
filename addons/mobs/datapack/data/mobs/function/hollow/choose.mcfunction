@@ -35,7 +35,7 @@ execute if entity @e[type=marker,tag=mobs.wick] if entity @e[type=marker,tag=mob
 # In the same high room or cave: under the ceiling above them
 execute unless entity @e[type=marker,tag=mobs.spot] if entity @s[tag=!mobs.ground_only] if score #in mobs.x = #covered mobs.x if predicate {condition:"random_chance",type:"random_chance",chance:0.35} run function mobs:hollow/choose_above
 # Near enough: right behind them
-execute unless entity @e[type=marker,tag=mobs.spot] if score @s mobs.near matches ..5 at @a[tag=mobs.prey] rotated ~ 0 positioned ^ ^ ^-2.4 if block ~ ~ ~ #mobs:open unless block ~ ~-1 ~ #mobs:open run summon marker ~ ~ ~ {Tags:["mobs.spot","mobs.behind"]}
+execute unless entity @e[type=marker,tag=mobs.spot] unless score @s mobs.hides matches 1.. if score @s mobs.near matches ..5 at @a[tag=mobs.prey] rotated ~ 0 positioned ^ ^ ^-2.4 if block ~ ~ ~ #mobs:open unless block ~ ~-1 ~ #mobs:open run summon marker ~ ~ ~ {Tags:["mobs.spot","mobs.behind"]}
 execute if entity @e[type=marker,tag=mobs.behind] run tag @s add mobs.looming
 # Behind a tree
 scoreboard players set #tries mobs.x 45

@@ -1,0 +1,9 @@
+execute positioned ~-1 ~ ~-1 run function mobs:hollow/haul/dig_out
+execute positioned ~-1 ~ ~ run function mobs:hollow/haul/dig_out
+execute positioned ~-1 ~ ~1 run function mobs:hollow/haul/dig_out
+execute positioned ~ ~ ~-1 run function mobs:hollow/haul/dig_out
+execute positioned ~ ~ ~ run function mobs:hollow/haul/dig_out
+execute positioned ~ ~ ~1 run function mobs:hollow/haul/dig_out
+execute positioned ~1 ~ ~-1 run function mobs:hollow/haul/dig_out
+execute positioned ~1 ~ ~ run function mobs:hollow/haul/dig_out
+execute positioned ~1 ~ ~1 run function mobs:hollow/haul/dig_out

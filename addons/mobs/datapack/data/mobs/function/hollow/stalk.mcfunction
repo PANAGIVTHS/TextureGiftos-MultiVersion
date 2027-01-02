@@ -23,7 +23,7 @@ execute if score @s mobs.rest matches 35 if score #eye mobs.x matches 2 run play
 execute if score #eye mobs.x matches 0 run tag @s remove mobs.decided
 # In the corner of an eye for two and a half seconds: it does not stand there like that forever
 execute if score #eye mobs.x matches 0 run scoreboard players set @s mobs.spotted 0
-execute if score #eye mobs.x matches 1.. unless entity @s[tag=mobs.posing,tag=mobs.at_window] unless entity @s[tag=mobs.posing,tag=mobs.at_corner] run scoreboard players add @s mobs.spotted 1
+execute if score #eye mobs.x matches 1 unless entity @s[tag=mobs.posing,tag=mobs.at_window] unless entity @s[tag=mobs.posing,tag=mobs.at_corner] run scoreboard players add @s mobs.spotted 1
 execute if score @s mobs.spotted matches 50.. run function mobs:hollow/blink
 execute if score @s mobs.rest matches 12.. if score #eye mobs.x matches 2 if entity @s[tag=!mobs.decided] unless entity @s[tag=mobs.posing,tag=mobs.at_window] unless entity @s[tag=mobs.posing,tag=mobs.at_corner] run function mobs:hollow/long_look
 execute if entity @s[tag=mobs.unseen] run return 0

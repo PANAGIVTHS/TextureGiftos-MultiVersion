@@ -1,6 +1,7 @@
 # Forget where it was going
 execute if entity @s[tag=mobs.up] run function mobs:hollow/up/drop
 tag @s remove mobs.arrived
+tag @s remove mobs.trapped
 tag @s remove mobs.restless
 tag @s remove mobs.posing
 tag @s remove mobs.looming

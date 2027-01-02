@@ -1,3 +1,5 @@
+# Its home is higher up: maybe it can climb there
+execute if entity @s[tag=!mobs.up] positioned ~-32 ~2 ~-32 if entity @e[type=marker,tag=mobs.spot,dx=63,dy=40,dz=63] run tag @s add mobs.trapped
 # On its way home for a while. If nobody sees it, and nobody is near, it is simply there
 execute if entity @a[gamemode=!spectator,distance=..20] run return 0
 execute if entity @e[type=marker,tag=mobs.spot,distance=..1.6] run return 0

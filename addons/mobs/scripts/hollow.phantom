@@ -64,6 +64,7 @@ task haunt(enemy:who)
   run scoreboard players remove @s mobs.near 4 if $enemy in victims
   until entity @s[tag=mobs.angry] or entity @s[tag=mobs.fed] or entity @s[tag=mobs.calls]
     run scoreboard players set @s mobs.state 0
+    tease $enemy if entity @s[tag=mobs.teases]
     # Where they live. While they are away, it waits there
     run function mobs:hollow/home/learn
     remember house position of $enemy if entity @s[tag=mobs.learned]
@@ -81,7 +82,7 @@ task haunt(enemy:who)
       remember spot position of @e[type=marker,tag=mobs.spot,limit=1,sort=nearest]
       remember $spot in windows if entity @s[tag=mobs.at_window]
       remember $spot in corners if entity @s[tag=mobs.at_corner]
-      repeat until entity @s[tag=mobs.arrived]
+      repeat until entity @s[tag=mobs.arrived] or entity @s[tag=mobs.teases]
         if entity @s[tag=mobs.frozen]
           wait 0.1s
         else
@@ -121,7 +122,11 @@ task rage(enemy:who)
     calm_arms
     run function mobs:hollow/hunt/walled
     remember trail position of $enemy if sees $enemy
-    if entity @s[tag=mobs.below] and not entity @s[tag=mobs.low]
+    if entity @s[tag=mobs.wants_up]
+      climb_after $enemy
+    else if entity @s[tag=mobs.wants_down]
+      dig_after $enemy
+    else if entity @s[tag=mobs.below] and not entity @s[tag=mobs.low]
       pull_down $enemy
     else if entity @s[tag=mobs.deaf] and not sees $enemy
       listen_for $enemy
@@ -193,6 +198,39 @@ task feast
       into_the_dark walk for 7s
       wander walk within 16 for 6s if not entity @s[tag=mobs.has_lair]
       run tag @s remove mobs.fed
+
+# They hide on a pillar or in the ground, and it has noticed. First it only lets them know
+task tease(enemy:who)
+  run function mobs:hollow/hide/where
+  if entity @e[type=marker,tag=mobs.spot]
+    remember spot position of @e[type=marker,tag=mobs.spot,limit=1,sort=nearest]
+    repeat 5
+      skip if near $spot within 1.5
+      try goto $spot walk within 1 timeout=3s
+  calm_arms
+  run function mobs:hollow/hide/tease
+  repeat 24
+    skip if entity @s[tag=mobs.angry]
+    wait 0.5s
+  run function mobs:hollow/hide/enough
+
+# Up after them, hand over hand
+task climb_after(enemy:selector)
+  run function mobs:hollow/hide/where
+  remember foot position of @e[type=marker,tag=mobs.spot,limit=1,sort=nearest] if entity @e[type=marker,tag=mobs.spot]
+  try goto $foot sprint within 1.6 timeout=3s if entity @e[type=marker,tag=mobs.spot]
+  calm_arms
+  run function mobs:hollow/haul/up
+  calm_climb
+
+# Down after them, through whatever is in between
+task dig_after(enemy:selector)
+  run function mobs:hollow/hide/where
+  remember above position of @e[type=marker,tag=mobs.spot,limit=1,sort=nearest] if entity @e[type=marker,tag=mobs.spot]
+  try goto $above sprint within 1.2 timeout=4s if entity @e[type=marker,tag=mobs.spot]
+  calm_arms
+  run function mobs:hollow/haul/down
+  calm_climb
 
 # They are up on something. Its arms are longer than they think
 task pull_down(enemy:selector)

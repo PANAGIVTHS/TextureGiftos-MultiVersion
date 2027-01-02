@@ -1,6 +1,7 @@
 # It does not hide any more
 execute if entity @s[tag=mobs.frozen,tag=!mobs.bashing] run function mobs:hollow/thaw
-scoreboard players add @s mobs.state 1
+# Who hides from it does not get rid of it by waiting
+execute unless score @s mobs.hides matches 3.. run scoreboard players add @s mobs.state 1
 execute if score #beat4 mobs.time matches 0 run function mobs:hollow/hunt/senses
 # A closed door? Not for long
 execute if entity @s[tag=!mobs.busy,tag=!mobs.bashing] run function mobs:hollow/door

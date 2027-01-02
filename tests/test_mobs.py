@@ -229,6 +229,18 @@ class MobTests(unittest.TestCase):
             self.assertNotRegex(read(name), r'anim/(claw|grab|lunge)/')
         self.assertIn('hollow/fakes/begin', self.files['data/mobs/function/hollow/scream.mcfunction'].decode())
 
+    def test_the_hollow_climbs_and_digs(self):
+        read = lambda name: self.files[f'data/mobs/function/hollow/{name}.mcfunction'].decode()
+        for name in ('haul/dig_out', 'haul/layer'):
+            self.assertIn('#mobs:holds', read(name))  # chests and obsidian stay
+        self.assertIn('gamerule mob_griefing', read('hide/second'))
+        # However it ends, it can walk again
+        for name in ('haul/let_go', 'haul/falls_in', 'haul/up_there'):
+            self.assertIn('hollow/haul/over', read(name))
+        for tag in ('hauls', 'locked', 'to_top'):
+            self.assertIn(f'tag @s remove mobs.{tag}', read('haul/over'))
+        self.assertIn('hollow/climb/done', read('haul/over'))
+
     def test_rare_drops_stay_rare_in_every_version(self):
         for version, old in (('26.1', True), ('26.4.1', False)):
             files = mobs.datapack(version)
