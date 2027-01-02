@@ -2,6 +2,8 @@
 scoreboard players remove @s mobs.time 1
 execute if score @s mobs.time matches ..0 run return run kill @s
 execute rotated as @s run tp @s ^ ^ ^0.75
+execute if entity @s[tag=mobs.shot_axe] run function mobs:shots/spin
+execute if entity @s[tag=mobs.shot_axe_big] run function mobs:shots/spin
 execute if entity @s[tag=mobs.shot_web] at @s run particle minecraft:item_cobweb ~ ~ ~ 0.1 0.1 0.1 0.02 4
 execute if entity @s[tag=mobs.shot_web] at @s run particle minecraft:end_rod ~ ~ ~ 0 0 0 0 1
 execute if entity @s[tag=mobs.shot_venom] at @s run particle minecraft:dust{color:[0.45,0.9,0.15],scale:1.5} ~ ~ ~ 0.12 0.12 0.12 0 5

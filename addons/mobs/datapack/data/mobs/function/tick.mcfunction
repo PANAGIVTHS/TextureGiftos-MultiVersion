@@ -9,8 +9,8 @@ execute as @e[type=magma_cube,tag=mobs.box] unless score @s mobs.seen = #now mob
 # A model without a living mob below it: that one just died
 execute as @e[type=item_display,tag=mobs.lead] unless score @s mobs.seen = #now mobs.time at @s run function mobs:dead
 execute as @e[type=item_display,tag=mobs.rock] at @s run function mobs:troll/rock
-# A reload puts every body back into the team of the engine
-execute if score #beat20 mobs.time matches 0 run team join mobs.nameless @e[type=mannequin,tag=mobs.hidden]
+# Nobody has a name over their head, except a skinwalker that looks like a player. A reload puts every body back into the team of the engine
+execute if score #beat20 mobs.time matches 0 run team join mobs.nameless @e[tag=mobs.mob,tag=!mobs.disguised,tag=!mobs.shaking]
 execute as @e[type=marker,tag=mobs.wave] at @s run function mobs:king/wave
 execute as @e[type=marker,tag=mobs.bolt] at @s run function mobs:necromancer/bolt
 # Skeletons fall apart without their necromancer

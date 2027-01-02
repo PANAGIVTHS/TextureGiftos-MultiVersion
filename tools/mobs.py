@@ -201,7 +201,7 @@ def mob_functions(name, mob):
         'texture': f'mobs:entity/{name}', **({'cape': f'mobs:entity/{name}_cape'} if mob.get('cape') else {}), 'model': 'wide'}
     files['init'] = [
         '# As the new body.' + (' Nobody sees it, because its skin is empty: it is the hitbox, and the model rides on it' if modelled else ''),
-        'tag @s add mobs.mob', f'tag @s add mobs.{name}', 'tag @s add phantom_unnoticed',
+        'tag @s add mobs.mob', f'tag @s add mobs.{name}', 'team join mobs.nameless @s', 'tag @s add phantom_unnoticed',
         f'data modify entity @s profile set value {snbt(skin)}',
         f'data merge entity @s {{Silent:1b,CustomName:{title},hide_description:1b}}',
         f'attribute @s scale base set {mob["hitbox"]}', f'attribute @s armor base set {mob.get("armor", 0)}',

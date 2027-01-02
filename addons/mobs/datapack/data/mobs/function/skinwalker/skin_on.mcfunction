@@ -12,6 +12,8 @@ execute store result storage mobs: who.pid int 1 run scoreboard players get @s m
 function mobs:skinwalker/know with storage mobs: who
 data modify entity @s CustomName set from storage mobs: look.name
 data modify entity @s CustomNameVisible set value 1b
+# The only mob with a name to see
+team join phantom_bodies @s
 function mobs:rig/no_labels
 function mobs:skinwalker/boxes {chest:0.8,legs:0.8}
 function mobs:skinwalker/wear
