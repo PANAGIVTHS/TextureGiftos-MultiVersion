@@ -1,5 +1,7 @@
 # As the place, at it: good enough?
 execute if entity @a[distance=..22] run return 0
+# Arenas and camps belong to those who live there
+execute if entity @e[type=marker,tag=mobs.site,distance=..40] run return 0
 execute unless block ~ ~ ~ #mobs:open run return 0
 execute unless block ~ ~1 ~ #mobs:open run return 0
 execute unless block ~ ~2 ~ #mobs:open run return 0
@@ -14,4 +16,3 @@ tag @e[type=mannequin,tag=mobs.mob,distance=..12] add mobs.before
 function mobs:spawn/where
 tag @e[type=mannequin,tag=mobs.mob,tag=!mobs.before,distance=..12] add mobs.natural
 tag @e[type=mannequin,tag=mobs.before] remove mobs.before
-execute as @e[type=mannequin,tag=mobs.hollow,tag=mobs.natural,distance=..12] at @s run function mobs:hollow/nest/settle

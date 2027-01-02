@@ -97,6 +97,13 @@ scoreboard objectives add mobs.facing dummy
 scoreboard objectives add mobs.called dummy
 scoreboard objectives add mobs.used dummy
 scoreboard objectives add mobs.when dummy
+# Arenas and camps: which one, also whom it belongs to. Players: which Hollow is theirs, where it lives, how much health it has left (in tenths), and until when they have peace
+scoreboard objectives add mobs.site dummy
+scoreboard objectives add mobs.mine dummy
+scoreboard objectives add mobs.mine_x dummy
+scoreboard objectives add mobs.mine_z dummy
+scoreboard objectives add mobs.mine_hp dummy
+scoreboard objectives add mobs.peace dummy
 function mobs:spawn/load
 # The Skinwalker: a number for every player, whom it copied, whom it is after, whether that one sees it and for how long,
 # how often it ran from a fight, and ticks that its tongue pulls a player

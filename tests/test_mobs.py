@@ -1,4 +1,5 @@
 """Tests for the mobs. Run: python -m unittest discover -s tests"""
+import gzip
 import json
 import re
 import sys
@@ -8,6 +9,7 @@ from zipfile import ZipFile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
 import mobs
+import structures
 from bbmodel import Blockbench
 from build_pack import collect
 
@@ -142,16 +144,52 @@ class MobTests(unittest.TestCase):
             self.assertIn(f"health below {mobs.SETTINGS[boss]['health'] // 2} and", script)
 
     def test_every_mob_can_appear_by_itself(self):
-        """In a place that is really chosen, and no more often than the random number allows"""
-        where = self.files['data/mobs/function/spawn/where.mcfunction'].decode()
-        places = {place for mob in mobs.SETTINGS.values() for place in mob['spawns']}
+        """In a place that is really chosen, and no more often than the random number allows. Or in its arena or camp"""
+        where = ''.join(self.files[f'data/mobs/function/spawn/{name}.mcfunction'].decode() for name in ('where', 'by_day'))
+        places = {place for mob in mobs.SETTINGS.values() for place in mob.get('spawns', {})}
         for place in places:
-            self.assertIn(f'mobs:spawn/in/{place}', where)
+            self.assertIn(f'mobs:spawn/in/{place}\n', where)
             text = self.files[f'data/mobs/function/spawn/in/{place}.mcfunction'].decode()
             last = int(re.findall(r'matches \d+\.\.(\d+) ', text)[-1])
             self.assertIn(f'random value 1..{last}\n', text)
-        for mob in mobs.SETTINGS:
-            self.assertIn(f'#{mob} mobs.spawns', self.files[f'data/mobs/function/spawn/of/{mob}.mcfunction'].decode())
+        at_sites = {name for site in structures.SITES.values() for name in site['mobs']}
+        stands = self.files['data/mobs/function/site/stand.mcfunction'].decode()
+        for name, mob in mobs.SETTINGS.items():
+            self.assertTrue('spawns' in mob or name in at_sites or name == 'hollow', name)
+            self.assertIn(f'data/mobs/function/spawn/{name}.mcfunction', self.files)
+            if mob.get('boss'):
+                self.assertNotIn('spawns', mob)
+            if name in at_sites:
+                self.assertIn(f'tag=mobs.stand_{name}]', stands)
+
+    def test_arenas_and_camps(self):
+        for name, site in structures.SITES.items():
+            build = structures.drawn(name)
+            self.assertEqual({mob for *_, tags in build.stands for mob in site['mobs'] if f'mobs.stand_{mob}' in tags}, set(site['mobs']))
+            for x, y, z, tags in build.stands:  # on something, and with room for it
+                x, z = int(x), int(z)
+                self.assertNotIn(build.get(x, y - 1, z), ('air',), (name, tags))
+                for up in range(3):
+                    self.assertTrue(build.get(x, y + up, z).endswith(('air', 'carpet')), (name, tags, x, y + up, z))
+            structure = json.loads(self.files[f'data/mobs/worldgen/structure/{name}.json'])
+            self.assertEqual(structure['start_pool'], f'mobs:{name}')
+            data = gzip.decompress(self.files[f'data/mobs/structure/{name}.nbt'])
+            self.assertIn(f'mobs.site_{name}'.encode(), data)
+            self.assertIn(f'tag=mobs.site_{name}]', self.files['data/mobs/function/site/returns.mcfunction'].decode())
+        sets = [json.loads(self.files[f'data/mobs/worldgen/structure_set/{kind}.json']) for kind in structures.SPREAD]
+        self.assertEqual({entry['structure'] for entry in sets[0]['structures'] + sets[1]['structures']}, {f'mobs:{name}' for name in structures.SITES})
+
+    def test_one_hollow_for_each_group(self):
+        read = lambda path: self.files[f'data/mobs/function/{path}.mcfunction'].decode()
+        self.assertIn('mobs:hollow/wild/try', read('spawn/second'))
+        self.assertIn('mobs.mine_hp', read('hollow/wild/settle'))
+        self.assertIn('hollow/wild/peace', read('hollow/died'))
+        self.assertIn('raining:true', read('hollow/nest/second'))
+        self.assertIn('mobs:hollow/head', read('hollow/each_tick'))
+
+    def test_the_mimic_only_drops_gold(self):
+        loot = self.files['data/mobs/loot_table/mimic.json'].decode()
+        self.assertEqual(re.findall(r'"name": "([^"]+)"', loot), ['minecraft:gold_ingot'])
 
     def test_only_those_from_eggs_stay(self):
         self.assertIn('tag=mobs.natural] at @s run function mobs:spawn/gone',
@@ -214,8 +252,7 @@ class MobTests(unittest.TestCase):
 
     def test_the_hollow_has_a_home(self):
         read = lambda path: self.files[f'data/mobs/function/{path}.mcfunction'].decode()
-        self.assertIn('hollow/nest/settle', read('spawn/check'))
-        self.assertIn('tag @s remove mobs.natural', read('hollow/nest/settle'))  # it does not despawn
+        self.assertNotIn('mobs.natural', read('hollow/wild/come'))  # it does not despawn
         self.assertIn('unless entity @s[tag=mobs.by_day]', read('hollow/each_second'))
         script = (mobs.MODELS.parent / 'scripts/skinwalker.phantom').read_text()
         self.assertIn('remember bring_to_me in skills', script)

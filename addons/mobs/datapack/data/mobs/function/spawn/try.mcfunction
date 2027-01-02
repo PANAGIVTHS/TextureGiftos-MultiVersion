@@ -1,4 +1,5 @@
-# As a player, at them: is there room for more, and where?
+# As a player, at them: is there room for more, and where? By day there is less going on
+execute if score #day mobs.time matches 1 if predicate {condition:"location_check",type:"location_check",predicate:{can_see_sky:true}} if predicate {condition:"random_chance",type:"random_chance",chance:0.5} run return 0
 execute store result score #count mobs.x if entity @e[type=mannequin,tag=mobs.natural,distance=..96]
 execute if score #count mobs.x >= #near mobs.spawns run return 0
 execute store result score #count mobs.x if entity @e[type=mannequin,tag=mobs.natural]

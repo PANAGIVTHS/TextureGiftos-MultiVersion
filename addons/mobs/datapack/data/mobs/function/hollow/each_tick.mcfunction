@@ -2,6 +2,7 @@ execute store result score #life mobs.x run data get entity @s Health 100
 execute if score #life mobs.x < @s mobs.life run function mobs:hollow/in_wall
 scoreboard players operation @s mobs.life = #life mobs.x
 execute if score #hurt mobs.hurt matches 9.. run tag @s add mobs.angry
+function mobs:hollow/head
 # It never opens a door. What walks for it believes that it already has one open
 scoreboard players operation #new mobs.id = @s phantom.id
 execute as @e[type=zombified_piglin,tag=phantom_driver,distance=..3] if score @s phantom.id = #new mobs.id run scoreboard players set @s phantom.door 1

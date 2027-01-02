@@ -8,3 +8,5 @@ kill @e[type=marker,tag=mobs.went]
 kill @e[type=marker,tag=mobs.heard]
 kill @e[type=marker,tag=mobs.base]
 kill @e[type=marker,tag=mobs.hole]
+# Those it was after have peace for some days
+execute as @a if score @s mobs.mine = #id mobs.id run function mobs:hollow/wild/peace

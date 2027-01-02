@@ -26,6 +26,7 @@ from addon import NEW_LOOT_KEYS, Addon, rename_loot_keys, run
 from bbmodel import Blockbench
 from config import ROOT, at_least
 from pack_files import to_json, write_zip
+from structures import SITES, worldgen
 
 
 class Mobs(Addon):
@@ -280,34 +281,48 @@ def mob_functions(name, mob):
 
 
 def spawning():
-    """Where the mobs appear by themselves, from "spawns" in settings.json: how often in which place."""
+    """Where the mobs appear by themselves, from "spawns" in settings.json: how often in which place.
+    Those of structures.py appear in their arenas and camps instead."""
+    at_sites = {mob for site in SITES.values() for mob in site['mobs']}
+    alone = [name for name, mob in SETTINGS.items() if 'spawns' in mob or name in at_sites or name == 'hollow']  # for the Hollow see hollow/wild
     files = {'spawn/defaults': ['# Every mob appears by itself, except those somebody switched off'] + [
-        f'execute unless score #{name} mobs.spawns matches 0..1 run scoreboard players set #{name} mobs.spawns 1' for name, mob in SETTINGS.items() if 'spawns' in mob]}
-    bosses = [name for name, mob in SETTINGS.items() if mob.get('boss')]
+        f'execute unless score #{name} mobs.spawns matches 0..1 run scoreboard players set #{name} mobs.spawns 1' for name in alone]}
     for place in sorted({place for mob in SETTINGS.values() for place in mob.get('spawns', {})}):
         lines, total = [], 0
         for name, mob in SETTINGS.items():
-            share = round(mob.get('spawns', {}).get(place, 0) * 10)  # tenths, so that a boss can have 0.3
+            share = round(mob.get('spawns', {}).get(place, 0) * 10)  # tenths
             if share:
                 lines.append(f'execute if score #pick mobs.x matches {total + 1}..{total + share} run return run function mobs:spawn/of/{name}')
                 total += share
         files[f'spawn/in/{place}'] = ['# At the place where something appears: what?', f'execute store result score #pick mobs.x run random value 1..{total}', *lines]
-    for name, mob in SETTINGS.items():
-        if 'spawns' not in mob:
-            continue
-        of = ['# At the place where it appears', f'execute unless score #{name} mobs.spawns matches 1 run return 0']
-        if mob.get('boss'):
-            of += ['# One boss at a time'] + [f'execute if entity @e[type=mannequin,tag=mobs.{boss}] run return 0' for boss in bosses] + [
-                'title @a[distance=..64] actionbar ' + snbt({'text': mob['name'] + ' is near', 'color': 'dark_red'}),
-                'playsound minecraft:entity.wither.spawn hostile @a[distance=..64] ~ ~ ~ 4 0.5']
-        elif 'alone' in mob:
-            of.append(f'execute if entity @e[type=mannequin,tag=mobs.{name},distance=..{mob["alone"]}] run return 0')
-        files[f'spawn/of/{name}'] = of + [f'function mobs:{name}/{"group" if written(name, "group") else "summon"}']
+    group = lambda name: f'function mobs:{name}/{"group" if written(name, "group") else "summon"}'
+    for name in alone:
+        mob = SETTINGS[name]
+        if 'spawns' in mob:
+            of = ['# At the place where it appears', f'execute unless score #{name} mobs.spawns matches 1 run return 0']
+            if 'alone' in mob:
+                of.append(f'execute if entity @e[type=mannequin,tag=mobs.{name},distance=..{mob["alone"]}] run return 0')
+            files[f'spawn/of/{name}'] = of + [group(name)]
         files[f'spawn/{name}'] = [
             '# Switches on or off that it appears by itself', f'scoreboard players add #{name} mobs.spawns 1',
             f'execute if score #{name} mobs.spawns matches 2.. run scoreboard players set #{name} mobs.spawns 0',
             f'execute if score #{name} mobs.spawns matches 1 run tellraw @a {snbt({"text": "[Mobs] " + mob["name"] + ": appears by itself", "color": "green"})}',
             f'execute if score #{name} mobs.spawns matches 0 run tellraw @a {snbt({"text": "[Mobs] " + mob["name"] + ": only from eggs and commands", "color": "yellow"})}']
+    # The arenas and camps
+    files['site/stand'] = ['# As a place where a mob stands, at it']
+    for name in sorted(at_sites):
+        mob = SETTINGS[name]
+        if mob.get('boss'):
+            files[f'site/boss/{name}'] = [
+                '# A boss appears in its arena', f'title @a[distance=..72] actionbar {snbt({"text": mob["name"] + " is near", "color": "dark_red"})}',
+                'playsound minecraft:entity.wither.spawn hostile @a[distance=..72] ~ ~ ~ 4 0.5', f'function mobs:{name}/summon']
+        files['site/stand'].append(f'execute if entity @s[tag=mobs.stand_{name}] if score #{name} mobs.spawns matches 1 run return run function mobs:'
+                                   + (f'site/boss/{name}' if mob.get('boss') else f'{name}/summon'))
+    files['site/returns'] = ['# As an arena or a camp that was just cleared: when do they come back?', 'scoreboard players operation @s mobs.when = #now mobs.time'] + [
+        f'execute if entity @s[tag=mobs.site_{name}] run scoreboard players add @s mobs.when {site["returns"] * 24000}' for name, site in SITES.items()]
+    for name, site in SITES.items():
+        files[f'build/{name}'] = ['# Builds it here. The world also makes them by itself, where nobody has been yet', f'place structure mobs:{name} ~ ~ ~',
+                                  f'tellraw @s {snbt({"text": "[Mobs] Built: " + name.replace("_", " "), "color": "green"})}']
     return files
 
 
@@ -345,8 +360,8 @@ def generated():
         if name in MODELLED:
             own.update(model_functions(name, mob, Blockbench(MODELS / f'{name}.bbmodel')))
         files.update({f'{name}/{path}': lines for path, lines in own.items()})
-    return {f'data/mobs/function/{path}.mcfunction': ('\n'.join(['# Generated by tools/mobs.py', *lines]) + '\n').encode()
-            for path, lines in files.items()}
+    return {**{f'data/mobs/function/{path}.mcfunction': ('\n'.join(['# Generated by tools/mobs.py', *lines]) + '\n').encode()
+               for path, lines in files.items()}, **worldgen()}
 
 
 def fingerprint():

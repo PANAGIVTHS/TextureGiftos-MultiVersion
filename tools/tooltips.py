@@ -23,7 +23,7 @@ from tenryu import wrap
 ADDON = Addon(ROOT / 'addons/tooltips', 'Weapon_Tooltips_Datapack', 'Weapon tooltips')
 SETTINGS = json.loads((ADDON.folder / 'settings.json').read_text(encoding='utf-8'))
 # Raise this when the tooltips change: weapons that have an older one get the new one
-REVISION = 3
+REVISION = 4
 
 # The art (textures/gui/sprites/tooltip) is drawn for this many lines of text, with one for enchantments.
 # More of those make it longer: the game repeats a few rows of the frame. The first line is a piece of the

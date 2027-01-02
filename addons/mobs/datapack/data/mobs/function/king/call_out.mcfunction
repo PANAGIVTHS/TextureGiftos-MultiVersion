@@ -5,3 +5,5 @@ execute store result score #knights mobs.x if entity @e[type=mannequin,tag=mobs.
 execute if score #knights mobs.x matches 3.. run return 0
 execute positioned ~4 ~ ~ if block ~ ~1 ~ #mobs:open run function mobs:king/vassal
 execute positioned ~-4 ~ ~ if block ~ ~1 ~ #mobs:open run function mobs:king/vassal
+# Those of a king in his arena do not stay when everybody leaves
+execute if entity @s[tag=mobs.at_site] run tag @e[type=mannequin,tag=mobs.vassal,distance=..8] add mobs.natural

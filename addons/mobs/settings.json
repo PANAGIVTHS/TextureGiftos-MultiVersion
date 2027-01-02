@@ -16,8 +16,7 @@
     "sweep": 9,
     "rock": 8,
     "box": [2.2, 1.0],
-    "bar": 3.7,
-    "spawns": {"mountain": 8, "forest": 3, "cave": 3}
+    "bar": 3.7
   },
   "knight": {
     "name": "Ashen Knight",
@@ -29,7 +28,7 @@
     "cape": true,
     "sounds": {"hurt": [["entity.iron_golem.hurt", 0.8, 1.3], ["entity.wither_skeleton.hurt", 0.7, 0.7]]},
     "wears": {"mainhand": ["iron_sword", "knight_sword", null], "offhand": ["shield", "knight_shield", null, "\"minecraft:enchantments\":{\"mobs:cracked_guard\":1},\"minecraft:enchantment_glint_override\":false"], "head": ["iron_helmet", "knight_helmet", null], "chest": ["iron_chestplate", null, "mobs:knight"], "legs": ["iron_leggings", null, "mobs:knight"], "feet": ["iron_boots", null, "mobs:knight"]},
-    "spawns": {"night": 8, "nether": 8, "cave": 5}
+    "spawns": {"night": 4, "cave": 3, "nether": 6, "field": 4}
   },
   "archer": {
     "name": "Ashen Archer",
@@ -42,7 +41,7 @@
     "cape": true,
     "sounds": {"hurt": [["entity.skeleton.hurt", 0.8, 0.7], ["item.armor.equip_chain", 0.8, 1]]},
     "wears": {"mainhand": ["bow", "archer_bow", null, "\"minecraft:enchantments\":{\"minecraft:infinity\":1},\"minecraft:enchantment_glint_override\":false"], "head": ["leather_helmet", "archer_hood", null], "chest": ["leather_chestplate", null, "mobs:archer"], "legs": ["leather_leggings", null, "mobs:archer"], "feet": ["leather_boots", null, "mobs:archer"]},
-    "spawns": {"night": 5, "cave": 4, "forest": 3}
+    "spawns": {"night": 3, "cave": 2, "forest": 3, "mountain": 3}
   },
   "doctor": {
     "name": "Plague Doctor",
@@ -55,7 +54,8 @@
     "cape": true,
     "sounds": {"hurt": [["entity.witch.hurt", 0.8, 0.6]], "ambient": ["entity.witch.ambient", 0.7, 0.5]},
     "wears": {"mainhand": ["stick", "doctor_flask", null], "offhand": ["lantern", "doctor_lantern", null], "head": ["leather_helmet", "doctor_mask", null], "chest": ["leather_chestplate", null, "mobs:doctor"], "legs": ["leather_leggings", null, "mobs:doctor"], "feet": ["leather_boots", null, "mobs:doctor"]},
-    "spawns": {"swamp": 5, "night": 2}
+    "spawns": {"night": 1.5, "swamp": 3},
+    "alone": 48
   },
   "cultist": {
     "name": "Blood Cultist",
@@ -69,7 +69,7 @@
     "cape": true,
     "sounds": {"hurt": [["entity.evoker.hurt", 0.7, 1.1]], "ambient": ["entity.evoker.ambient", 0.5, 0.7]},
     "wears": {"mainhand": ["stone_sword", "cultist_dagger", null], "offhand": ["book", "cultist_tome", null], "head": ["leather_helmet", "cultist_hood", null], "chest": ["leather_chestplate", null, "mobs:cultist"], "legs": ["leather_leggings", null, "mobs:cultist"], "feet": ["leather_boots", null, "mobs:cultist"]},
-    "spawns": {"forest": 5, "night": 5, "nether": 8}
+    "spawns": {"night": 3, "nether": 5, "forest": 3}
   },
   "assassin": {
     "name": "Shadow Assassin",
@@ -83,7 +83,8 @@
     "sounds": {"hurt": [["entity.player.hurt", 0.7, 0.7]]},
     "wears": {"mainhand": ["iron_sword", "assassin_dagger", null], "offhand": ["iron_sword", "assassin_dagger", null], "head": ["leather_helmet", "assassin_hood", null], "chest": ["leather_chestplate", null, "mobs:assassin"], "legs": ["leather_leggings", null, "mobs:assassin"], "feet": ["leather_boots", null, "mobs:assassin"]},
     "backstab": 9,
-    "spawns": {"night": 2, "forest": 2}
+    "spawns": {"night": 0.7, "forest": 0.7},
+    "alone": 64
   },
   "necromancer": {
     "name": "Necromancer",
@@ -97,7 +98,8 @@
     "sounds": {"hurt": [["entity.skeleton.hurt", 1, 0.5]], "ambient": ["entity.wither_skeleton.ambient", 0.7, 0.5]},
     "wears": {"mainhand": ["stick", "necromancer_staff", null], "head": ["leather_helmet", "necromancer_skull", null], "chest": ["leather_chestplate", null, "mobs:necromancer"], "legs": ["leather_leggings", null, "mobs:necromancer"], "feet": ["leather_boots", null, "mobs:necromancer"]},
     "bolt": 6,
-    "spawns": {"night": 2, "cave": 3, "swamp": 2}
+    "spawns": {"night": 1.5, "cave": 2, "cold": 1.5, "field": 1},
+    "alone": 48
   },
   "goblin": {
     "name": "Goblin",
@@ -114,7 +116,7 @@
     "stab": 4,
     "box": [0.85, 0.35],
     "bar": 1.75,
-    "spawns": {"forest": 9, "day": 4, "cave": 9, "mountain": 5}
+    "spawns": {"cave": 7, "forest": 8, "mountain": 5, "day": 2, "day_forest": 4}
   },
   "hollow": {
     "name": "The Hollow",
@@ -141,8 +143,6 @@
     "lunge": 27,
     "glances": 6,
     "stare": 70,
-    "spawns": {"forest": 0.5},
-    "alone": 300,
     "patience": 10,
     "digs": 16,
     "yank": 24,
@@ -150,7 +150,8 @@
     "range": 4900,
     "leash": 10000,
     "sends": 0.02,
-    "calls": 900
+    "calls": 900,
+    "comes": 0.06, "land": 320, "peace": 72000
   },
   "minotaur": {
     "name": "Minotaur",
@@ -171,8 +172,7 @@
     "swing": 10,
     "gore": 16,
     "box": [2.0, 1.1],
-    "bar": 3.75,
-    "spawns": {"cave": 2, "desert": 3}
+    "bar": 3.75
   },
   "werewolf": {
     "name": "Werewolf",
@@ -192,7 +192,8 @@
     "pounce": 9,
     "box": [1.4, 0.7],
     "bar": 3.05,
-    "spawns": {"forest": 5, "cold": 6, "night": 2}
+    "spawns": {"night": 0.5, "forest": 1.5, "cold": 1.5},
+    "alone": 64
   },
   "golem": {
     "name": "Stone Golem",
@@ -213,8 +214,7 @@
     "punch": 13,
     "quake": 10,
     "box": [2.6, 0.3],
-    "bar": 3.6,
-    "spawns": {"mountain": 5, "cave": 3}
+    "bar": 3.6
   },
   "mimic": {
     "name": "Mimic",
@@ -237,7 +237,8 @@
     "lash": 5,
     "box": [0.9, 0],
     "bar": 1.5,
-    "spawns": {"cave": 5}
+    "spawns": {"cave": 2},
+    "alone": 64
   },
   "king": {
     "name": "The Ashen King",
@@ -259,7 +260,6 @@
     "whirl": 9,
     "box": [2.0, 1.6],
     "bar": 4.9,
-    "spawns": {"nether": 0.3, "mountain": 0.3},
     "boss": true
   },
   "dusk": {
@@ -285,7 +285,6 @@
     "box": [1.5, 1.5],
     "legs": [1.3, 0.25],
     "bar": 4.5,
-    "spawns": {"forest": 0.2, "mountain": 0.3},
     "boss": true
   },
   "rats": {
@@ -304,7 +303,7 @@
     "bar": 1.45,
     "bite": 2,
     "wave": 4,
-    "spawns": {"night": 10, "cave": 14, "swamp": 8}
+    "spawns": {"night": 8, "cave": 12, "swamp": 6, "field": 6, "day": 3}
   },
   "ghoul": {
     "name": "Ghoul",
@@ -323,7 +322,7 @@
     "claw": 5,
     "leap": 6,
     "spew": 4,
-    "spawns": {"night": 14, "cave": 8, "swamp": 10, "cold": 8, "desert": 12}
+    "spawns": {"night": 12, "cave": 6, "swamp": 9, "cold": 6, "desert": 10, "field": 8}
   },
   "hound": {
     "name": "Bone Hound",
@@ -341,7 +340,7 @@
     "bite": 4,
     "leap": 5,
     "tear": 2,
-    "spawns": {"night": 10, "cold": 14, "desert": 8, "nether": 10, "forest": 6}
+    "spawns": {"night": 7, "nether": 8, "forest": 4, "cold": 12, "desert": 6}
   },
   "bandit": {
     "name": "Bandit",
@@ -355,7 +354,7 @@
     "sounds": {"hurt": [["entity.player.hurt", 0.7, 0.8]]},
     "wears": {"mainhand": ["iron_sword", "bandit_falchion", null], "offhand": ["stick", "bandit_torch", null], "head": ["leather_helmet", "bandit_hood", null], "chest": ["leather_chestplate", null, "mobs:bandit"], "legs": ["leather_leggings", null, "mobs:bandit"], "feet": ["leather_boots", null, "mobs:bandit"]},
     "caltrops": 2,
-    "spawns": {"day": 6, "forest": 5, "night": 4}
+    "spawns": {"night": 3, "forest": 3, "field": 4, "day": 3, "day_field": 3, "day_forest": 3}
   },
   "chief": {
     "name": "Bandit Chief",
@@ -371,8 +370,7 @@
     "sounds": {"hurt": [["entity.pillager.hurt", 0.8, 0.6]]},
     "wears": {"mainhand": ["iron_axe", "chief_axe", null], "offhand": ["goat_horn", "chief_horn", null], "head": ["leather_helmet", "chief_helm", null], "chest": ["leather_chestplate", null, "mobs:chief"], "legs": ["leather_leggings", null, "mobs:chief"], "feet": ["leather_boots", null, "mobs:chief"]},
     "cleave": 11,
-    "axe": 7,
-    "spawns": {"day": 2, "forest": 2}
+    "axe": 7
   },
   "digger": {
     "name": "Gravedigger",
@@ -387,7 +385,7 @@
     "wears": {"mainhand": ["iron_shovel", "digger_shovel", null], "offhand": ["lantern", "digger_lantern", null], "head": ["leather_helmet", "digger_hat", null], "chest": ["leather_chestplate", null, "mobs:digger"], "legs": ["leather_leggings", null, "mobs:digger"], "feet": ["leather_boots", null, "mobs:digger"]},
     "skull": 4,
     "flip": 4,
-    "spawns": {"day": 4, "night": 4, "swamp": 5}
+    "spawns": {"night": 2, "swamp": 3, "day": 2, "day_forest": 2}
   },
   "scarecrow": {
     "name": "Scarecrow",
@@ -408,7 +406,8 @@
     "spin": 5,
     "crows": 3,
     "pumpkin": 5,
-    "spawns": {"day": 5, "night": 3}
+    "spawns": {"field": 5, "day_field": 4},
+    "alone": 48
   },
   "pilgrim": {
     "name": "Ashen Pilgrim",
@@ -422,7 +421,7 @@
     "sounds": {"hurt": [["entity.villager.hurt", 0.7, 0.8]]},
     "wears": {"mainhand": ["stick", "pilgrim_staff", null], "offhand": ["book", "pilgrim_book", null], "head": ["leather_helmet", "pilgrim_hood", null], "chest": ["leather_chestplate", null, "mobs:pilgrim"], "legs": ["leather_leggings", null, "mobs:pilgrim"], "feet": ["leather_boots", null, "mobs:pilgrim"]},
     "smite": 5,
-    "spawns": {"day": 5, "desert": 5, "cold": 4, "night": 2}
+    "spawns": {"desert": 2, "mountain": 2, "day": 3, "day_field": 3}
   },
   "wisp": {
     "name": "Lost Lantern",
@@ -440,7 +439,7 @@
     "bar": 2.25,
     "flare": 5,
     "drain": 2,
-    "spawns": {"swamp": 14, "forest": 6, "night": 2}
+    "spawns": {"forest": 3, "swamp": 8}
   },
   "spider": {
     "name": "Grave Spider",
@@ -460,7 +459,7 @@
     "leap": 5,
     "slam": 6,
     "web": 2,
-    "spawns": {"forest": 10, "cave": 14, "swamp": 6, "night": 5}
+    "spawns": {"night": 5, "cave": 12, "forest": 9, "swamp": 5}
   },
   "gargoyle": {
     "name": "Gargoyle",
@@ -483,7 +482,8 @@
     "ember": 3,
     "gust": 3,
     "pound": 9,
-    "spawns": {"mountain": 9, "cold": 3, "nether": 6, "night": 2, "cave": 2}
+    "spawns": {"cave": 1, "nether": 3, "mountain": 4, "night": 0.5},
+    "alone": 32
   },
   "maiden": {
     "name": "Weeping Maiden",
@@ -503,7 +503,7 @@
     "wail": 7,
     "grasp": 8,
     "claw": 4,
-    "spawns": {"swamp": 6, "night": 2, "forest": 2, "cold": 3},
+    "spawns": {"night": 0.5, "swamp": 1.5, "cold": 0.7, "forest": 0.5},
     "alone": 64
   },
   "headsman": {
@@ -524,7 +524,7 @@
     "chain": 3,
     "axe": 9,
     "whirl": 8,
-    "spawns": {"night": 2, "forest": 1, "cold": 1},
+    "spawns": {"night": 0.4, "forest": 0.3, "cold": 0.3, "field": 0.4},
     "alone": 160
   },
   "rider": {
@@ -549,7 +549,6 @@
     "stomp": 10,
     "sweep": 11,
     "spear": 10,
-    "spawns": {"night": 0.4, "cold": 0.4, "desert": 0.4},
     "boss": true
   },
   "brood": {
@@ -574,7 +573,6 @@
     "web": 3,
     "venom": 3,
     "plunge": 15,
-    "spawns": {"cave": 0.5, "forest": 0.3},
     "boss": true
   },
   "warden": {
@@ -600,7 +598,6 @@
     "hands": 7,
     "light": 2,
     "ram": 11,
-    "spawns": {"night": 0.3, "swamp": 0.5},
     "boss": true
   },
   "wyrm": {
@@ -628,12 +625,10 @@
     "fire": 2,
     "breath": 3,
     "whirl": 7,
-    "spawns": {"desert": 0.6, "night": 0.2, "nether": 0.5},
     "boss": true
   },
   "skinwalker": {
     "spawns": {"night": 1, "forest": 1, "day": 0.5},
-    "alone": 300,
     "name": "Skinwalker",
     "egg": ["zombie_villager", "red"],
     "health": 70,
@@ -657,7 +652,9 @@
     "as_you": 0.25,
     "box": [1.3, 1.2],
     "legs": [1.0, 0.2],
-    "bar": 3.5
+    "bar": 3.5,
+    "spawns": {"night": 0.3, "forest": 0.3, "day_forest": 0.2},
+    "alone": 300
   },
   "mandrake": {
     "name": "Mandrake",
@@ -676,7 +673,7 @@
     "whip": 3,
     "wail": 3,
     "snare": 2,
-    "spawns": {"forest": 7, "swamp": 8, "day": 3}
+    "spawns": {"forest": 6, "swamp": 6, "day_forest": 4}
   },
   "kobold": {
     "name": "Kobold",
@@ -693,7 +690,7 @@
     "bar": 1.85,
     "swing": 4,
     "bomb": 7,
-    "spawns": {"cave": 12, "mountain": 5}
+    "spawns": {"cave": 11, "mountain": 5}
   },
   "imp": {
     "name": "Ember Imp",
@@ -711,7 +708,7 @@
     "claw": 3,
     "fire": 4,
     "pop": 5,
-    "spawns": {"nether": 10, "desert": 3, "cave": 4}
+    "spawns": {"cave": 3, "nether": 10}
   },
   "scorpion": {
     "name": "Tomb Scorpion",
@@ -732,7 +729,7 @@
     "grab": 3,
     "sting": 5,
     "sweep": 5,
-    "spawns": {"desert": 12, "cave": 4}
+    "spawns": {"cave": 3, "desert": 12}
   },
   "beetle": {
     "name": "Grave Beetle",
@@ -755,7 +752,7 @@
     "gore": 6,
     "roll": 8,
     "acid": 4,
-    "spawns": {"day": 3, "night": 4, "swamp": 4, "forest": 3, "desert": 4}
+    "spawns": {"forest": 3, "mountain": 4, "desert": 5, "field": 3, "day": 2, "day_field": 3}
   },
   "harpy": {
     "name": "Harpy",
@@ -773,7 +770,7 @@
     "rake": 4,
     "dive": 5,
     "feather": 3,
-    "spawns": {"mountain": 9, "cold": 4}
+    "spawns": {"mountain": 8, "cold": 2}
   },
   "hand": {
     "name": "Severed Hand",
@@ -792,7 +789,7 @@
     "bar": 1.1,
     "grip": 3,
     "claw": 3,
-    "spawns": {"night": 7, "cave": 6, "swamp": 5}
+    "spawns": {"night": 5, "cave": 5, "swamp": 4}
   },
   "armor": {
     "name": "Haunted Armour",
@@ -816,7 +813,7 @@
     "cleave": 12,
     "spin": 7,
     "helm": 6,
-    "spawns": {"night": 3, "cave": 3, "nether": 3, "mountain": 1},
+    "spawns": {"night": 1, "cave": 2, "nether": 2, "mountain": 1},
     "alone": 40
   },
   "hag": {
@@ -834,9 +831,7 @@
     "box": [1, 0.8],
     "bar": 2.6,
     "flask": 4,
-    "hex": 2,
-    "spawns": {"swamp": 5, "forest": 1},
-    "alone": 64
+    "hex": 2
   },
   "cyclops": {
     "name": "Cyclops",
@@ -858,9 +853,7 @@
     "swipe": 10,
     "stomp": 7,
     "rock": 9,
-    "looks_with": ["head", "jaw", "lid", "pupil"],
-    "spawns": {"mountain": 3, "day": 0.7, "forest": 0.5},
-    "alone": 80
+    "looks_with": ["head", "jaw", "lid", "pupil"]
   },
   "draugr": {
     "name": "Draugr",
@@ -877,7 +870,7 @@
     "wears": {"mainhand": ["iron_axe", "draugr_axe", null], "offhand": ["shield", "draugr_shield", null], "head": ["leather_helmet", "draugr_helm", null], "chest": ["iron_chestplate", null, "mobs:draugr"], "legs": ["iron_leggings", null, "mobs:draugr"], "feet": ["iron_boots", null, "mobs:draugr"]},
     "frost": 8,
     "shout": 5,
-    "spawns": {"cold": 7, "cave": 2}
+    "spawns": {"cave": 2, "cold": 8}
   },
   "piper": {
     "name": "The Piper",
@@ -890,7 +883,7 @@
     "cape": true,
     "sounds": {"hurt": [["entity.wandering_trader.hurt", 0.8, 1]]},
     "wears": {"mainhand": ["stick", "piper_flute", null], "head": ["leather_helmet", "piper_hat", null], "chest": ["leather_chestplate", null, "mobs:piper"], "legs": ["leather_leggings", null, "mobs:piper"], "feet": ["leather_boots", null, "mobs:piper"]},
-    "spawns": {"day": 1.5, "night": 1.5, "forest": 1.5},
+    "spawns": {"night": 0.4, "forest": 0.4, "day": 0.4, "day_field": 0.6},
     "alone": 96
   },
   "countess": {
@@ -917,7 +910,6 @@
     "blood": 6,
     "drain": 3,
     "gust": 5,
-    "spawns": {"night": 0.3, "cold": 0.3, "forest": 0.15},
     "boss": true
   },
   "colossus": {
@@ -943,7 +935,6 @@
     "wave": 7,
     "rib": 6,
     "skull": 11,
-    "spawns": {"cave": 0.3, "desert": 0.3, "night": 0.2, "nether": 0.2},
     "boss": true
   },
   "antlered": {
@@ -968,7 +959,6 @@
     "charge": 12,
     "roots": 7,
     "crows": 2,
-    "spawns": {"forest": 0.3, "swamp": 0.2, "day": 0.1},
     "boss": true
   }
 }

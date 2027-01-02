@@ -47,6 +47,6 @@
     "subtitle": "Motion Detected", "subtitle_color": "#FF8C3A",
     "lore": "It beeps when something moves nearby. It has not stopped since you picked it up.",
     "lore_color": "#8A957B", "enchantment_color": "#58CF45",
-    "stats": [["", "Also steers pigs"]]
+    "stats": []
   }
 }

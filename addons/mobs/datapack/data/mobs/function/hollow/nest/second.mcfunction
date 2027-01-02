@@ -1,8 +1,9 @@
-# Every second: when does it go home? It does not go out by day, and never too far
+# Every second: when does it go home? It does not go out by day, unless it rains or thunders, and never too far
 execute unless score @s mobs.home_y = @s mobs.home_y run function mobs:hollow/nest/here
 tag @s remove mobs.by_day
-execute if dimension minecraft:overworld if score #day mobs.time matches 1 run tag @s add mobs.by_day
+execute if dimension minecraft:overworld if score #day mobs.time matches 1 unless predicate {condition:"weather_check",type:"weather_check",raining:true} run tag @s add mobs.by_day
 execute if score @s mobs.called matches 1.. run scoreboard players remove @s mobs.called 1
+execute if entity @s[tag=mobs.wild] run function mobs:hollow/wild/second
 function mobs:hollow/nest/far
 # It gives up a hunt that leads it far away
 execute if entity @s[tag=mobs.angry] if score #home mobs.x matches $HOLLOW_LEASH.. run scoreboard players set @s mobs.state 400

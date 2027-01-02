@@ -75,22 +75,68 @@ Bandits, pilgrims, the gravedigger, the piper, the headsman, knights, cultists, 
 
 The eggs and `/function mobs:mandrake/summon` work like for the others. The names are `mandrake`, `kobold`, `imp`, `scorpion`, `beetle`, `harpy`, `hand`, `armor`, `hag`, `cyclops`, `draugr`, `piper`, `countess`, `colossus` and `antlered`.
 
-### They appear by themselves
+### Where they live
 
-All mobs do, in places that suit them: rats, spiders and mimics in caves, werewolves in the cold, lanterns in swamps,
-bandits and pilgrims by day, knights and cultists also in the Nether. Your light keeps them away at night and in caves, like other monsters.
+Every boss has an arena, and six of the bigger mobs have a camp or an altar. The world makes them by itself, like villages:
+**only in land that nobody has been to yet.** They are nowhere else.
 
-- At most 8 are around each player and 30 in all, and only one boss at a time.
+| Place | Who | What it is | Where |
+|---|---|---|---|
+| `king_arena` | The Ashen King | The throne hall of a burnt castle | plains, sunflower plains, meadow |
+| `dusk_arena` | The Dusk Archer | A shooting ground between dark spires | taiga, old growth pine taiga, old growth spruce taiga, windswept forest |
+| `rider_arena` | The Pale Rider | A tilting yard under snow | snowy plains, snowy taiga, ice spikes |
+| `brood_arena` | The Broodmother | A cave full of webs, 36 blocks below a hole in the ground. A stair winds down | jungle, sparse jungle, bamboo jungle, dark forest, forest |
+| `warden_arena` | The Grave Warden | A graveyard with a crypt | swamp, mangrove swamp, old growth birch forest |
+| `wyrm_arena` | The Ash Wyrm | A ring of old walls around burnt sand | desert |
+| `countess_arena` | The Blood Countess | A black cathedral with holes in its roof | pale garden, dark forest, cherry grove, birch forest |
+| `colossus_arena` | The Bone Colossus | The ribs and the skull of something much bigger | badlands, eroded badlands, wooded badlands, savanna, savanna plateau |
+| `antlered_arena` | The Antlered One | Standing stones, flowers and a totem | flower forest, cherry grove, old growth birch forest, birch forest |
+| `golem_altar` | Stone Golem | The golem sleeps in the middle of an altar | windswept hills, windswept gravelly hills, stony peaks, meadow, forest, plains, taiga, grove, savanna plateau, stony shore |
+| `troll_camp` | Troll | Two or three trolls around a fire, and every second time four goblins | forest, birch forest, dark forest, taiga, old growth pine taiga, old growth spruce taiga, snowy taiga, windswept forest, windswept hills, swamp |
+| `bandit_camp` | Bandit Chief | The chief and his bandits, with tents and a tower | plains, sunflower plains, savanna, savanna plateau, forest, birch forest, sparse jungle, desert, wooded badlands, taiga |
+| `minotaur_maze` | Minotaur | A maze whose walls stop his charge | plains, savanna, desert, badlands, wooded badlands, sparse jungle, jungle, stony peaks |
+| `cyclops_fold` | Cyclops | A house of boulders and a pen | windswept hills, windswept gravelly hills, windswept savanna, meadow, savanna, plains, grove, stony shore |
+| `hag_hut` | Marsh Hag | A crooked house with a kettle | swamp, mangrove swamp |
+
+- Whoever lives there appears when you come within 64 blocks. If everybody leaves, they wait there again with full health.
+- After you killed them all, a boss comes back after 5 days of the game, the others after 3, and never while you are close.
+- `/locate structure mobs:king_arena` finds one. `/function mobs:build/king_arena` builds one where you stand, also in a flat world.
+- New ones need the world to be opened again after installing the datapack: `/reload` is not enough.
+
+They are drawn in `tools/structures.py`, where `SPREAD` says how far apart they are: a chance for an arena every 48 chunks, and for a camp every 28.
+
+### The others appear by themselves
+
+All in places that suit them, and all of them together much less often than zombies or skeletons:
+
+| How often | Who |
+|---|---|
+| Often, for one of ours | Ghouls, rats, spiders, hounds, goblins, kobolds, imps, scorpions, draugr, harpies, hands, mandrakes, beetles, bandits |
+| Now and then | Knights, archers, cultists, pilgrims, gravediggers, scarecrows, lanterns, necromancers, doctors, armour, gargoyles, mimics |
+| Seldom | Werewolves, assassins, maidens, the headsman, the piper, skinwalkers |
+
+Your light keeps them away at night and in caves, like other monsters.
+
+- At most 7 are around each player and 30 in all.
 - Those that came by themselves are gone when nobody is within 96 blocks. Those from eggs and commands stay.
 
 | Command | |
 |---|---|
-| `/function mobs:spawn/off` and `on` | None at all, or again |
+| `/function mobs:spawn/off` and `on` | None at all, or again, also in arenas and camps |
 | `/function mobs:spawn/fewer` and `more` | 2 less or more around each player |
 | `/function mobs:spawn/goblin` | Switches one kind off or on |
 
-In `settings.json`, `spawns` says how often a kind appears in which place: `day`, `night`, `cave`, `nether`, `forest`, `swamp`, `cold`,
-`mountain` and `desert`. With `alone`, there is only one of them within that many blocks.
+In `settings.json`, `spawns` says how often a kind appears in which place: `night`, `cave`, `nether`, `forest`, `swamp`, `cold`, `field`,
+`mountain` and `desert`, and by day `day`, `day_forest` and `day_field`. With `alone`, there is only one of them within that many blocks.
+
+### There is only one Hollow
+
+- Everybody who is together (within 192 blocks) has the same one. It comes some time after you are near a forest or a taiga, and
+  settles between the trees where nobody looks.
+- People far away from you get one of their own, near them.
+- When you move on to another land, more than 320 blocks from its home, it follows you there. What you took from its health is still gone.
+- If you kill it, there is peace for 3 days of the game.
+- By day it is a tree, except when it rains or thunders.
 
 ### Knights and their king
 

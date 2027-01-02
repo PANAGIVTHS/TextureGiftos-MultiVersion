@@ -6,3 +6,4 @@ execute unless score #on mobs.spawns matches 1 run return 0
 execute store result score #level mobs.x run difficulty
 execute if score #level mobs.x matches 0 run return 0
 execute as @a[gamemode=!spectator] at @s run function mobs:spawn/try
+execute if score #hollow mobs.spawns matches 1 as @a[gamemode=!spectator] at @s if dimension minecraft:overworld run function mobs:hollow/wild/try
