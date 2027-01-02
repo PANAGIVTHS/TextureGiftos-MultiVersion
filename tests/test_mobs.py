@@ -234,6 +234,8 @@ class MobTests(unittest.TestCase):
         for name in ('haul/dig_out', 'haul/layer'):
             self.assertIn('#mobs:holds', read(name))  # chests and obsidian stay
         self.assertIn('gamerule mob_griefing', read('hide/second'))
+        self.assertIn('if entity @s[tag=mobs.angry] run return run function mobs:hollow/haul/chase', read('haul/second'))
+        self.assertIn('hollow/haul/out', read('haul/chase'))  # out of a pit, also while it hunts
         # However it ends, it can walk again
         for name in ('haul/let_go', 'haul/falls_in', 'haul/up_there'):
             self.assertIn('hollow/haul/over', read(name))

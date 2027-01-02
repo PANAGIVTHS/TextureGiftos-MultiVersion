@@ -182,7 +182,8 @@ where you look. They cannot hurt you or be hit, and go up in smoke when you have
   and at obsidian and the like. The holes stay, and the blocks drop. It only digs if `mob_griefing` is on.
 - **On a pillar:** up to about 8 blocks it reaches you from the ground. Higher up, it climbs, hand over hand. A hand comes over the edge, then its face, and then it
   pulls you down. Hit it 3 times while it climbs, and it falls.
-- It climbs out of holes again, over steps of any height up to 23 blocks.
+- It climbs out of holes again, over steps of any height up to 23 blocks. Also while it chases you: out of pits, up ledges
+  and cliffs, when you are higher up and it has not got any closer for a second.
 
 Through a gap one block high it comes on its back: its hands hold on to the wall above, and its face appears upside down.
 
