@@ -316,7 +316,7 @@ These numbers in `settings.json` are for models only, in blocks unless it says o
 | `box` | Width, and height above the ground, of the invisible cube that takes hits. It should cover the chest |
 | `legs` | The same for a second cube, for tall and thin mobs |
 | `hitbox`, `walks_as` | Size of the body and of what walks, compared to a player. They decide where it fits through |
-| `under` | Animations in which it is under the ground and has no hitbox, see `more/no_body` and `more/body_back` |
+| `below` | Animations in which it is under the ground and has no hitbox, see `more/no_body` and `more/body_back` |
 | `bar` | Height of the health bar and damage numbers |
 
 ## Limits

@@ -3,6 +3,8 @@
 scoreboard players add #boxes mobs.x 1
 execute if score #boxes mobs.x matches 2.. run return run function mobs:rig/box_gone
 scoreboard players operation @s mobs.seen = #now mobs.time
+# Its mob is under the ground or up in the air
+execute if score #gone mobs.x matches 1 run return run tp @s ~ ~-9 ~
 # New: its sparks should stay in the ground
 execute unless score @s mobs.time matches 4.. run scoreboard players add @s mobs.time 1
 execute unless score @s mobs.time matches 4.. run return run tp @s ~ ~-9 ~
