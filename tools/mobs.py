@@ -95,7 +95,9 @@ def model_functions(name, mob, model):
     """The functions that build the model of a mob and play its animations."""
     files, parts, ride, size = {}, model.parts, height(mob), mob['size']
     gaits = mob.get('gaits', GAITS)
-    look = lambda animation, part, tick: transformation(model.pose(animation, part, tick / 20, ride, size))
+    # Under the ground its body is tiny, see more/no_body, and the model rides on top of that
+    below = lambda animation: 0.18 if animation in mob.get('under', ()) else ride
+    look = lambda animation, part, tick: transformation(model.pose(animation, part, tick / 20, below(animation), size))
 
     rig = ['# As the new body, at it: one item display for each part']
     for number, part in enumerate(parts, 1):

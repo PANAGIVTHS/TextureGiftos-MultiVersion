@@ -11,3 +11,5 @@ kill @e[type=bat,tag=mobs.minion,scores={mobs.time=..0}]
 execute as @e[type=block_display,tag=mobs.ice] at @s unless entity @e[type=mannequin,tag=mobs.frozen,distance=..2] run kill @s
 # Players who cut trees near the Antlered One
 execute if entity @e[type=mannequin,tag=mobs.antlered] as @a at @s run function mobs:antlered/count
+# Crows that lost their swarm
+execute as @e[type=item_display,tag=mobs.crow,tag=!mobs.crow_off] at @s unless entity @e[type=marker,tag=mobs.murder,distance=..24] run function mobs:antlered/crow_off

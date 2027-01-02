@@ -6,3 +6,4 @@ tag @s add mobs.silent
 function mobs:rig/hide
 function mobs:rig/no_labels
 attribute @s armor base set 30
+function mobs:more/no_body

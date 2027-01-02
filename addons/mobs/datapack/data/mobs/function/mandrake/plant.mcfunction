@@ -6,3 +6,4 @@ tag @s add mobs.planted
 tag @s remove mobs.called
 function mobs:rig/hide
 function mobs:rig/no_labels
+function mobs:more/no_body

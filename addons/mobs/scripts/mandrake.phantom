@@ -7,6 +7,7 @@ task mandrake
         wait 0.5s
         if chance 4% and entity @a[gamemode=!creative,gamemode=!spectator,distance=..12]
           # Somebody is there: it takes a look
+          run function mobs:mandrake/look_out
           play mandrake peek 3s
           run function mobs:mandrake/plant
       run function mobs:mandrake/pull_out

@@ -313,6 +313,14 @@ class MobTests(unittest.TestCase):
             self.assertIn('tag @s add mobs.still', function(gone))  # without it the idle pose starts again
             self.assertIn('tag @s remove mobs.still', function(back))
 
+    def test_who_is_under_the_ground_cannot_be_hit(self):
+        function = lambda name: self.files[f'data/mobs/function/{name}.mcfunction'].decode()
+        for gone, back in (('antlered/sink', 'antlered/come_out'), ('countess/bats', 'countess/reform'),
+                           ('mandrake/plant', 'mandrake/pull_out'), ('scorpion/lurk', 'scorpion/strike_out')):
+            self.assertIn('function mobs:more/no_body', function(gone))
+            mob, size = gone.split('/')[0], re.search(r'body_back \{body:([\d.]+),', function(back)).group(1)
+            self.assertIn(f'attribute @s scale base set {size}\n', function(f'{mob}/init'))
+
     def test_memories_that_should_fade_do(self):
         script = (mobs.MODELS.parent / 'scripts/countess.phantom').read_text()
         self.assertIn('memory drunk_up for', script)  # `remember x 1 for 8s` never forgets

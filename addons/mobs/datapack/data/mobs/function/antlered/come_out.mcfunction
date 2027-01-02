@@ -1,5 +1,6 @@
 tag @s remove mobs.still
 tag @s remove mobs.sunk
+function mobs:more/body_back {body:$ANTLERED_HITBOX,walks:1.28}
 tag @s remove mobs.silent
 function mobs:rig/show
 function mobs:rig/labels
