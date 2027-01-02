@@ -4,4 +4,3 @@ tag @s remove mobs.fed
 tag @s remove mobs.again
 tag @s remove mobs.drags
 scoreboard players set @s mobs.full $HOLLOW_FULL
-effect give @s regeneration 30 1 true

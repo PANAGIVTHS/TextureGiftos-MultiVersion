@@ -243,6 +243,13 @@ class MobTests(unittest.TestCase):
             self.assertIn(f'tag @s remove mobs.{tag}', read('haul/over'))
         self.assertIn('hollow/climb/done', read('haul/over'))
 
+    def test_the_hollow_never_heals_and_fears_no_fall(self):
+        files = {path: data.decode() for path, data in self.files.items() if '/function/hollow/' in path and path.endswith('.mcfunction')}
+        self.assertFalse([path for path, text in files.items() if 'regeneration' in text or 'instant_health' in text])
+        self.assertFalse([path for path, text in files.items() if 'bossbar' in text])
+        self.assertIn('phantom.fall 0', files['data/mobs/function/hollow/each_tick.mcfunction'])
+        self.assertEqual(mobs.SETTINGS['hollow']['health'], mobs.SETTINGS['king']['health'])
+
     def test_rare_drops_stay_rare_in_every_version(self):
         for version, old in (('26.1', True), ('26.4.1', False)):
             files = mobs.datapack(version)

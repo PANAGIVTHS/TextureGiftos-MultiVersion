@@ -119,7 +119,7 @@
   "hollow": {
     "name": "The Hollow",
     "egg": ["creaking", "gray"],
-    "health": 90,
+    "health": 600,
     "armor": 4,
     "speed": 0.3,
     "reach": 4,

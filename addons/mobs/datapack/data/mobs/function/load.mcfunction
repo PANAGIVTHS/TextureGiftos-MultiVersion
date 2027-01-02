@@ -86,6 +86,7 @@ scoreboard objectives add mobs.knocks dummy
 scoreboard objectives add mobs.dug dummy
 scoreboard objectives add mobs.stroke dummy
 scoreboard objectives add mobs.was_x dummy
+scoreboard objectives add mobs.life dummy
 scoreboard objectives add mobs.was_z dummy
 scoreboard objectives add mobs.yaw dummy
 scoreboard objectives add mobs.turned dummy

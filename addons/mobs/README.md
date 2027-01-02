@@ -24,7 +24,7 @@ Ten are Blockbench models of our own, each on top of an invisible NPC:
 | Minotaur | 100 | Charges straight ahead. If it hits a wall, it is stunned and without armour for 3 seconds. Below 30 health it charges twice |
 | Stone Golem | 110 | A heap of stones until you come near. Throws rocks and a beam of fire. Hit it while its chest is open, after both fists come down. Jump over that quake |
 | Mimic | 45 | A chest, until you open or hit it. Pulls you in with its tongue, spits coins and slams down on you |
-| The Hollow | 90 | See below |
+| The Hollow | 600 | See below |
 | Skinwalker | 70 | Looks like a player, until it does not. See below |
 | The Ashen King | 600 | A boss. Calls knights, thrusts, and sends pillars of fire out of the ground. At half of his health his armour bursts, and he gets faster |
 | The Dusk Archer | 400 | A boss with a bow as tall as he is. See below |
@@ -170,7 +170,8 @@ It hunts you when you glance at it too often, stare at it for a few seconds, hit
 windows. It does not fit through them, so it grips the left and right of the frame and pulls itself in, which takes 5 to 7 seconds: your chance to
 get away. It runs bent over under low ceilings, crawls arm over arm through low tunnels, its face towards you and its mouth opening and closing, and pulls you down from pillars.
 To get away, break its line of sight, move and sneak: it goes where it saw you last, listens, and gives up sooner.
-Badly hurt, it flees into the dark to heal. Hit it on the way, and it turns around.
+It has as much health as the Ashen King, but no boss bar. It never heals: what you take from it is gone for good. Below 200 health it
+flees into the dark for a while. Hit it on the way, and it turns around. It takes no fall damage, and jumps down any cliff after you.
 
 In the darkness there seem to be more of it: two stand around you for a few seconds, and if you turn around fast, one is right there
 where you look. They cannot hurt you or be hit, and go up in smoke when you have seen them.
