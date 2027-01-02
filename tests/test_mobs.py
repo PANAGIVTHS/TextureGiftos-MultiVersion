@@ -313,6 +313,26 @@ class MobTests(unittest.TestCase):
             self.assertIn('tag @s add mobs.still', function(gone))  # without it the idle pose starts again
             self.assertIn('tag @s remove mobs.still', function(back))
 
+    def test_nothing_dies_but_the_mob(self):
+        # A sword of a player in Creative also hits what walks inside the body
+        self.assertIn('resistance infinite 4', self.files['data/mobs/function/rig/tough.mcfunction'].decode())
+        for name in mobs.SETTINGS:
+            self.assertIn('function mobs:rig/tough', self.files[f'data/mobs/function/{name}/driver.mcfunction'].decode())
+
+    def test_death_animations_do_not_kill_the_model(self):
+        # Their events run as the first part of the model. Without it, all the others stay there forever
+        def kills(name, seen):
+            if name in seen or f'data/mobs/function/{name}.mcfunction' not in self.files or name == 'rig/vanish':
+                return
+            seen.add(name)
+            for line in self.files[f'data/mobs/function/{name}.mcfunction'].decode().splitlines():
+                self.assertNotRegex(line, r'^(execute as @s\S* run )?kill @s', name)
+                for other in re.findall(r'^(?:execute (?:(?! as ).)* run )?function mobs:([\w/]+)', line):
+                    kills(other, seen)
+        for path in self.files:
+            if re.fullmatch(r'data/mobs/function/\w+/anim/death\w*/tick\.mcfunction', path):
+                kills(path[len('data/mobs/function/'):-len('.mcfunction')], set())
+
     def test_who_is_under_the_ground_cannot_be_hit(self):
         function = lambda name: self.files[f'data/mobs/function/{name}.mcfunction'].decode()
         for gone, back in (('antlered/sink', 'antlered/come_out'), ('countess/bats', 'countess/reform'),
