@@ -1,4 +1,5 @@
 # Small, quick, and a thief: it takes what you hold and runs. Kill it to get that back.
+# It steps or rolls out of the way of swords and arrows by itself, whatever it is doing: see goblin/each_tick
 
 task goblin
   when sees @a[gamemode=!creative,gamemode=!spectator,distance=..18]
@@ -15,11 +16,7 @@ task pester(enemy:who)
     if entity @s[tag=mobs.thief] and not knows enjoyed
       escape $enemy
     else if near $enemy within 2
-      if chance 20%
-        # Rolls out of the way
-        look $enemy for 0.1s
-        play goblin roll 0.8s
-      else if not entity @s[tag=mobs.thief] and chance 45%
+      if not entity @s[tag=mobs.thief] and chance 45%
         during play goblin steal 0.9s
           look $enemy for 0.4s
       else
@@ -29,10 +26,10 @@ task pester(enemy:who)
         if chance 60%
           during look $enemy for 0.5s
             press back jump for 0.5s
-    else if near $enemy within 12 and sees $enemy and not near $enemy within 4 and chance 35%
+    else if near $enemy within 12 and sees $enemy and not near $enemy within 4 and chance 45%
       during play goblin throw 1s
         look $enemy for 0.5s
-      if chance 25%
+      if chance 35%
         play goblin taunt 1.6s
     else
       # From the side, not straight ahead

@@ -39,6 +39,7 @@ scoreboard objectives add mobs.raised dummy
 scoreboard objectives add mobs.stun dummy
 scoreboard objectives add mobs.hp dummy
 scoreboard objectives add mobs.axe dummy
+scoreboard objectives add mobs.chest dummy
 # The Dusk Archer: marks on a player and ticks until they fade, and ticks that someone is held
 scoreboard objectives add mobs.blight dummy
 scoreboard objectives add mobs.marked dummy

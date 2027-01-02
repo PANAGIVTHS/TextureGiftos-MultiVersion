@@ -26,7 +26,7 @@ task hunt_down(enemy:who)
       shoot $enemy
     else if not sees $enemy within 27
       find_view $enemy 25 for 6s
-    else if score @s mobs.rest matches 0 and chance 55%
+    else if score @s mobs.rest matches 0 and chance 70%
       trick $enemy
     else
       shoot $enemy
@@ -42,9 +42,9 @@ task shoot(enemy:selector)
         press right for 0.3s to 0.7s
 
 task trick(enemy:selector)
-  run scoreboard players set @s mobs.rest 90
+  run scoreboard players set @s mobs.rest 75
   run function mobs:archer/draw
-  if chance 50%
+  if chance 70%
     # Five arrows side by side
     strafe $enemy for 0.7s
     run execute as $enemy run tag @s add mobs.aim

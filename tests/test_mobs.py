@@ -128,15 +128,30 @@ class MobTests(unittest.TestCase):
                     self.assertNotIn('_hit', json.dumps(animation), f'{mob} {name}')
 
     def test_a_parry_follows_the_glint(self):
-        """The sword glints 8 ticks before it lands, and only a shield that goes up after that parries"""
+        """The sword glints 10 ticks before it lands, and only a shield that goes up after that parries"""
         text = {name: self.files[f'data/mobs/function/{name}.mcfunction'].decode()
                 for name in ('knight/wind_up', 'parry/try', 'king/thrust_hit', 'king/slash_hit', 'king/slam_hit', 'king/whirl_hit')}
         window = int(re.search(r'mobs\.raised\nexecute unless score #gap mobs\.x matches 0\.\.(\d+)', text['parry/try'])[1])
-        self.assertLess(window, 8)
-        self.assertIn('mobs.state 8', text['knight/wind_up'])
+        self.assertLess(window, 10)
+        self.assertIn('mobs.state 10', text['knight/wind_up'])
         events = {command: tick for tick, command in self.models['king'].events('thrust')}
-        self.assertEqual(events['function mobs:king/thrust_hit'] - events['function mobs:king/glint'], 8)
+        self.assertEqual(events['function mobs:king/thrust_hit'] - events['function mobs:king/glint'], 10)
         self.assertEqual([name for name in text if name.startswith('king/') and 'strike_parry' in text[name]], ['king/thrust_hit'])
+
+    def test_goblins_dodge_but_not_all_the_time(self):
+        text = self.files['data/mobs/function/goblin/dodge.mcfunction'].decode()
+        self.assertIn('mobs.rest run random value 40..60', text)
+        for move in ('roll', 'step_r', 'step_l'):
+            self.assertIn(f'goblin/anim/{move}/play', text)
+        self.assertIn('mobs.rest matches 1.. run return run', self.files['data/mobs/function/goblin/each_tick.mcfunction'].decode())
+
+    def test_the_mimic_takes_clicks_from_all_sides(self):
+        """What takes the clicks has to cover the invisible body and its cube, and a longer arm has to end again"""
+        mimic = mobs.SETTINGS['mimic']
+        size = re.search(r'width:([\d.]+)f,height:([\d.]+)f', self.files['data/mobs/function/mimic/born.mcfunction'].decode())
+        self.assertGreater(float(size[1]), 0.6 * mimic['hitbox'])
+        self.assertGreater(float(size[2]), 1.8 * mimic['hitbox'])
+        self.assertIn('mimic/reach_end', self.files['data/mobs/function/tick.mcfunction'].decode())
 
     def test_bosses_change_at_half_of_their_health(self):
         for boss in (name for name, mob in mobs.SETTINGS.items() if mob.get('boss')):

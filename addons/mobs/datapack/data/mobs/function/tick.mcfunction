@@ -32,6 +32,9 @@ execute as @e[scores={mobs.marked=1..}] at @s run function mobs:dusk/marked
 execute as @e[scores={mobs.rooted=1..}] at @s run function mobs:dusk/chain/held
 execute if score #beat20 mobs.time matches 0 unless entity @e[type=mannequin,tag=mobs.dusk] run bossbar set mobs:dusk players
 execute if score #beat20 mobs.time matches 0 run function mobs:stay/tick
+# Longer arms end with the mimic they were for
+execute as @a[tag=mobs.reaches] run scoreboard players remove @s mobs.chest 1
+execute as @a[tag=mobs.reaches,scores={mobs.chest=..0}] run function mobs:mimic/reach_end
 function mobs:more/tick
 function mobs:skinwalker/world
 function mobs:hollow/world

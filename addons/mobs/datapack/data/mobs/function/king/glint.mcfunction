@@ -1,4 +1,4 @@
-# 8 ticks before his thrust lands. The only blow of his that can be parried
+# 10 ticks before his thrust lands. The only blow of his that can be parried
 playsound minecraft:block.amethyst_block.hit hostile @a ~ ~ ~ 1.6 1.5
 playsound minecraft:item.trident.return hostile @a ~ ~ ~ 1.2 1.7
 execute on passengers if entity @s[tag=mobs.is_sword2] run data modify entity @s item.components."minecraft:enchantment_glint_override" set value true

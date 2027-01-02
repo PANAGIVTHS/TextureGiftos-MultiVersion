@@ -48,7 +48,7 @@
     "egg": ["slime", "dark_green"],
     "needle": 4,
     "health": 34,
-    "speed": 0.27,
+    "speed": 0.31,
     "reach": 3,
     "hitbox": 1.08,
     "cape": true,

@@ -19,7 +19,7 @@ Ten are Blockbench models of our own, each on top of an invisible NPC:
 | Mob | Health | How it fights |
 |---|---|---|
 | Troll | 80 | Smashes, sweeps its club and throws boulders |
-| Goblin | 14 | The egg makes three. Throws stones, rolls away from blows, steals what you hold and runs: kill it to get that back |
+| Goblin | 14 | The egg makes three. Throws stones, steps or rolls away from swords and arrows every 2 to 3 seconds, steals what you hold and runs: kill it to get that back |
 | Werewolf | 60 | Circles on all fours, leaps and bites. Its howl calls others, and it licks its wounds if you let it |
 | Minotaur | 100 | Charges straight ahead. If it hits a wall, it is stunned and without armour for 3 seconds. Below 30 health it charges twice |
 | Stone Golem | 110 | A heap of stones until you come near. Throws rocks and a beam of fire. Hit it while its chest is open, after both fists come down. Jump over that quake |
@@ -140,7 +140,7 @@ In `settings.json`, `spawns` says how often a kind appears in which place: `nigh
 
 ### Knights and their king
 
-- **Parry:** a knight's sword glints 8 ticks (0.4 seconds) before it lands. Raise your shield after the glint, not before, and
+- **Parry:** a knight's sword glints 10 ticks (0.5 seconds) before it lands. Raise your shield after the glint, not before, and
   the knight staggers for 2 seconds: its guard is down, and your hits do half as much again. Holding the shield up
   only blocks, and flicking it does not count.
 - **Axe:** one hit on a raised shield knocks it aside for 5 seconds. That hit itself does little damage.

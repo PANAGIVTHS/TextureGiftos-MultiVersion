@@ -86,15 +86,15 @@ task trade(enemy:selector, side:keys)
         press $side for 0.25s
   cut $enemy
 
-# The sword goes up now and lands 8 ticks later, see knight/wind_up
+# The sword goes up now and lands 10 ticks later, see knight/wind_up
 task cut_down(enemy:selector)
   skip if not near $enemy within 4.5
   skip if entity @s[tag=mobs.group] and not entity @s[tag=mobs.turn]
   run function mobs:knight/wind_up
-  during look $enemy for 0.45s
+  during look $enemy for 0.55s
     if chance 50%
       press forward jump for 0.1s
-      press forward for 0.35s
+      press forward for 0.45s
     else
       repeat
         if near $enemy within 1.8

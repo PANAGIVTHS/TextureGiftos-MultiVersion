@@ -25096,8 +25096,8 @@
          "script": "function mobs:king/glint"
         }
        ],
-       "uuid": "efbdc0b7-7216-5c99-ab30-15a6ad8d957d",
-       "time": 0.35,
+       "uuid": "4f470de8-d3c4-5ae5-ac07-eaa35249f6e1",
+       "time": 0.25,
        "color": -1,
        "interpolation": "linear"
       },
