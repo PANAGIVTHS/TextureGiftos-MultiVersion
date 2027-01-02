@@ -144,7 +144,10 @@ It follows you up to 70 blocks away from home, hunts up to 100, and then goes ba
 **While it stalks you**
 
 - **Corners:** it finds the corner of a wall where it can just see you, mostly one close to itself. First its fingers come around the edge,
-  then half of its face. Look at it for a second, and it slips back and goes somewhere else, often behind a tree. It remembers the last 4 corners.
+  then half of its face. Look at it for a second, and it slips back and goes somewhere else, often behind a tree. It does not use the last 2 corners again right away.
+- **It vanishes:** look straight at it for half a second, or have it in the corner of your eye for two and a half, and mostly everything
+  goes dark for a moment and it is gone. Then it is somewhere else, and closer. Half of these looks do not count towards the 6 glances.
+- **Trees:** in a forest it mostly stands behind a trunk and leans out.
 - **Two walks:** far away it takes long quick steps, upright. Within 11 blocks it always sneaks.
 - **It sends for you:** if you are in its forest but not close, it may send a skinwalker with the job to bring you. That one looks like a player,
   hits you, runs ahead jumping and punching the air, waits for you, and comes back if you do not follow. It leads you to a dead tree. Hit it 3 times, and it takes the skin off and forgets its job.
@@ -163,9 +166,12 @@ It follows you up to 70 blocks away from home, hunts up to 100, and then goes ba
 
 It hunts you when you glance at it too often, stare at it for a few seconds, hit it or touch it. Then it breaks doors and
 windows. It does not fit through them, so it grips the left and right of the frame and pulls itself in, which takes 5 to 7 seconds: your chance to
-get away. It runs bent over under low ceilings, crawls arm over arm through low tunnels and pulls you down from pillars.
+get away. It runs bent over under low ceilings, crawls arm over arm through low tunnels, its face towards you and its mouth opening and closing, and pulls you down from pillars.
 To get away, break its line of sight, move and sneak: it goes where it saw you last, listens, and gives up sooner.
 Badly hurt, it flees into the dark to heal. Hit it on the way, and it turns around.
+
+In the darkness there seem to be more of it: two stand around you for a few seconds, and if you turn around fast, one is right there
+where you look. They cannot hurt you or be hit, and go up in smoke when you have seen them.
 
 Through a gap one block high it comes on its back: its hands hold on to the wall above, and its face appears upside down.
 

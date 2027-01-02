@@ -56,6 +56,8 @@ scoreboard players set #20 mobs.time 20
 scoreboard players set #4 mobs.time 4
 scoreboard players set #8 mobs.time 8
 scoreboard players set #90 mobs.x 90
+scoreboard players set #3 mobs.x 3
+scoreboard players set #4 mobs.x 4
 scoreboard players set #360 mobs.x 360
 scoreboard players set #2 mobs.x 2
 scoreboard players set #-1 mobs.x -1
@@ -73,6 +75,11 @@ scoreboard objectives add mobs.reaped dummy
 function mobs:wild/load
 # The Hollow: where its home is, which way the corner it hides behind looks, seconds until it sends for somebody again, and how often it used an opening
 scoreboard objectives add mobs.home_x dummy
+scoreboard objectives add mobs.fakes dummy
+scoreboard objectives add mobs.spotted dummy
+scoreboard objectives add mobs.yaw dummy
+scoreboard objectives add mobs.turned dummy
+scoreboard objectives add mobs.fooled dummy
 scoreboard objectives add mobs.home_y dummy
 scoreboard objectives add mobs.home_z dummy
 scoreboard objectives add mobs.facing dummy

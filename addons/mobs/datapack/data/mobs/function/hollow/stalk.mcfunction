@@ -20,7 +20,13 @@ execute if score #eye mobs.x matches 0 run tag @s remove mobs.noticing
 execute unless score #eye mobs.x matches 2 if score #beat4 mobs.time matches 0 if score @s mobs.rest matches 1.. run scoreboard players remove @s mobs.rest 1
 execute if score #beat20 mobs.time matches 0 if score @s mobs.glance matches 1.. if predicate {condition:"random_chance",type:"random_chance",chance:0.025} run scoreboard players remove @s mobs.glance 1
 execute if score @s mobs.rest matches 35 if score #eye mobs.x matches 2 run playsound minecraft:entity.creaking.sway hostile @a[distance=..24] ~ ~ ~ 1.4 0.5
-execute if score @s mobs.rest matches 26 if score #eye mobs.x matches 2 if entity @s[tag=!mobs.at_window,tag=!mobs.at_corner] run function mobs:hollow/long_look
+execute if score #eye mobs.x matches 0 run tag @s remove mobs.decided
+# In the corner of an eye for two and a half seconds: it does not stand there like that forever
+execute if score #eye mobs.x matches 0 run scoreboard players set @s mobs.spotted 0
+execute if score #eye mobs.x matches 1.. unless entity @s[tag=mobs.posing,tag=mobs.at_window] unless entity @s[tag=mobs.posing,tag=mobs.at_corner] run scoreboard players add @s mobs.spotted 1
+execute if score @s mobs.spotted matches 50.. run function mobs:hollow/blink
+execute if score @s mobs.rest matches 12.. if score #eye mobs.x matches 2 if entity @s[tag=!mobs.decided] unless entity @s[tag=mobs.posing,tag=mobs.at_window] unless entity @s[tag=mobs.posing,tag=mobs.at_corner] run function mobs:hollow/long_look
+execute if entity @s[tag=mobs.unseen] run return 0
 execute if score @s mobs.rest matches 14.. if entity @s[tag=mobs.at_home] run function mobs:hollow/home/caught
 execute if score @s mobs.rest matches 16.. if entity @s[tag=mobs.hangs,tag=mobs.up] run function mobs:hollow/up/falls
 # Looked at in the window for two seconds: it leaves

@@ -22,9 +22,11 @@ execute if score #in mobs.x matches 1 if score #i_am_in mobs.x matches 0 run tag
 # They are in a house, and it is not: to a window, or to the door. Somebody saw it there just now: first away from the house
 execute if score #in mobs.x matches 1 if score #i_am_in mobs.x matches 0 unless score @s mobs.slips matches 1.. run function mobs:hollow/choose_house
 # Sometimes around the corner of the house, and out in the open more often. After a corner it is rather something else, like a tree
-execute if entity @e[type=marker,tag=mobs.spot] if entity @s[tag=!mobs.ground_only] if predicate {condition:"random_chance",type:"random_chance",chance:0.15} run tag @s add mobs.to_corner
-execute unless entity @e[type=marker,tag=mobs.spot] if entity @s[tag=!mobs.ground_only,tag=!mobs.from_corner] if score @s mobs.near matches 6.. if predicate {condition:"random_chance",type:"random_chance",chance:0.55} run tag @s add mobs.to_corner
-execute unless entity @e[type=marker,tag=mobs.spot] if entity @s[tag=!mobs.ground_only,tag=mobs.from_corner] if predicate {condition:"random_chance",type:"random_chance",chance:0.3} run tag @s add mobs.to_corner
+execute if entity @e[type=marker,tag=mobs.spot] if entity @s[tag=!mobs.ground_only] if predicate {condition:"random_chance",type:"random_chance",chance:0.3} run tag @s add mobs.to_corner
+execute unless entity @e[type=marker,tag=mobs.spot] if entity @s[tag=!mobs.ground_only,tag=!mobs.from_corner] if predicate {condition:"random_chance",type:"random_chance",chance:0.8} run tag @s add mobs.to_corner
+execute unless entity @e[type=marker,tag=mobs.spot] if entity @s[tag=!mobs.ground_only,tag=mobs.from_corner] if predicate {condition:"random_chance",type:"random_chance",chance:0.5} run tag @s add mobs.to_corner
+# After a moment of darkness, too
+execute unless entity @e[type=marker,tag=mobs.spot] if entity @s[tag=mobs.ground_only] if predicate {condition:"random_chance",type:"random_chance",chance:0.45} run tag @s add mobs.to_corner
 execute if entity @s[tag=mobs.to_corner] run function mobs:hollow/corner/instead
 tag @s remove mobs.to_corner
 # A torch that is in its way
@@ -36,8 +38,8 @@ execute unless entity @e[type=marker,tag=mobs.spot] if entity @s[tag=!mobs.groun
 execute unless entity @e[type=marker,tag=mobs.spot] if score @s mobs.near matches ..5 at @a[tag=mobs.prey] rotated ~ 0 positioned ^ ^ ^-2.4 if block ~ ~ ~ #mobs:open unless block ~ ~-1 ~ #mobs:open run summon marker ~ ~ ~ {Tags:["mobs.spot","mobs.behind"]}
 execute if entity @e[type=marker,tag=mobs.behind] run tag @s add mobs.looming
 # Behind a tree
-scoreboard players set #tries mobs.x 12
-execute unless entity @e[type=marker,tag=mobs.spot] if score #in mobs.x matches 0 if predicate {condition:"random_chance",type:"random_chance",chance:0.65} at @a[tag=mobs.prey,limit=1] run function mobs:hollow/tree/find
+scoreboard players set #tries mobs.x 45
+execute unless entity @e[type=marker,tag=mobs.spot] if score #in mobs.x matches 0 if predicate {condition:"random_chance",type:"random_chance",chance:0.85} at @a[tag=mobs.prey,limit=1] run function mobs:hollow/tree/find
 execute if entity @e[type=marker,tag=mobs.trunk] run tag @s add mobs.at_tree
 # Or somewhere they do not look
 scoreboard players set #tries mobs.x 14

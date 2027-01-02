@@ -1,5 +1,10 @@
+# At the ground, turned away from them
 scoreboard players remove #ray mobs.x 1
 execute if score #ray mobs.x matches ..0 run return 0
-execute if block ~ ~ ~ #minecraft:logs align xyz positioned ~0.5 ~ ~0.5 positioned ^ ^ ^1.45 run return run function mobs:hollow/tree/behind
-execute unless block ~ ~ ~ #phantom:see_through run return 0
-execute positioned ^ ^ ^0.8 run function mobs:hollow/tree/on
+execute if score #ray mobs.x matches ..19 if block ~ ~1 ~ #minecraft:logs run return run function mobs:hollow/tree/trunk
+# One step: straight on, up, or down
+execute positioned ^ ^ ^0.9 if block ~ ~1 ~ #minecraft:logs run return run function mobs:hollow/tree/on
+execute positioned ^ ^ ^0.9 if block ~ ~ ~ #mobs:open if block ~ ~1 ~ #mobs:open unless block ~ ~-1 ~ #mobs:open run return run function mobs:hollow/tree/on
+execute positioned ^ ^1 ^0.9 if block ~ ~ ~ #mobs:open if block ~ ~1 ~ #mobs:open unless block ~ ~-1 ~ #mobs:open run return run function mobs:hollow/tree/on
+execute positioned ^ ^-1 ^0.9 if block ~ ~ ~ #mobs:open if block ~ ~1 ~ #mobs:open unless block ~ ~-1 ~ #mobs:open run return run function mobs:hollow/tree/on
+execute positioned ^ ^-2 ^0.9 if block ~ ~ ~ #mobs:open if block ~ ~1 ~ #mobs:open unless block ~ ~-1 ~ #mobs:open run function mobs:hollow/tree/on

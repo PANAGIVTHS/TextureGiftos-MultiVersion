@@ -1,6 +1,6 @@
 # As it, at it: the corner of a wall where it can just see them (mobs.prey). It goes along a wall until that ends. The first tries
 # start close to where it is, later ones further away. The place gets a marker with mobs.spot
-scoreboard players set #tries mobs.x 24
+scoreboard players set #tries mobs.x 44
 execute facing entity @a[tag=mobs.prey,limit=1] feet run summon marker ~ ~ ~ {Tags:["mobs.compass"]}
 execute as @e[type=marker,tag=mobs.compass] at @s facing entity @a[tag=mobs.prey,limit=1] feet run rotate @s ~ 0
 execute store result score #way mobs.x run data get entity @e[type=marker,tag=mobs.compass,limit=1] Rotation[0]

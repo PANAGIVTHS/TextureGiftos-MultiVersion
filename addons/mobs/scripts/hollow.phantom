@@ -6,7 +6,7 @@
 # What it remembers: the windows and corners it used, where you live, whom it killed, and where it is dark.
 
 memory windows holds 3 for 90s
-memory corners holds 4 for 150s
+memory corners holds 2 for 45s
 memory victims holds 6 persistent
 
 task hollow

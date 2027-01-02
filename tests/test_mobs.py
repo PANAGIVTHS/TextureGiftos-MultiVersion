@@ -220,6 +220,15 @@ class MobTests(unittest.TestCase):
         script = (mobs.MODELS.parent / 'scripts/skinwalker.phantom').read_text()
         self.assertIn('remember bring_to_me in skills', script)
 
+    def test_the_fake_hollows_are_harmless(self):
+        read = lambda name: self.files[f'data/mobs/function/hollow/fakes/{name}.mcfunction'].decode()
+        self.assertIn('tag @s remove mobs.lead', read('part'))  # else they count as one that died
+        self.assertIn('scoreboard players set @s mobs.id 0', read('part'))
+        for name in ('poses', 'right_there'):
+            self.assertRegex(read(name), r'scoreboard players set @s mobs.wait \d+')  # they go away by themselves
+            self.assertNotRegex(read(name), r'anim/(claw|grab|lunge)/')
+        self.assertIn('hollow/fakes/begin', self.files['data/mobs/function/hollow/scream.mcfunction'].decode())
+
     def test_rare_drops_stay_rare_in_every_version(self):
         for version, old in (('26.1', True), ('26.4.1', False)):
             files = mobs.datapack(version)
