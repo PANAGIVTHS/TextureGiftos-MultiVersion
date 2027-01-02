@@ -6,6 +6,7 @@ data modify entity @s pose set value "standing"
 data modify entity @s profile set value {texture:"mobs:entity/empty"}
 data modify entity @s CustomName set value {text:"Skinwalker",color:"white"}
 data modify entity @s CustomNameVisible set value 0b
+team join mobs.nameless @s
 function mobs:rig/labels
 function mobs:skinwalker/boxes {chest:2.5,legs:1.9231}
 data modify storage mobs: look set value {worn:{}}

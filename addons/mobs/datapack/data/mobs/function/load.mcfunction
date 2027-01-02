@@ -50,6 +50,7 @@ scoreboard objectives add health_bars.height dummy
 scoreboard objectives add damage_numbers.height dummy
 team add mobs.nameless
 team modify mobs.nameless nametagVisibility never
+team modify mobs.nameless color dark_purple
 team modify mobs.nameless friendlyFire false
 team modify mobs.nameless collisionRule never
 scoreboard players set #20 mobs.time 20

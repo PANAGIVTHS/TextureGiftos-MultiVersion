@@ -381,6 +381,16 @@ class MobTests(unittest.TestCase):
             if 'box_tick' in tick:
                 self.assertLess(tick.index('tag=mobs.gone'), tick.index('box_tick'))
 
+    def test_no_names_over_their_heads(self):
+        self.assertIn('team modify mobs.nameless nametagVisibility never', self.source)
+        # Only the skinwalker shows one, while it looks like a player
+        shown = [path for path, data in self.files.items() if '/data/mobs/' in '/' + path and b'phantom_bodies' in data and path.endswith('.mcfunction')]
+        self.assertEqual(shown, ['data/mobs/function/skinwalker/skin_on.mcfunction'])
+
+    def test_thrown_axes_turn(self):
+        for name in ('chief', 'headsman'):
+            self.assertIn('mobs:shots/spin', self.files[f'data/mobs/function/{name}/hurl.mcfunction'].decode())
+
     def test_older_versions_do_not_have_them(self):
         self.assertFalse(any('assets/mobs/' in path for path in collect('1.21.11')))
 
