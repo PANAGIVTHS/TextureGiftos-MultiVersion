@@ -71,6 +71,14 @@ scoreboard objectives add mobs.cut_potatoes minecraft.mined:minecraft.potatoes
 scoreboard objectives add mobs.cut_beetroots minecraft.mined:minecraft.beetroots
 scoreboard objectives add mobs.reaped dummy
 function mobs:wild/load
+# The Hollow: where its home is, which way the corner it hides behind looks, seconds until it sends for somebody again, and how often it used an opening
+scoreboard objectives add mobs.home_x dummy
+scoreboard objectives add mobs.home_y dummy
+scoreboard objectives add mobs.home_z dummy
+scoreboard objectives add mobs.facing dummy
+scoreboard objectives add mobs.called dummy
+scoreboard objectives add mobs.used dummy
+scoreboard objectives add mobs.when dummy
 function mobs:spawn/load
 # The Skinwalker: a number for every player, whom it copied, whom it is after, whether that one sees it and for how long,
 # how often it ran from a fight, and ticks that its tongue pulls a player

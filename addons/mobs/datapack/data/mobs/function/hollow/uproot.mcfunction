@@ -2,6 +2,9 @@
 tag @s add mobs.stalking
 tag @s remove mobs.locked
 tag @s remove mobs.curious
+tag @s remove mobs.homing
+tag @s remove mobs.homesick
+tag @s remove mobs.baits
 scoreboard players set @s mobs.rest 0
 scoreboard players set @s mobs.slips 0
 scoreboard players set @s mobs.glance 0

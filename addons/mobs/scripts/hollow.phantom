@@ -1,33 +1,68 @@
 # A dead tree that follows you. It only moves while nobody looks at it, and only hunts when it was noticed: looked at too
 # often, for too long, touched or hit. All of that is in hollow/stalk, which runs every tick. Where it goes is in hollow/choose:
 # behind you, a little closer each time, to a window if you are in a house, behind a tree, up under the ceiling, to a torch.
-# What it remembers: the windows it used, where you live, whom it killed, and where it is dark.
+# Its home is a place in the forest (hollow/nest). It hides near it, stays there by day, and goes back when it got too far away.
+# Sometimes it does not come to you: it sends a skinwalker, which gets the job to bring you.
+# What it remembers: the windows and corners it used, where you live, whom it killed, and where it is dark.
 
 memory windows holds 3 for 90s
+memory corners holds 4 for 150s
 memory victims holds 6 persistent
 
 task hollow
   repeat
-    repeat until entity @s[tag=mobs.curious] or entity @s[tag=mobs.angry] or entity @s[tag=mobs.fed] or entity @s[tag=mobs.wounded]
+    repeat until entity @s[tag=mobs.curious] or entity @s[tag=mobs.angry] or entity @s[tag=mobs.fed] or entity @s[tag=mobs.wounded] or entity @s[tag=mobs.homesick]
       wait 0.5s
-    run function mobs:hollow/uproot
-    repeat until not entity @a[gamemode=!creative,gamemode=!spectator,distance=..64] and not entity @s[tag=mobs.fed] or score @s mobs.full matches 1..
+    if not entity @s[tag=mobs.homesick]
+      run function mobs:hollow/uproot
+    repeat until not entity @a[gamemode=!creative,gamemode=!spectator,distance=..64] and not entity @s[tag=mobs.fed] or score @s mobs.full matches 1.. or entity @s[tag=mobs.homesick]
       if entity @s[tag=mobs.fed]
         feast
       else if entity @s[tag=mobs.wounded]
         retreat
       else if entity @s[tag=mobs.angry]
         rage @p[gamemode=!creative,gamemode=!spectator]
+      else if entity @s[tag=mobs.calls]
+        send_for @p[gamemode=!creative,gamemode=!spectator]
       else
         run function mobs:hollow/pick
         haunt @p[tag=mobs.followed]
+    go_home
+    if not entity @s[tag=mobs.angry]
+      calm_arms
+      run function mobs:hollow/plant
+
+# Back to its home, to another place beside a tree. Only if somebody hurts it on the way, it stops
+task go_home
+  until entity @s[tag=mobs.angry]
+    run function mobs:hollow/nest/leaves
+    run function mobs:hollow/nest/nook
+    if entity @e[type=marker,tag=mobs.spot]
+      remember nook position of @e[type=marker,tag=mobs.spot,limit=1,sort=nearest]
+      repeat 6
+        skip if near $nook within 1.6
+        try goto $nook walk within 1 timeout=8s
+        run function mobs:hollow/nest/lost
+  run function mobs:hollow/nest/back
+
+# They are in its forest, but not close. A skinwalker gets the job to bring them. Until then it is a tree
+task send_for(enemy:who)
+  go_home
+  if not entity @s[tag=mobs.angry]
     calm_arms
     run function mobs:hollow/plant
+    remember here ~ ~ ~
+    run function mobs:hollow/bait/call
+    wait 1s
+    tell @e[type=mannequin,tag=mobs.errand,distance=..16] bring_to_me $enemy to $here
+    repeat until not entity @s[tag=mobs.baits]
+      wait 0.3s
+  run function mobs:hollow/uproot
 
 task haunt(enemy:who)
   # It remembers whom it killed before. Those do not get much time
   run scoreboard players remove @s mobs.near 4 if $enemy in victims
-  until entity @s[tag=mobs.angry] or entity @s[tag=mobs.fed]
+  until entity @s[tag=mobs.angry] or entity @s[tag=mobs.fed] or entity @s[tag=mobs.calls]
     run scoreboard players set @s mobs.state 0
     # Where they live. While they are away, it waits there
     run function mobs:hollow/home/learn
@@ -40,9 +75,12 @@ task haunt(enemy:who)
       # Not the same window again
       each $old in $windows
         run execute positioned $old run summon marker ~ ~ ~ {Tags:["mobs.been"]}
+      each $old in $corners
+        run execute positioned $old run summon marker ~ ~ ~ {Tags:["mobs.been_corner"]}
       run function mobs:hollow/choose
       remember spot position of @e[type=marker,tag=mobs.spot,limit=1,sort=nearest]
       remember $spot in windows if entity @s[tag=mobs.at_window]
+      remember $spot in corners if entity @s[tag=mobs.at_corner]
       repeat until entity @s[tag=mobs.arrived]
         if entity @s[tag=mobs.frozen]
           wait 0.1s
@@ -54,7 +92,7 @@ task haunt(enemy:who)
             run function mobs:hollow/stuck
     # There it waits, and watches
     repeat until entity @s[tag=mobs.restless]
-      if entity @s[tag=mobs.frozen] or entity @s[tag=mobs.up] or entity @s[tag=mobs.at_bed]
+      if entity @s[tag=mobs.frozen] or entity @s[tag=mobs.up] or entity @s[tag=mobs.at_bed] or entity @s[tag=mobs.at_corner]
         wait 0.1s
       else
         look $enemy for 0.3s

@@ -135,8 +135,19 @@ default of a kind in new worlds.
 It looks like a dead tree, and only moves while nobody looks at it. It sneaks up on you, bent low, and stops in the middle of
 a step when you turn around. Every time it is closer, in another pose, until it stands behind you.
 
+**Its home**
+
+Its home is the place where it appeared: very rarely in a forest at night, or wherever you use the egg. It never disappears by itself.
+By day it stands near its home as a tree and does nothing, unless you hit it. At night it stalks whoever comes within 40 blocks.
+It follows you up to 70 blocks away from home, hunts up to 100, and then goes back. There is at most one in the same forest.
+
 **While it stalks you**
 
+- **Corners:** it finds the corner of a wall where it can just see you, mostly one close to itself. First its fingers come around the edge,
+  then half of its face. Look at it for a second, and it slips back and goes somewhere else, often behind a tree. It remembers the last 4 corners.
+- **Two walks:** far away it takes long quick steps, upright. Within 11 blocks it always sneaks.
+- **It sends for you:** if you are in its forest but not close, it may send a skinwalker with the job to bring you. That one looks like a player,
+  hits you, runs ahead jumping and punching the air, waits for you, and comes back if you do not follow. It leads you to a dead tree. Hit it 3 times, and it takes the skin off and forgets its job.
 - **Windows:** in a house, it finds the real windows around you, looks in through one, and takes another one next time.
   Upstairs, it climbs the wall. If you look back for 2 seconds, it drops out of sight, runs, and comes
   back a little later. Sometimes it breaks the glass and comes in while you are not looking, and stays stuck halfway if you turn around.
@@ -152,9 +163,16 @@ a step when you turn around. Every time it is closer, in another pose, until it 
 
 It hunts you when you glance at it too often, stare at it for a few seconds, hit it or touch it. Then it breaks doors and
 windows. It does not fit through them, so it grips the left and right of the frame and pulls itself in, which takes 5 to 7 seconds: your chance to
-get away. It runs bent over under low ceilings, squeezes through gaps one block high and pulls you down from pillars.
+get away. It runs bent over under low ceilings, crawls arm over arm through low tunnels and pulls you down from pillars.
 To get away, break its line of sight, move and sneak: it goes where it saw you last, listens, and gives up sooner.
 Badly hurt, it flees into the dark to heal. Hit it on the way, and it turns around.
+
+Through a gap one block high it comes on its back: its hands hold on to the wall above, and its face appears upside down.
+
+It remembers for half an hour which doors, windows and gaps it went through. The second time at a door or window, and the third time at a gap, it
+tears the wall open with its hands, 3 wide and 2 high. The blocks drop. It cannot tear obsidian and the like, and leaves chests and other containers alone.
+
+Its claws do 33 damage, its lunge 27. Nobody survives its grab without a totem.
 
 **When it kills somebody**
 

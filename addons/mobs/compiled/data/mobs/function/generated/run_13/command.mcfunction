@@ -1,1 +1,1 @@
-$execute as $(enemy) run tag @s add mobs.drained
+$execute positioned $(old) run summon marker ~ ~ ~ {Tags:["mobs.been_corner"]}

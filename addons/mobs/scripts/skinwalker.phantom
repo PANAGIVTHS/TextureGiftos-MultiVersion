@@ -7,6 +7,7 @@
 
 memory done_lately holds 7 for 80s
 memory killed holds 8 persistent
+memory skills holds 2
 
 task skinwalker
   when score @s mobs.rest matches 1.. and entity @a[gamemode=!creative,gamemode=!spectator,distance=..48]
@@ -23,8 +24,15 @@ task skinwalker
     get_away $it 9 for 2s
   when sees @e[type=#mobs:skinwalker_fights,distance=..9] and score @s mobs.gait matches 3
     fight_it_off $it
+  # A Hollow gave it a job. What a hit interrupts, it goes on with afterwards
+  when told
+    if $job in $skills
+      try attempt $job
+  remember bring_to_me in skills
   repeat
-    if entity @s[tag=mobs.disguised]
+    if entity @s[tag=mobs.dismissed]
+      slink_off
+    else if entity @s[tag=mobs.disguised]
       if near $prey within 56
         act_human $prey
       else if near $original within 60
@@ -36,6 +44,58 @@ task skinwalker
         dress_up @p[gamemode=!creative,gamemode=!spectator]
       else
         wander walk within 10 for 8s
+
+# ---- a job from the Hollow
+
+# Finds them, hits them, runs ahead, and shows them where to go with its fist. If they do not come along, it gets them again
+task bring_to_me(enemy:who, to place:pos)
+  if not entity @s[tag=mobs.disguised]
+    dress_up $enemy
+  until not entity @s[tag=mobs.errand] or not entity $enemy
+    fetch_them $enemy
+    repeat until near $place within 5 and near $enemy within 14
+      if near $enemy within 12
+        show_the_way $enemy to $place
+      else
+        fetch_them $enemy
+    look $enemy for 1.2s
+    crouch_up_down 3
+  run function mobs:skinwalker/delivered if entity @s[tag=mobs.errand]
+
+task fetch_them(enemy:selector)
+  repeat until near $enemy within 3.2
+    try goto $enemy chase within 2.6 timeout=6s
+    else wait 0.2s
+  run function mobs:skinwalker/say/hello if chance 30%
+  try hit $enemy timeout=1.5s
+  during look $enemy for 0.7s
+    crouch_up_down 2
+
+# A few steps at a time, running and jumping, hitting the air in front of it. Then it looks if they follow
+task show_the_way(enemy:selector, to place:pos)
+  during run_on $place
+    repeat
+      run function mobs:skinwalker/point
+      wait 0.3s
+  during look $place for 0.6s
+    repeat 2
+      run function mobs:skinwalker/point
+      press jump
+      wait 0.3s
+  during look $enemy for 3.5s
+    until near $enemy within 5
+      run function mobs:skinwalker/say/come
+      repeat
+        crouch_up_down 2
+        wait 0.6s
+
+task run_on(place:pos)
+  try goto $place chase within 3.5 timeout=3.2s
+
+# Done. Away from everybody, until nobody sees it
+task slink_off
+  try get_away @p[gamemode=!spectator] 40 for 5s
+  else wait 0.5s
 
 # ---- the skin
 

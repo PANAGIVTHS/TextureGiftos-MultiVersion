@@ -8,6 +8,8 @@ tag @s remove mobs.at_window
 tag @s remove mobs.at_door
 tag @s remove mobs.at_light
 tag @s remove mobs.at_tree
+tag @s remove mobs.at_corner
+tag @s remove mobs.slipped
 tag @s remove mobs.at_bed
 tag @s remove mobs.at_home
 tag @s remove mobs.house_empty

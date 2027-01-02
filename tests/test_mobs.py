@@ -203,14 +203,22 @@ class MobTests(unittest.TestCase):
         read = lambda path: self.files[f'data/mobs/function/hollow/{path}.mcfunction'].decode()
         self.assertEqual(read('window/row').count('#mobs:window positioned'), 19)
         self.assertEqual(read('window/layer').count('window/row'), 19)
-        for path in ('snuff', 'door', 'climb/window'):  # nothing in the world changes without mob_griefing
+        for path in ('snuff', 'door', 'climb/window', 'tear/again'):  # nothing in the world changes without mob_griefing
             self.assertIn('gamerule mob_griefing', read(path))
-        for name in ('lean2', 'sneak', 'climb_in', 'drop_in', 'squeeze_door', 'duck', 'cling', 'hang', 'bedside', 'feed', 'bury', 'drag', 'slam', 'reach_up'):
+        for name in ('lean2', 'sneak', 'climb_in', 'drop_in', 'squeeze_door', 'squeeze_gap', 'tear_open', 'stride', 'corner_out_l', 'corner_out_r', 'corner_back_l', 'duck', 'cling', 'hang', 'bedside', 'feed', 'bury', 'drag', 'slam', 'reach_up'):
             self.assertIn(f'data/mobs/function/hollow/anim/{name}/play.mcfunction' if name != 'drag' else
                           'data/mobs/function/hollow/kill/pull.mcfunction', self.files)
         script = (mobs.MODELS.parent / 'scripts/hollow.phantom').read_text()
-        for memory in ('windows', 'victims'):
+        for memory in ('windows', 'victims', 'corners'):
             self.assertIn(f'memory {memory} holds', script)
+
+    def test_the_hollow_has_a_home(self):
+        read = lambda path: self.files[f'data/mobs/function/{path}.mcfunction'].decode()
+        self.assertIn('hollow/nest/settle', read('spawn/check'))
+        self.assertIn('tag @s remove mobs.natural', read('hollow/nest/settle'))  # it does not despawn
+        self.assertIn('unless entity @s[tag=mobs.by_day]', read('hollow/each_second'))
+        script = (mobs.MODELS.parent / 'scripts/skinwalker.phantom').read_text()
+        self.assertIn('remember bring_to_me in skills', script)
 
     def test_rare_drops_stay_rare_in_every_version(self):
         for version, old in (('26.1', True), ('26.4.1', False)):
